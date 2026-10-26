@@ -1,0 +1,461 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0C795A5C1121F38A423491C8 /* UnderstandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0706A0F0F93FC6EB1F71F14 /* UnderstandView.swift */; };
+		1075546B8A0D75170EDEB42E /* Simplification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9232AA77F130B4966D2A40F6 /* Simplification.swift */; };
+		2C81DE251B2CFB4D512DE53F /* HearThriveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48147463A0A63EEFD56BA741 /* HearThriveApp.swift */; };
+		82443ED35BC6716E204BB644 /* BackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C97E4F69B9C8B31B66754A /* BackendClient.swift */; };
+		A2E72AD1982F204AC21F2163 /* UnderstandModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5726256BC004702FFE1A1E2F /* UnderstandModel.swift */; };
+		C5144AC0285A13B969DC0B2B /* SimplificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3C779A164143653E215CDD4 /* SimplificationTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		339FC85AFCD07D849B438A35 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FE4A77948DED4CBED383DF3A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CAC10127AAE66DD779B72B55;
+			remoteInfo = HearThrive;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0842143251D38FB531EE5FFD /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		1088F6E569C1551D26632623 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		48147463A0A63EEFD56BA741 /* HearThriveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearThriveApp.swift; sourceTree = "<group>"; };
+		5726256BC004702FFE1A1E2F /* UnderstandModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnderstandModel.swift; sourceTree = "<group>"; };
+		660859AA23B6D1F420CE34ED /* HearThrive.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HearThrive.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9232AA77F130B4966D2A40F6 /* Simplification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Simplification.swift; sourceTree = "<group>"; };
+		A74497CE0C9B33AB54E11F1D /* HearThriveTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HearThriveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C3C779A164143653E215CDD4 /* SimplificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimplificationTests.swift; sourceTree = "<group>"; };
+		D0706A0F0F93FC6EB1F71F14 /* UnderstandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnderstandView.swift; sourceTree = "<group>"; };
+		D3C97E4F69B9C8B31B66754A /* BackendClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendClient.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		29D5E48A26F7DB6147CE927D /* App */ = {
+			isa = PBXGroup;
+			children = (
+				48147463A0A63EEFD56BA741 /* HearThriveApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		541D1A42AF5DE38D3C3BD27B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				660859AA23B6D1F420CE34ED /* HearThrive.app */,
+				A74497CE0C9B33AB54E11F1D /* HearThriveTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6C4FEE100B7775BB90D8ACF0 = {
+			isa = PBXGroup;
+			children = (
+				7B6D4BF507F4B725187D0D96 /* Config */,
+				E4DA2E255B8625C955CF532A /* HearThrive */,
+				8732E5B061D3F49E828B30C6 /* HearThriveTests */,
+				541D1A42AF5DE38D3C3BD27B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7B6D4BF507F4B725187D0D96 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				0842143251D38FB531EE5FFD /* Config.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		8732E5B061D3F49E828B30C6 /* HearThriveTests */ = {
+			isa = PBXGroup;
+			children = (
+				C3C779A164143653E215CDD4 /* SimplificationTests.swift */,
+			);
+			path = HearThriveTests;
+			sourceTree = "<group>";
+		};
+		9DC2EA48D10D2D1DBC1BFA90 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				D3C97E4F69B9C8B31B66754A /* BackendClient.swift */,
+				9232AA77F130B4966D2A40F6 /* Simplification.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		E4DA2E255B8625C955CF532A /* HearThrive */ = {
+			isa = PBXGroup;
+			children = (
+				29D5E48A26F7DB6147CE927D /* App */,
+				9DC2EA48D10D2D1DBC1BFA90 /* Networking */,
+				FF7F7E3E6B6B784E354906DB /* Resources */,
+				F859F1CBDA335AA9BD6E5E2D /* Understand */,
+			);
+			path = HearThrive;
+			sourceTree = "<group>";
+		};
+		F859F1CBDA335AA9BD6E5E2D /* Understand */ = {
+			isa = PBXGroup;
+			children = (
+				5726256BC004702FFE1A1E2F /* UnderstandModel.swift */,
+				D0706A0F0F93FC6EB1F71F14 /* UnderstandView.swift */,
+			);
+			path = Understand;
+			sourceTree = "<group>";
+		};
+		FF7F7E3E6B6B784E354906DB /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				1088F6E569C1551D26632623 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A17EE21906C464D3A8732274 /* HearThriveTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CE3122AA41D3EC86EC1D00F6 /* Build configuration list for PBXNativeTarget "HearThriveTests" */;
+			buildPhases = (
+				4B4C7037D9FCAC857D0BB8BF /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B201290D0EFF23D557930119 /* PBXTargetDependency */,
+			);
+			name = HearThriveTests;
+			packageProductDependencies = (
+			);
+			productName = HearThriveTests;
+			productReference = A74497CE0C9B33AB54E11F1D /* HearThriveTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		CAC10127AAE66DD779B72B55 /* HearThrive */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 25D4DA0B95C316840498A7C2 /* Build configuration list for PBXNativeTarget "HearThrive" */;
+			buildPhases = (
+				205149807BF144ADC84182E0 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HearThrive;
+			packageProductDependencies = (
+			);
+			productName = HearThrive;
+			productReference = 660859AA23B6D1F420CE34ED /* HearThrive.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FE4A77948DED4CBED383DF3A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					A17EE21906C464D3A8732274 = {
+						DevelopmentTeam = REDACTED;
+						ProvisioningStyle = Automatic;
+					};
+					CAC10127AAE66DD779B72B55 = {
+						DevelopmentTeam = REDACTED;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = B3CB04A3738ACB47ACF3BD07 /* Build configuration list for PBXProject "HearThrive" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6C4FEE100B7775BB90D8ACF0;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CAC10127AAE66DD779B72B55 /* HearThrive */,
+				A17EE21906C464D3A8732274 /* HearThriveTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		205149807BF144ADC84182E0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				82443ED35BC6716E204BB644 /* BackendClient.swift in Sources */,
+				2C81DE251B2CFB4D512DE53F /* HearThriveApp.swift in Sources */,
+				1075546B8A0D75170EDEB42E /* Simplification.swift in Sources */,
+				A2E72AD1982F204AC21F2163 /* UnderstandModel.swift in Sources */,
+				0C795A5C1121F38A423491C8 /* UnderstandView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4B4C7037D9FCAC857D0BB8BF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5144AC0285A13B969DC0B2B /* SimplificationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B201290D0EFF23D557930119 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CAC10127AAE66DD779B72B55 /* HearThrive */;
+			targetProxy = 339FC85AFCD07D849B438A35 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		05BD6A741D927C230B68EFB4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = REDACTED;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		5A40BE2C1B76E51FEF942346 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = REDACTED;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		6F0A425354D4E3E2D8EEB747 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ybanezmi.HearThriveTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HearThrive.app/HearThrive";
+			};
+			name = Debug;
+		};
+		730CA30CAC1863771EA436E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0842143251D38FB531EE5FFD /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HearThrive/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ybanezmi.hearthrive;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A739D52A5900FDDD32DA99B3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0842143251D38FB531EE5FFD /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HearThrive/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ybanezmi.hearthrive;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		DE1AAF3BD4097BABD87CA518 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ybanezmi.HearThriveTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HearThrive.app/HearThrive";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		25D4DA0B95C316840498A7C2 /* Build configuration list for PBXNativeTarget "HearThrive" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				730CA30CAC1863771EA436E7 /* Debug */,
+				A739D52A5900FDDD32DA99B3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B3CB04A3738ACB47ACF3BD07 /* Build configuration list for PBXProject "HearThrive" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A40BE2C1B76E51FEF942346 /* Debug */,
+				05BD6A741D927C230B68EFB4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CE3122AA41D3EC86EC1D00F6 /* Build configuration list for PBXNativeTarget "HearThriveTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6F0A425354D4E3E2D8EEB747 /* Debug */,
+				DE1AAF3BD4097BABD87CA518 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = FE4A77948DED4CBED383DF3A /* Project object */;
+}

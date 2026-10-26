@@ -86,6 +86,19 @@ Stretch: a glasses camera frame goes to `/simplify` as image input to Muse Spark
   - The personal profile (stretch), and any later saved phrases or history, use **SwiftData** on the device.
   - Store only what has a clear reason, and let the user view and delete it.
 
+## Development
+
+- **Backend** (`backend/`):
+  - Setup: `npm install`, then `cp .dev.vars.example .dev.vars` and fill in `META_API_KEY`.
+  - Run locally: `npm run dev` (port 8787).
+  - Check: `npm test` and `npm run typecheck`.
+  - Deploy secrets: `npx wrangler secret put META_API_KEY` and `APP_TOKEN`.
+- **iOS** (`ios/`):
+  - The Xcode project is generated from `project.yml`. Run `xcodegen generate` after adding or removing files.
+  - Local overrides go in `Config/Secrets.xcconfig` (gitignored).
+  - Signing uses the Personal Team. Never use the company team.
+- **Network:** The work network blocks `*.meta.ai`. Test real Meta calls from another network or through the deployed Worker.
+
 ## Output schema (v0, Understand)
 
 ```json

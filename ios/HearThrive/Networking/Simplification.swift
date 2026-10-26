@@ -1,0 +1,73 @@
+import Foundation
+
+/// Structured Muse Spark output, as returned by the Worker's `/simplify`.
+struct Simplification: Codable, Equatable, Sendable {
+    var simplified: String
+    var keyPoints: [String]
+    var preservedTerms: [String]
+    var suggestedReplies: [String]?
+}
+
+/// Worker response: either validated output or a reason to fall back to the verbatim transcript.
+enum SimplifyResponse: Decodable, Equatable, Sendable {
+    case ok(Simplification)
+    case unsafe(reasons: [String])
+
+    private enum CodingKeys: String, CodingKey { case status, result, reasons }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        switch try c.decode(String.self, forKey: .status) {
+        case "ok": self = .ok(try c.decode(Simplification.self, forKey: .result))
+        case "unsafe": self = .unsafe(reasons: try c.decodeIfPresent([String].self, forKey: .reasons) ?? [])
+        case let other:
+            throw DecodingError.dataCorruptedError(forKey: .status, in: c, debugDescription: "Unknown status \(other)")
+        }
+    }
+}
+
+/// Second, on-device validation. Mirrors backend/src/validate.ts so a misbehaving
+/// backend still can't put an unchecked paraphrase on screen.
+enum SimplificationValidator {
+    static let simplifiedMaxChars = 600
+
+    static func problems(source: String, output: Simplification) -> [String] {
+        var problems: [String] = []
+        let src = normalize(source)
+        let out = normalize(output.simplified)
+
+        if out.isEmpty { problems.append("simplified is empty") }
+        if output.simplified.count > simplifiedMaxChars { problems.append("simplified is too long") }
+
+        for term in output.preservedTerms {
+            let t = normalize(term)
+            if !src.contains(t) {
+                problems.append("preserved term not in source: \"\(term)\"")
+            } else if !out.contains(t) {
+                problems.append("preserved term missing from simplified: \"\(term)\"")
+            }
+        }
+
+        let outNumbers = numbers(in: output.simplified)
+        for n in numbers(in: source).subtracting(outNumbers).sorted() {
+            problems.append("number missing from simplified: \(n)")
+        }
+
+        if hasNegation(source) && !hasNegation(output.simplified) {
+            problems.append("source has a negation but simplified does not")
+        }
+        return problems
+    }
+
+    private static func normalize(_ s: String) -> String {
+        s.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    private static func numbers(in s: String) -> Set<String> {
+        Set(s.matches(of: /\d+(?:[:.,]\d+)*/).map { String($0.output) })
+    }
+
+    private static func hasNegation(_ s: String) -> Bool {
+        s.contains(/(?i)\b(not|no|never|cannot|none|nothing|nobody|neither|nor)\b|n['’]t\b/)
+    }
+}

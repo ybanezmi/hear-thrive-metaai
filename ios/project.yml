@@ -1,0 +1,55 @@
+name: HearThrive
+options:
+  bundleIdPrefix: com.ybanezmi
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    # Personal Team, never the company team.
+    DEVELOPMENT_TEAM: REDACTED
+    CODE_SIGN_STYLE: Automatic
+targets:
+  HearThrive:
+    type: application
+    platform: iOS
+    sources: [HearThrive]
+    configFiles:
+      Debug: Config/Config.xcconfig
+      Release: Config/Config.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ybanezmi.hearthrive
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: HearThrive/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: HearThrive
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        BackendBaseURL: $(BACKEND_BASE_URL)
+        AppToken: $(APP_TOKEN)
+        NSMicrophoneUsageDescription: HearThrive listens to the person talking to you so it can show and simplify what they said. Audio is not stored.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  HearThriveTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [HearThriveTests]
+    dependencies:
+      - target: HearThrive
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  HearThrive:
+    build:
+      targets:
+        HearThrive: all
+    test:
+      targets: [HearThriveTests]

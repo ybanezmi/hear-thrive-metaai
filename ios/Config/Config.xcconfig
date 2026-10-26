@@ -1,0 +1,6 @@
+// Local dev defaults. The simulator reaches `wrangler dev` on localhost.
+// For a real device or deployed Worker, put overrides in Secrets.xcconfig (gitignored).
+BACKEND_BASE_URL = http:/$()/localhost:8787
+APP_TOKEN = local-dev-token
+
+#include? "Secrets.xcconfig"

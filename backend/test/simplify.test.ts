@@ -1,0 +1,79 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import worker, { type Env } from "../src/index";
+
+const env: Env = {
+  APP_TOKEN: "test-token",
+  META_API_KEY: "test-key",
+  META_API_BASE: "https://api.example.test/v1",
+  MUSE_SPARK_MODEL: "test-model",
+  META_STT_URL: "wss://api.example.test/v1/asr/realtime",
+};
+
+const transcript = "Your appointment with Dr. Santos is on Tuesday at 3:30.";
+
+function mockModel(content: string, status = 200) {
+  const fetchMock = vi.fn(async () =>
+    new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+function post(body: unknown, token = env.APP_TOKEN) {
+  return worker.fetch(
+    new Request("https://worker.test/simplify", {
+      method: "POST",
+      headers: { "X-App-Token": token, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+    env,
+  );
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("POST /simplify", () => {
+  it("returns validated output and sends the key upstream", async () => {
+    const fetchMock = mockModel(
+      JSON.stringify({
+        simplified: "You see Dr. Santos on Tuesday at 3:30.",
+        keyPoints: ["Tuesday 3:30"],
+        preservedTerms: ["Dr. Santos", "Tuesday", "3:30"],
+      }),
+    );
+    const res = await post({ transcript });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ status: "ok", result: { simplified: "You see Dr. Santos on Tuesday at 3:30." } });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.example.test/v1/chat/completions");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer test-key");
+  });
+
+  it("flags output that fails meaning checks as unsafe", async () => {
+    mockModel(JSON.stringify({ simplified: "You see a doctor soon.", keyPoints: [], preservedTerms: [] }));
+    const res = await post({ transcript });
+    expect(await res.json()).toMatchObject({ status: "unsafe" });
+  });
+
+  it("flags non-JSON model output as unsafe", async () => {
+    mockModel("sorry, I can't");
+    const res = await post({ transcript });
+    expect(await res.json()).toMatchObject({ status: "unsafe" });
+  });
+
+  it("returns 502 when the model API fails", async () => {
+    mockModel("", 500);
+    const res = await post({ transcript });
+    expect(res.status).toBe(502);
+  });
+
+  it("rejects a missing app token", async () => {
+    const res = await post({ transcript }, "wrong");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects an empty transcript", async () => {
+    const res = await post({ transcript: " " });
+    expect(res.status).toBe(400);
+  });
+});
