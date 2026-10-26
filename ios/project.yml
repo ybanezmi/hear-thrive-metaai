@@ -34,6 +34,11 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         BackendBaseURL: $(BACKEND_BASE_URL)
         AppToken: $(APP_TOKEN)
+        UIAppFonts:
+          - AtkinsonHyperlegibleNext-Regular.ttf
+          - AtkinsonHyperlegibleNext-SemiBold.ttf
+          - AtkinsonHyperlegibleNext-Bold.ttf
+          - AtkinsonHyperlegibleNext-ExtraBold.ttf
         NSMicrophoneUsageDescription: HearThrive listens to the person talking to you so it can show and simplify what they said. Audio is not stored.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true

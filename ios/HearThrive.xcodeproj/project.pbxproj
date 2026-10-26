@@ -9,10 +9,18 @@
 /* Begin PBXBuildFile section */
 		0C795A5C1121F38A423491C8 /* UnderstandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0706A0F0F93FC6EB1F71F14 /* UnderstandView.swift */; };
 		1075546B8A0D75170EDEB42E /* Simplification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9232AA77F130B4966D2A40F6 /* Simplification.swift */; };
+		1B866762F1D22FCFAB527D2F /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = CAAC6E308C08D6EB7ECFEBAB /* OFL.txt */; };
+		1D48A43EF6538099F050666A /* HelpLevelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC374C97A7DF38D32BB7CD7B /* HelpLevelTests.swift */; };
+		1ECB897077BC217C14DFB742 /* ParaphrasePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DC629B077D412512D6F467C /* ParaphrasePresentation.swift */; };
 		2C81DE251B2CFB4D512DE53F /* HearThriveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48147463A0A63EEFD56BA741 /* HearThriveApp.swift */; };
+		2F418AFEEBB6F4CB75F9EF4D /* AtkinsonHyperlegibleNext-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4918CEBB74649CC51F01FB7F /* AtkinsonHyperlegibleNext-ExtraBold.ttf */; };
+		63BEF3B75E9AF8DA67D76671 /* AtkinsonHyperlegibleNext-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C73CCD6510DF215E1ABCF6F8 /* AtkinsonHyperlegibleNext-Regular.ttf */; };
 		82443ED35BC6716E204BB644 /* BackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C97E4F69B9C8B31B66754A /* BackendClient.swift */; };
 		A2E72AD1982F204AC21F2163 /* UnderstandModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5726256BC004702FFE1A1E2F /* UnderstandModel.swift */; };
+		B3B2C35857EB176B074A8EA7 /* AtkinsonHyperlegibleNext-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1D8ABFD8372D626F8C9BE5C /* AtkinsonHyperlegibleNext-SemiBold.ttf */; };
+		B80D51D9B14DBD2E8C83AE12 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D537C08658EC624C9D2CF2A9 /* DesignSystem.swift */; };
 		C5144AC0285A13B969DC0B2B /* SimplificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3C779A164143653E215CDD4 /* SimplificationTests.swift */; };
+		E7C0E5416E0898B515EE8FD9 /* AtkinsonHyperlegibleNext-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E01289BB9097B267BFED5493 /* AtkinsonHyperlegibleNext-Bold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -28,14 +36,22 @@
 /* Begin PBXFileReference section */
 		0842143251D38FB531EE5FFD /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		1088F6E569C1551D26632623 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2DC629B077D412512D6F467C /* ParaphrasePresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParaphrasePresentation.swift; sourceTree = "<group>"; };
 		48147463A0A63EEFD56BA741 /* HearThriveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearThriveApp.swift; sourceTree = "<group>"; };
+		4918CEBB74649CC51F01FB7F /* AtkinsonHyperlegibleNext-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-ExtraBold.ttf"; sourceTree = "<group>"; };
 		5726256BC004702FFE1A1E2F /* UnderstandModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnderstandModel.swift; sourceTree = "<group>"; };
 		660859AA23B6D1F420CE34ED /* HearThrive.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HearThrive.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9232AA77F130B4966D2A40F6 /* Simplification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Simplification.swift; sourceTree = "<group>"; };
+		A1D8ABFD8372D626F8C9BE5C /* AtkinsonHyperlegibleNext-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-SemiBold.ttf"; sourceTree = "<group>"; };
 		A74497CE0C9B33AB54E11F1D /* HearThriveTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HearThriveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C3C779A164143653E215CDD4 /* SimplificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimplificationTests.swift; sourceTree = "<group>"; };
+		C73CCD6510DF215E1ABCF6F8 /* AtkinsonHyperlegibleNext-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-Regular.ttf"; sourceTree = "<group>"; };
+		CAAC6E308C08D6EB7ECFEBAB /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
 		D0706A0F0F93FC6EB1F71F14 /* UnderstandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnderstandView.swift; sourceTree = "<group>"; };
 		D3C97E4F69B9C8B31B66754A /* BackendClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendClient.swift; sourceTree = "<group>"; };
+		D537C08658EC624C9D2CF2A9 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		DC374C97A7DF38D32BB7CD7B /* HelpLevelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpLevelTests.swift; sourceTree = "<group>"; };
+		E01289BB9097B267BFED5493 /* AtkinsonHyperlegibleNext-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-Bold.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -47,6 +63,18 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		461BC6CDE8EEDE0FC2247A18 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				E01289BB9097B267BFED5493 /* AtkinsonHyperlegibleNext-Bold.ttf */,
+				4918CEBB74649CC51F01FB7F /* AtkinsonHyperlegibleNext-ExtraBold.ttf */,
+				C73CCD6510DF215E1ABCF6F8 /* AtkinsonHyperlegibleNext-Regular.ttf */,
+				A1D8ABFD8372D626F8C9BE5C /* AtkinsonHyperlegibleNext-SemiBold.ttf */,
+				CAAC6E308C08D6EB7ECFEBAB /* OFL.txt */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
 		541D1A42AF5DE38D3C3BD27B /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -54,6 +82,14 @@
 				A74497CE0C9B33AB54E11F1D /* HearThriveTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		646FA1DBAF779A3032770B03 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				D537C08658EC624C9D2CF2A9 /* DesignSystem.swift */,
+			);
+			path = DesignSystem;
 			sourceTree = "<group>";
 		};
 		6C4FEE100B7775BB90D8ACF0 = {
@@ -77,6 +113,7 @@
 		8732E5B061D3F49E828B30C6 /* HearThriveTests */ = {
 			isa = PBXGroup;
 			children = (
+				DC374C97A7DF38D32BB7CD7B /* HelpLevelTests.swift */,
 				C3C779A164143653E215CDD4 /* SimplificationTests.swift */,
 			);
 			path = HearThriveTests;
@@ -95,6 +132,7 @@
 			isa = PBXGroup;
 			children = (
 				29D5E48A26F7DB6147CE927D /* App */,
+				646FA1DBAF779A3032770B03 /* DesignSystem */,
 				9DC2EA48D10D2D1DBC1BFA90 /* Networking */,
 				FF7F7E3E6B6B784E354906DB /* Resources */,
 				F859F1CBDA335AA9BD6E5E2D /* Understand */,
@@ -105,6 +143,7 @@
 		F859F1CBDA335AA9BD6E5E2D /* Understand */ = {
 			isa = PBXGroup;
 			children = (
+				2DC629B077D412512D6F467C /* ParaphrasePresentation.swift */,
 				5726256BC004702FFE1A1E2F /* UnderstandModel.swift */,
 				D0706A0F0F93FC6EB1F71F14 /* UnderstandView.swift */,
 			);
@@ -115,6 +154,7 @@
 			isa = PBXGroup;
 			children = (
 				1088F6E569C1551D26632623 /* Info.plist */,
+				461BC6CDE8EEDE0FC2247A18 /* Fonts */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -145,6 +185,7 @@
 			buildConfigurationList = 25D4DA0B95C316840498A7C2 /* Build configuration list for PBXNativeTarget "HearThrive" */;
 			buildPhases = (
 				205149807BF144ADC84182E0 /* Sources */,
+				7929F3F9A84760B9B6E280B0 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -196,13 +237,30 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		7929F3F9A84760B9B6E280B0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E7C0E5416E0898B515EE8FD9 /* AtkinsonHyperlegibleNext-Bold.ttf in Resources */,
+				2F418AFEEBB6F4CB75F9EF4D /* AtkinsonHyperlegibleNext-ExtraBold.ttf in Resources */,
+				63BEF3B75E9AF8DA67D76671 /* AtkinsonHyperlegibleNext-Regular.ttf in Resources */,
+				B3B2C35857EB176B074A8EA7 /* AtkinsonHyperlegibleNext-SemiBold.ttf in Resources */,
+				1B866762F1D22FCFAB527D2F /* OFL.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		205149807BF144ADC84182E0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				82443ED35BC6716E204BB644 /* BackendClient.swift in Sources */,
+				B80D51D9B14DBD2E8C83AE12 /* DesignSystem.swift in Sources */,
 				2C81DE251B2CFB4D512DE53F /* HearThriveApp.swift in Sources */,
+				1ECB897077BC217C14DFB742 /* ParaphrasePresentation.swift in Sources */,
 				1075546B8A0D75170EDEB42E /* Simplification.swift in Sources */,
 				A2E72AD1982F204AC21F2163 /* UnderstandModel.swift in Sources */,
 				0C795A5C1121F38A423491C8 /* UnderstandView.swift in Sources */,
@@ -213,6 +271,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1D48A43EF6538099F050666A /* HelpLevelTests.swift in Sources */,
 				C5144AC0285A13B969DC0B2B /* SimplificationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

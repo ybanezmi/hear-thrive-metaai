@@ -1,0 +1,117 @@
+import SwiftUI
+import UIKit
+
+/// HearThrive "Forest" design system: one set of tokens, light and dark.
+enum HT {
+    enum Palette {
+        static let background = Color(light: 0xF4F8F5, dark: 0x0E1A13)
+        static let surface = Color(light: 0xFFFFFF, dark: 0x16261C)
+        static let surfaceBorder = Color(light: 0xC9D8CE, dark: 0x2F4A3A)
+        static let textPrimary = Color(light: 0x0E1A13, dark: 0xE8F3EC)
+        /// Verbatim transcript text: slightly softer than primary so the paraphrase stands out.
+        static let textVerbatim = Color(light: 0x2B3A31, dark: 0xD3E2D8)
+        static let textMuted = Color(light: 0x4A5E52, dark: 0x9DB5A6)
+        static let accent = Color(light: 0x1F6B3A, dark: 0x6EE7A0)
+        static let onAccent = Color(light: 0xFFFFFF, dark: 0x0E1A13)
+        static let paraphraseFill = Color(light: 0xE6F4EA, dark: 0x12301F)
+        static let warningFill = Color(light: 0xFFF4D6, dark: 0x3A3114)
+    }
+
+    enum Radius {
+        static let control: CGFloat = 16
+        static let card: CGFloat = 24
+        static let panel: CGFloat = 28
+    }
+
+    enum Spacing {
+        static let screen: CGFloat = 20
+        static let section: CGFloat = 20
+        static let inner: CGFloat = 14
+    }
+
+    /// Minimum height for primary actions (above Apple's 44pt minimum on purpose).
+    static let minTouch: CGFloat = 56
+
+    /// Range for the in-app A / A text-size buttons, applied on top of Dynamic Type.
+    static let textScaleRange: ClosedRange<Double> = 0.85...1.3
+}
+
+// MARK: - Typography
+
+/// Atkinson Hyperlegible Next, bundled as static instances (SIL OFL, see Resources/Fonts/OFL.txt).
+enum HTWeight: String {
+    case regular = "Regular", semibold = "SemiBold", bold = "Bold", extraBold = "ExtraBold"
+
+    var postScriptName: String { "AtkinsonHyperlegibleNext-\(rawValue)" }
+}
+
+extension Font {
+    /// Custom font that still scales with Dynamic Type via `relativeTo`.
+    static func ht(_ size: CGFloat, _ weight: HTWeight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
+        .custom(weight.postScriptName, size: size, relativeTo: style)
+    }
+}
+
+// MARK: - Components
+
+struct HTPrimaryButtonStyle: ButtonStyle {
+    var height: CGFloat = 64
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.ht(21, .extraBold, relativeTo: .title3))
+            .foregroundStyle(HT.Palette.onAccent)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(HT.Palette.accent, in: RoundedRectangle(cornerRadius: 20))
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+struct HTSecondaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.ht(17, .semibold, relativeTo: .body))
+            .foregroundStyle(HT.Palette.textPrimary)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(HT.Palette.surfaceBorder))
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+/// Small uppercase label above a section ("EXACT WORDS", "SIMPLIFIED · NOT EXACT WORDS").
+struct HTSectionLabel: View {
+    let text: String
+    var color: Color = HT.Palette.textMuted
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(.ht(14, .bold, relativeTo: .footnote))
+            .tracking(1.1)
+            .foregroundStyle(color)
+    }
+}
+
+// MARK: - Helpers
+
+extension Color {
+    /// Dynamic color from hex values for light and dark appearance.
+    init(light: UInt32, dark: UInt32) {
+        self.init(uiColor: UIColor { traits in
+            UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
+        })
+    }
+}
+
+private extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(
+            red: CGFloat((hex >> 16) & 0xFF) / 255,
+            green: CGFloat((hex >> 8) & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255,
+            alpha: 1
+        )
+    }
+}

@@ -22,6 +22,17 @@ final class UnderstandModel {
 
     init(client: BackendClient? = try? .fromInfoPlist()) {
         self.client = client
+        #if DEBUG
+        // UI work without a backend: launch with `-uiSample` to show a synthetic, already-validated example.
+        if ProcessInfo.processInfo.arguments.contains("-uiSample") {
+            transcript = "Your appointment with Dr. Santos is on Tuesday at 3:30. Don't eat anything after 8 the night before."
+            paraphrase = .simplified(Simplification(
+                simplified: "See Dr. Santos on Tuesday at 3:30. Do not eat after 8 the night before.",
+                keyPoints: ["No food after 8"],
+                preservedTerms: ["Dr. Santos", "Tuesday", "3:30"]
+            ))
+        }
+        #endif
     }
 
     func simplify() async {
