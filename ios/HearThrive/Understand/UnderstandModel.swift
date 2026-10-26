@@ -12,13 +12,47 @@ final class UnderstandModel {
         case unavailable(String)
     }
 
-    // TODO: replace manual entry with live STT (Muse Voice Transcribe via the Worker's /stt).
+    // Live STT is on-device (SpeechAnalyzer). TODO: Muse Voice Transcribe via the Worker's /stt, keeping this as fallback.
     var transcript = ""
     var paraphrase: Paraphrase = .none
     var speechRate: Float = AVSpeechUtteranceDefaultSpeechRate * 0.8
+    let transcriber = LiveTranscriber()
 
     private let client: BackendClient?
     private let synthesizer = AVSpeechSynthesizer()
+    private var buffer: TranscriptBuffer?
+
+    var isListening: Bool { transcriber.state == .listening }
+
+    func toggleListening() async {
+        switch transcriber.state {
+        case .listening: await stopListening()
+        case .idle, .failed: await startListening()
+        case .preparing: break
+        }
+    }
+
+    func startListening() async {
+        synthesizer.stopSpeaking(at: .immediate)
+        paraphrase = .none
+        buffer = TranscriptBuffer(base: transcript)
+        transcriber.onResult = { [weak self] text, isFinal in
+            guard let self, var buffer = self.buffer else { return }
+            buffer.update(text: text, isFinal: isFinal)
+            self.buffer = buffer
+            self.transcript = buffer.text
+        }
+        await transcriber.start()
+    }
+
+    func stopListening() async {
+        await transcriber.stop()
+        if var buffer {
+            buffer.finish()
+            transcript = buffer.text
+        }
+        buffer = nil
+    }
 
     init(client: BackendClient? = try? .fromInfoPlist()) {
         self.client = client
@@ -36,6 +70,7 @@ final class UnderstandModel {
     }
 
     func simplify() async {
+        if isListening { await stopListening() }
         let source = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !source.isEmpty else { return }
         guard let client else {

@@ -1,0 +1,216 @@
+import AVFoundation
+import OSLog
+import Speech
+
+/// Live, on-device transcription with SpeechAnalyzer. Audio is processed in memory and never stored.
+@MainActor
+@Observable
+final class LiveTranscriber {
+    enum State: Equatable {
+        case idle, preparing, listening
+        case failed(String)
+    }
+
+    private(set) var state: State = .idle
+    /// Microphone level, 0...1, for the waveform.
+    private(set) var level: Float = 0
+    /// Each partial (volatile) or final result: (text, isFinal).
+    var onResult: ((String, Bool) -> Void)?
+
+    private static let log = Logger(subsystem: "com.ybanezmi.hearthrive", category: "LiveTranscriber")
+    private let engine = AVAudioEngine()
+    private var analyzer: SpeechAnalyzer?
+    private var inputContinuation: AsyncStream<AnalyzerInput>.Continuation?
+    private var resultsTask: Task<Void, Never>?
+
+    func start() async {
+        switch state {
+        case .idle, .failed: break
+        case .preparing, .listening: return
+        }
+        state = .preparing
+        do {
+            try await Self.requestPermissions()
+            // SpeechTranscriber is the newer model; DictationTranscriber covers devices and simulators without it.
+            let fallback = Locale(identifier: "en-US")
+            let module: any SpeechModule
+            if SpeechTranscriber.isAvailable {
+                let locale = await SpeechTranscriber.supportedLocale(equivalentTo: .current) ?? fallback
+                let transcriber = SpeechTranscriber(locale: locale, preset: .progressiveTranscription)
+                resultsTask = forward(transcriber.results) { $0.text }
+                module = transcriber
+            } else {
+                let locale = await DictationTranscriber.supportedLocale(equivalentTo: .current) ?? fallback
+                let transcriber = DictationTranscriber(locale: locale, preset: .progressiveLongDictation)
+                resultsTask = forward(transcriber.results) { $0.text }
+                module = transcriber
+            }
+            Self.log.info("Using \(String(describing: type(of: module)), privacy: .public)")
+
+            if let request = try await AssetInventory.assetInstallationRequest(supporting: [module]) {
+                try await request.downloadAndInstall()
+            }
+            guard let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [module]) else {
+                throw TranscriberError.unavailable
+            }
+
+            let (stream, continuation) = AsyncStream<AnalyzerInput>.makeStream()
+            inputContinuation = continuation
+            let analyzer = SpeechAnalyzer(modules: [module])
+            self.analyzer = analyzer
+
+            try Self.configureSession()
+            let pipe = try AudioPipe(
+                from: engine.inputNode.outputFormat(forBus: 0),
+                to: analyzerFormat,
+                continuation: continuation,
+                onLevel: { @Sendable [weak self] level in
+                    Task { @MainActor in self?.level = level }
+                }
+            )
+            Self.installTap(on: engine.inputNode, pipe: pipe)
+            engine.prepare()
+            try engine.start()
+            try await analyzer.start(inputSequence: stream)
+            state = .listening
+        } catch {
+            Self.log.error("Live transcription failed to start: \(String(describing: error), privacy: .public)")
+            await teardown(finalize: false)
+            state = .failed(Self.message(for: error))
+        }
+    }
+
+    func stop() async {
+        guard state == .listening || state == .preparing else { return }
+        await teardown(finalize: true)
+        state = .idle
+    }
+
+    private func teardown(finalize: Bool) async {
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        inputContinuation?.finish()
+        inputContinuation = nil
+        if finalize {
+            // Flush the last words, then let the results stream end on its own.
+            try? await analyzer?.finalizeAndFinishThroughEndOfInput()
+            await resultsTask?.value
+        } else {
+            await analyzer?.cancelAndFinishNow()
+            resultsTask?.cancel()
+        }
+        analyzer = nil
+        resultsTask = nil
+        level = 0
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    /// Forwards a module's results to `onResult` until the stream ends.
+    private func forward<Results: AsyncSequence & Sendable>(
+        _ results: Results,
+        text: @escaping (Results.Element) -> AttributedString
+    ) -> Task<Void, Never> where Results.Element: SpeechModuleResult {
+        Task { [weak self] in
+            do {
+                for try await result in results {
+                    self?.onResult?(String(text(result).characters), result.isFinal)
+                }
+            } catch {
+                // The stream ends with an error only when analysis is cancelled; nothing to show.
+            }
+        }
+    }
+
+    // MARK: - Nonisolated helpers (their closures run on audio and system threads)
+
+    private nonisolated static func installTap(on input: AVAudioInputNode, pipe: AudioPipe) {
+        input.installTap(onBus: 0, bufferSize: 4096, format: input.outputFormat(forBus: 0)) { buffer, _ in
+            pipe.process(buffer)
+        }
+    }
+
+    private nonisolated static func requestPermissions() async throws {
+        guard await AVAudioApplication.requestRecordPermission() else { throw TranscriberError.microphoneDenied }
+        let status = await withCheckedContinuation { continuation in
+            SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
+        }
+        guard status == .authorized else { throw TranscriberError.speechDenied }
+    }
+
+    private nonisolated static func configureSession() throws {
+        let session = AVAudioSession.sharedInstance()
+        // Bluetooth HFP lets the Meta glasses mic act as input later.
+        try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
+        try session.setActive(true, options: .notifyOthersOnDeactivation)
+    }
+
+    private static func message(for error: Error) -> String {
+        switch error as? TranscriberError {
+        case .microphoneDenied: "Microphone access is off. Turn it on in Settings."
+        case .speechDenied: "Speech recognition is off. Turn it on in Settings."
+        case .unavailable, .transcriberUnavailable: "Listening isn't available on this device. You can type instead."
+        case nil: "Couldn't start listening."
+        }
+    }
+}
+
+enum TranscriberError: Error {
+    case microphoneDenied, speechDenied, unavailable
+    /// SpeechTranscriber reports no on-device support (e.g. some simulators).
+    case transcriberUnavailable
+}
+
+/// Converts microphone buffers to the analyzer's format and reports the input level.
+/// Runs on the audio render thread, so it holds no actor-isolated state.
+private final class AudioPipe: @unchecked Sendable {
+    private let converter: AVAudioConverter
+    private let outputFormat: AVAudioFormat
+    private let continuation: AsyncStream<AnalyzerInput>.Continuation
+    private let onLevel: @Sendable (Float) -> Void
+
+    init(
+        from inputFormat: AVAudioFormat,
+        to outputFormat: AVAudioFormat,
+        continuation: AsyncStream<AnalyzerInput>.Continuation,
+        onLevel: @escaping @Sendable (Float) -> Void
+    ) throws {
+        guard let converter = AVAudioConverter(from: inputFormat, to: outputFormat) else {
+            throw TranscriberError.unavailable
+        }
+        self.converter = converter
+        self.outputFormat = outputFormat
+        self.continuation = continuation
+        self.onLevel = onLevel
+    }
+
+    func process(_ buffer: AVAudioPCMBuffer) {
+        onLevel(AudioLevel.normalized(rms: Self.rms(buffer)))
+
+        let ratio = outputFormat.sampleRate / buffer.format.sampleRate
+        let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 1
+        guard let output = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else { return }
+
+        var consumed = false
+        var error: NSError?
+        converter.convert(to: output, error: &error) { _, status in
+            if consumed {
+                status.pointee = .noDataNow
+                return nil
+            }
+            consumed = true
+            status.pointee = .haveData
+            return buffer
+        }
+        if error == nil, output.frameLength > 0 {
+            continuation.yield(AnalyzerInput(buffer: output))
+        }
+    }
+
+    private static func rms(_ buffer: AVAudioPCMBuffer) -> Float {
+        guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return 0 }
+        let count = Int(buffer.frameLength)
+        var sum: Float = 0
+        for i in 0..<count { sum += samples[i] * samples[i] }
+        return (sum / Float(count)).squareRoot()
+    }
+}

@@ -10,8 +10,11 @@ struct UnderstandView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: HT.Spacing.section) {
                 header
-                HelpLevelPicker(selection: $helpLevel)
+                ListeningCard(state: model.transcriber.state, level: model.transcriber.level) {
+                    Task { await model.toggleListening() }
+                }
                 transcriptSection
+                HelpLevelPicker(selection: $helpLevel)
                 if helpLevel != .off {
                     helpSection
                 } else {
@@ -34,6 +37,9 @@ struct UnderstandView: View {
         .sensoryFeedback(.success, trigger: model.paraphrase) { _, new in
             if case .simplified = new { true } else { false }
         }
+        .sensoryFeedback(trigger: model.isListening) { _, listening in
+            listening ? .start : .stop
+        }
     }
 
     private var header: some View {
@@ -54,7 +60,7 @@ struct UnderstandView: View {
     private var transcriptSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HTSectionLabel(text: "Exact words")
-            // TODO: replace manual entry with live STT; keep this the verbatim transcript.
+            // Filled live by the transcriber; still editable so a carer can correct or type.
             TextField("What did they say?", text: $model.transcript, axis: .vertical)
                 .font(.ht(20 * textScale, relativeTo: .title3))
                 .lineSpacing(6)

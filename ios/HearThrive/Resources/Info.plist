@@ -31,6 +31,8 @@
 	</dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>HearThrive listens to the person talking to you so it can show and simplify what they said. Audio is not stored.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>HearThrive turns speech into text on this iPhone so you can read what was said. Audio is not stored.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AtkinsonHyperlegibleNext-Regular.ttf</string>

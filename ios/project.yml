@@ -40,6 +40,7 @@ targets:
           - AtkinsonHyperlegibleNext-Bold.ttf
           - AtkinsonHyperlegibleNext-ExtraBold.ttf
         NSMicrophoneUsageDescription: HearThrive listens to the person talking to you so it can show and simplify what they said. Audio is not stored.
+        NSSpeechRecognitionUsageDescription: HearThrive turns speech into text on this iPhone so you can read what was said. Audio is not stored.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
   HearThriveTests:
