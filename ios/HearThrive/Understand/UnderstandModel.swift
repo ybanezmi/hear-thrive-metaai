@@ -74,7 +74,7 @@ final class UnderstandModel {
         let source = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !source.isEmpty else { return }
         guard let client else {
-            paraphrase = .unavailable("App isn't configured to reach the server.")
+            paraphrase = .unavailable("Simpler words aren't set up yet. The exact words are still here.")
             return
         }
         paraphrase = .loading
@@ -83,10 +83,10 @@ final class UnderstandModel {
             case .ok(let result) where SimplificationValidator.problems(source: source, output: result).isEmpty:
                 paraphrase = .simplified(result)
             case .ok, .unsafe:
-                paraphrase = .unavailable("Couldn't simplify this safely. Showing exactly what was said.")
+                paraphrase = .unavailable("Let's keep the exact words for this one. They are above.")
             }
         } catch {
-            paraphrase = .unavailable("Couldn't reach the server. Showing exactly what was said.")
+            paraphrase = .unavailable("No connection right now. The exact words are still here.")
         }
     }
 

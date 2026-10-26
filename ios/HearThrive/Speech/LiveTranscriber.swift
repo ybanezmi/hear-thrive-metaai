@@ -146,10 +146,10 @@ final class LiveTranscriber {
 
     private static func message(for error: Error) -> String {
         switch error as? TranscriberError {
-        case .microphoneDenied: "Microphone access is off. Turn it on in Settings."
-        case .speechDenied: "Speech recognition is off. Turn it on in Settings."
-        case .unavailable, .transcriberUnavailable: "Listening isn't available on this device. You can type instead."
-        case nil: "Couldn't start listening."
+        case .microphoneDenied: "The microphone is turned off. You can turn it on in Settings."
+        case .speechDenied: "Speech to text is turned off. You can turn it on in Settings."
+        case .unavailable, .transcriberUnavailable: "Listening doesn't work on this device. You can type instead."
+        case nil: "Listening didn't start."
         }
     }
 }

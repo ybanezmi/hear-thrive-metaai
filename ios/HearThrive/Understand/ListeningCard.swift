@@ -38,9 +38,9 @@ struct ListeningCard: View {
 
     private var title: String {
         switch state {
-        case .idle: "Tap to listen"
+        case .idle: "Tap when someone talks to you"
         case .preparing: "Getting ready…"
-        case .listening: "Listening… tap to stop"
+        case .listening: "I'm listening. Tap when they finish."
         case .failed(let message): "\(message) Tap to try again."
         }
     }

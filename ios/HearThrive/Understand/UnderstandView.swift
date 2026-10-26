@@ -4,6 +4,13 @@ struct UnderstandView: View {
     @State private var model = UnderstandModel()
     @AppStorage("helpLevel") private var helpLevel: HelpLevel = .simple
     @AppStorage("textScale") private var textScale = 1.0
+    /// Set later by the personal profile; the greeting works without it.
+    @AppStorage("preferredName") private var preferredName = ""
+
+    private var greeting: String {
+        let name = preferredName.trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? "Hello!" : "Hello, \(name)!"
+    }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -18,7 +25,7 @@ struct UnderstandView: View {
                 if helpLevel != .off {
                     helpSection
                 } else {
-                    Text("Help is off. You see only the exact words.")
+                    Text("Help is off. You'll see only the exact words.")
                         .font(.ht(19, relativeTo: .body))
                         .foregroundStyle(HT.Palette.textMuted)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -43,10 +50,20 @@ struct UnderstandView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .lastTextBaseline) {
-            Text("Understand")
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(greeting)
+                    .font(.ht(19, .semibold, relativeTo: .title3))
+                    .foregroundStyle(HT.Palette.textMuted)
+                Label {
+                    Text("Listen")
+                } icon: {
+                    Image(systemName: "ear")
+                        .foregroundStyle(HT.Palette.accent)
+                }
                 .font(.ht(34, .extraBold, relativeTo: .largeTitle))
                 .accessibilityAddTraits(.isHeader)
+            }
             Spacer()
             TextSizeButton(label: "A", size: 16, accessibility: "Smaller text") {
                 textScale = max(HT.textScaleRange.lowerBound, textScale - 0.15)
@@ -61,7 +78,12 @@ struct UnderstandView: View {
         VStack(alignment: .leading, spacing: 8) {
             HTSectionLabel(text: "Exact words")
             // Filled live by the transcriber; still editable so a carer can correct or type.
-            TextField("What did they say?", text: $model.transcript, axis: .vertical)
+            TextField(
+                "Exact words",
+                text: $model.transcript,
+                prompt: Text("Their words will appear here.").foregroundStyle(HT.Palette.textMuted),
+                axis: .vertical
+            )
                 .font(.ht(20 * textScale, relativeTo: .title3))
                 .lineSpacing(6)
                 .foregroundStyle(HT.Palette.textVerbatim)
@@ -80,7 +102,7 @@ struct UnderstandView: View {
             simplifyButton
         case .loading:
             ProgressView {
-                Text("Simplifying…").font(.ht(19, .semibold, relativeTo: .body))
+                Text("Making it simpler…").font(.ht(19, .semibold, relativeTo: .body))
             }
             .tint(HT.Palette.accent)
             .frame(maxWidth: .infinity, minHeight: 64)
@@ -95,7 +117,7 @@ struct UnderstandView: View {
             .transition(.opacity.combined(with: .scale(scale: 0.97)))
         case .unavailable(let message):
             VStack(alignment: .leading, spacing: HT.Spacing.inner) {
-                Label(message, systemImage: "exclamationmark.triangle.fill")
+                Label(message, systemImage: "info.circle.fill")
                     .font(.ht(19, .semibold, relativeTo: .body))
                 Button("Try again") { Task { await model.simplify() } }
                     .buttonStyle(HTSecondaryButtonStyle())
