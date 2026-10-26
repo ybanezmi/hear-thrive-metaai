@@ -1,0 +1,34 @@
+# HearThrive iOS app
+
+SwiftUI app. Project-wide brief and shared rules are in `../CLAUDE.md`.
+
+## Development
+
+- **Project file:** The Xcode project is generated from `project.yml` by XcodeGen. asdf pins the version in `.tool-versions`. Run `xcodegen generate` after adding or removing files.
+- **Local config:** Overrides go in `Config/Secrets.xcconfig` (gitignored). See `Config/Secrets.xcconfig.example`.
+- **Signing:** Use the Personal Team. Never use the company team.
+- **Simulator:** Launch with `-uiSample` (DEBUG only) to see a synthetic simplified result without the backend.
+- **Live listening:** On the simulator it falls back to `DictationTranscriber`. Verify real behaviour on a device.
+
+## Coding standards
+
+- **Language:** Swift 6 with strict concurrency. SwiftUI only. Target iOS 26; the app runs on iPhone and iPad.
+- **Models:** View models are `@MainActor @Observable`.
+- **Concurrency:** Code that runs on audio or system threads (taps, callbacks) lives in `nonisolated` helpers or `@unchecked Sendable` types that hold no actor state.
+- **Pure logic:** Keep validation and presentation logic in plain structs or enums, out of views, so it can be unit-tested (`SimplificationValidator`, `ParaphrasePresentation`, `TranscriptBuffer`).
+- **Design system:**
+  - Use the `HT` tokens and `Font.ht(_:_:relativeTo:)`. No raw colors, system fonts or magic numbers in views.
+  - Every new color needs a light and a dark value.
+- **Accessibility is required:**
+  - Primary actions are at least `HT.minTouch` (56pt) tall.
+  - Text supports Dynamic Type.
+  - Icon-only controls get an `accessibilityLabel`.
+  - Animations respect Reduce Motion.
+  - Text meets 4.5:1 contrast.
+- **Copy:** Short, plain, calm sentences. Say what to do next. No blame, no jargon, no warning icons for normal fallbacks.
+- **Error handling:** No force unwraps or `try!` in app code. Failures degrade to showing the verbatim transcript.
+- **Tests:** Swift Testing (`@Test`, `#expect`) in `HearThriveTests`. Add or adjust tests with every logic change.
+- **Project file:** Edit `project.yml` (including Info.plist keys), never `project.pbxproj`.
+- **Dependencies:** No third-party packages without a clear need. The DAT SDK is the expected exception.
+- **Debug code:** Debug-only helpers stay behind `#if DEBUG`.
+- **Logging:** Use `os.Logger`. Only event names and error types may be `privacy: .public`.
