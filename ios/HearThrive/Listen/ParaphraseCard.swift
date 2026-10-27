@@ -5,7 +5,10 @@ struct ParaphraseCard: View {
     let result: Simplification
     let level: HelpLevel
     let textScale: Double
+    let isSpeaking: Bool
+    @Binding var readingSpeed: ReadingSpeed
     let onSpeak: () -> Void
+    let onStopSpeaking: () -> Void
     let onReset: () -> Void
 
     var body: some View {
@@ -30,10 +33,12 @@ struct ParaphraseCard: View {
                     }
                 }
             }
-            Button(action: onSpeak) {
-                Label("Read aloud, slowly", systemImage: "speaker.wave.2.fill")
+            // Same place for Read aloud and Stop, so it's easy to find again.
+            Button(action: isSpeaking ? onStopSpeaking : onSpeak) {
+                Label(isSpeaking ? "Stop reading" : "Read aloud", systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
             }
             .buttonStyle(HTPrimaryButtonStyle(height: HT.minTouch))
+            HTSegmentedPicker(label: "Reading speed", options: ReadingSpeed.allCases, selection: $readingSpeed, title: \.title)
             Button("Listen again", action: onReset)
                 .buttonStyle(HTSecondaryButtonStyle())
         }

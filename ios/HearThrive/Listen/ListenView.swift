@@ -4,6 +4,7 @@ struct ListenView: View {
     @State private var model = ListenModel()
     @AppStorage("helpLevel") private var helpLevel: HelpLevel = .simple
     @AppStorage("textScale") private var textScale = 1.0
+    @AppStorage("readingSpeed") private var readingSpeed: ReadingSpeed = .slow
     /// Set later by the personal profile; the greeting works without it.
     @AppStorage("preferredName") private var preferredName = ""
 
@@ -26,7 +27,8 @@ struct ListenView: View {
                     Task { await model.toggleListening() }
                 }
                 TranscriptField(model: model, textScale: textScale, isFocused: $isTyping)
-                HelpLevelPicker(selection: $helpLevel)
+                // The user decides how much help they get.
+                HTSegmentedPicker(label: "How much help", options: HelpLevel.allCases, selection: $helpLevel, title: \.title)
                 if helpLevel == .off {
                     Text("Help is off. You'll see only the exact words.")
                         .font(.ht(19, relativeTo: .body))
@@ -147,8 +149,14 @@ struct ListenView: View {
                 result: result,
                 level: helpLevel,
                 textScale: textScale,
-                onSpeak: { model.speak(result.simplified) },
-                onReset: { model.paraphrase = .none }
+                isSpeaking: model.speaker.isSpeaking,
+                readingSpeed: $readingSpeed,
+                onSpeak: { model.speaker.speak(result.simplified, speed: readingSpeed) },
+                onStopSpeaking: { model.speaker.stop() },
+                onReset: {
+                    model.speaker.stop()
+                    model.paraphrase = .none
+                }
             )
             .transition(.opacity.combined(with: .scale(scale: 0.97)))
         case .unavailable(let message):
@@ -211,31 +219,6 @@ private struct SimplifyButton: View {
         }
         .buttonStyle(HTPrimaryButtonStyle())
         .disabled(model.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-    }
-}
-
-/// Off / Key words / Simple. The user decides how much help they get.
-private struct HelpLevelPicker: View {
-    @Binding var selection: HelpLevel
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(HelpLevel.allCases) { level in
-                let selected = level == selection
-                Button(level.title) { selection = level }
-                    .font(.ht(17, .bold, relativeTo: .body))
-                    .foregroundStyle(selected ? HT.Palette.onAccent : HT.Palette.textPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(selected ? HT.Palette.accent : .clear, in: RoundedRectangle(cornerRadius: 12))
-                    .contentShape(Rectangle())
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-        .padding(6)
-        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.control))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.control).stroke(HT.Palette.surfaceBorder))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("How much help")
     }
 }
 

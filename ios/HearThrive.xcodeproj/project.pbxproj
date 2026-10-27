@@ -11,6 +11,7 @@
 		1086ED97778D64D2B313C0BA /* ListeningCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB0C3B949BF3E3841D28908 /* ListeningCard.swift */; };
 		1B866762F1D22FCFAB527D2F /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = CAAC6E308C08D6EB7ECFEBAB /* OFL.txt */; };
 		1D48A43EF6538099F050666A /* HelpLevelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC374C97A7DF38D32BB7CD7B /* HelpLevelTests.swift */; };
+		224E747A5E4E3A1E642102E8 /* Speaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C536A3F80CE3B88772BE1C67 /* Speaker.swift */; };
 		2A604F18FC41BC155CA87D5D /* ListenModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0AFC93D65AC01360577741 /* ListenModel.swift */; };
 		2C81DE251B2CFB4D512DE53F /* HearThriveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48147463A0A63EEFD56BA741 /* HearThriveApp.swift */; };
 		2E013D5522BAE7307DED1C38 /* ListenModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7640B0645084A5371E89BD77 /* ListenModelTests.swift */; };
@@ -20,6 +21,7 @@
 		7931FE23C1F1B3FE8D95A27B /* LiveTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A77A168FD5662A6D52CC9F /* LiveTranscriber.swift */; };
 		82443ED35BC6716E204BB644 /* BackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C97E4F69B9C8B31B66754A /* BackendClient.swift */; };
 		86C5E75F18D6BF25D9F3D50B /* ListenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D23B6A569805FE4449CBB0E /* ListenView.swift */; };
+		882BABCC9C942BCD683AEFF8 /* ReadingSpeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13EE6B6D0EAA1D9EC70534DE /* ReadingSpeedTests.swift */; };
 		9C0E7C369E8178D9E10D18C0 /* ParaphraseCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A50B7C76885A9B4A3BD609 /* ParaphraseCard.swift */; };
 		B3B2C35857EB176B074A8EA7 /* AtkinsonHyperlegibleNext-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1D8ABFD8372D626F8C9BE5C /* AtkinsonHyperlegibleNext-SemiBold.ttf */; };
 		B80D51D9B14DBD2E8C83AE12 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D537C08658EC624C9D2CF2A9 /* DesignSystem.swift */; };
@@ -43,6 +45,7 @@
 		0842143251D38FB531EE5FFD /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		0DB0C3B949BF3E3841D28908 /* ListeningCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningCard.swift; sourceTree = "<group>"; };
 		1088F6E569C1551D26632623 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		13EE6B6D0EAA1D9EC70534DE /* ReadingSpeedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSpeedTests.swift; sourceTree = "<group>"; };
 		48147463A0A63EEFD56BA741 /* HearThriveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearThriveApp.swift; sourceTree = "<group>"; };
 		4918CEBB74649CC51F01FB7F /* AtkinsonHyperlegibleNext-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-ExtraBold.ttf"; sourceTree = "<group>"; };
 		57A77A168FD5662A6D52CC9F /* LiveTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTranscriber.swift; sourceTree = "<group>"; };
@@ -54,6 +57,7 @@
 		A1D8ABFD8372D626F8C9BE5C /* AtkinsonHyperlegibleNext-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-SemiBold.ttf"; sourceTree = "<group>"; };
 		A74497CE0C9B33AB54E11F1D /* HearThriveTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HearThriveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C3C779A164143653E215CDD4 /* SimplificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimplificationTests.swift; sourceTree = "<group>"; };
+		C536A3F80CE3B88772BE1C67 /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
 		C73CCD6510DF215E1ABCF6F8 /* AtkinsonHyperlegibleNext-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-Regular.ttf"; sourceTree = "<group>"; };
 		CAAC6E308C08D6EB7ECFEBAB /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
 		CF0AFC93D65AC01360577741 /* ListenModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenModel.swift; sourceTree = "<group>"; };
@@ -91,6 +95,7 @@
 			isa = PBXGroup;
 			children = (
 				57A77A168FD5662A6D52CC9F /* LiveTranscriber.swift */,
+				C536A3F80CE3B88772BE1C67 /* Speaker.swift */,
 				D47CA8DC935E84FD3631F6B3 /* TranscriptBuffer.swift */,
 			);
 			path = Speech;
@@ -148,6 +153,7 @@
 			children = (
 				DC374C97A7DF38D32BB7CD7B /* HelpLevelTests.swift */,
 				7640B0645084A5371E89BD77 /* ListenModelTests.swift */,
+				13EE6B6D0EAA1D9EC70534DE /* ReadingSpeedTests.swift */,
 				C3C779A164143653E215CDD4 /* SimplificationTests.swift */,
 				D8C7C097B532B1EBA9A58D52 /* TranscriptBufferTests.swift */,
 			);
@@ -293,6 +299,7 @@
 				9C0E7C369E8178D9E10D18C0 /* ParaphraseCard.swift in Sources */,
 				CA05697CFA903565B3AE28A5 /* ParaphrasePresentation.swift in Sources */,
 				1075546B8A0D75170EDEB42E /* Simplification.swift in Sources */,
+				224E747A5E4E3A1E642102E8 /* Speaker.swift in Sources */,
 				3A8E3C7630B704FD324C9E90 /* TranscriptBuffer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -303,6 +310,7 @@
 			files = (
 				1D48A43EF6538099F050666A /* HelpLevelTests.swift in Sources */,
 				2E013D5522BAE7307DED1C38 /* ListenModelTests.swift in Sources */,
+				882BABCC9C942BCD683AEFF8 /* ReadingSpeedTests.swift in Sources */,
 				C5144AC0285A13B969DC0B2B /* SimplificationTests.swift in Sources */,
 				D84A2F1DB8D6C245187DF6D1 /* TranscriptBufferTests.swift in Sources */,
 			);
@@ -475,7 +483,7 @@
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ybanezmi.hearthrive;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -495,7 +503,7 @@
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ybanezmi.hearthrive;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

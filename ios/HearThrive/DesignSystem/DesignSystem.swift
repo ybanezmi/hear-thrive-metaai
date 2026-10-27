@@ -117,3 +117,31 @@ private extension UIColor {
         )
     }
 }
+
+/// A row of large choice buttons. Used for help level and reading speed.
+struct HTSegmentedPicker<Option: Identifiable & Hashable>: View {
+    let label: String
+    let options: [Option]
+    @Binding var selection: Option
+    let title: (Option) -> String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(options) { option in
+                let selected = option == selection
+                Button(title(option)) { selection = option }
+                    .font(.ht(17, .bold, relativeTo: .body))
+                    .foregroundStyle(selected ? HT.Palette.onAccent : HT.Palette.textPrimary)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(selected ? HT.Palette.accent : .clear, in: RoundedRectangle(cornerRadius: 12))
+                    .contentShape(Rectangle())
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(6)
+        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.control))
+        .overlay(RoundedRectangle(cornerRadius: HT.Radius.control).stroke(HT.Palette.surfaceBorder))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
+    }
+}

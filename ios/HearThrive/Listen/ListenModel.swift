@@ -1,4 +1,4 @@
-import AVFoundation
+import Foundation
 import Observation
 
 @MainActor
@@ -16,11 +16,9 @@ final class ListenModel {
     var transcript = ""
     var paraphrase: Paraphrase = .none
     let transcriber = LiveTranscriber()
-    /// Slower than default: easier to follow for people with aphasia.
-    private let speechRate: Float = AVSpeechUtteranceDefaultSpeechRate * 0.8
+    let speaker = Speaker()
 
     private let client: BackendClient?
-    private let synthesizer = AVSpeechSynthesizer()
     private var buffer: TranscriptBuffer?
     private var simplifyTask: Task<Void, Never>?
 
@@ -35,7 +33,7 @@ final class ListenModel {
     }
 
     func startListening() async {
-        synthesizer.stopSpeaking(at: .immediate)
+        speaker.stop()
         paraphrase = .none
         buffer = TranscriptBuffer(base: transcript)
         transcriber.onResult = { [weak self] text, isFinal in
@@ -112,12 +110,5 @@ final class ListenModel {
         case .ok, .unsafe:
             paraphrase = .unavailable("Let's keep the exact words for this one. They are above.")
         }
-    }
-
-    func speak(_ text: String) {
-        synthesizer.stopSpeaking(at: .immediate)
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.rate = speechRate
-        synthesizer.speak(utterance)
     }
 }
