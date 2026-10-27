@@ -97,6 +97,12 @@ struct ListenView: View {
         } message: {
             Text("The exact words and the simpler words will be removed.")
         }
+        // A new speed takes effect straight away: read again from the start.
+        .onChange(of: readingSpeed) { _, speed in
+            if model.speaker.isSpeaking, case .simplified(let result, _) = model.paraphrase {
+                model.speaker.speak(result.simplified, speed: speed)
+            }
+        }
         .onChange(of: model.isListening) { _, listening in
             AccessibilityNotification.Announcement(listening ? "Listening" : "Stopped listening").post()
         }

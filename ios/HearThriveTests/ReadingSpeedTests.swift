@@ -1,11 +1,15 @@
+import AVFoundation
 import Testing
 @testable import HearThrive
 
 struct ReadingSpeedTests {
-    @Test func speedsGetFasterInOrderAndNoneExceedsNormal() {
-        let multipliers = ReadingSpeed.allCases.map(\.multiplier)
-        #expect(multipliers == multipliers.sorted())
-        #expect(multipliers.allSatisfy { $0 > 0 && $0 <= 1 })
+    @Test func slowerSpeedsSpeakSlowerAndPauseLonger() {
+        let rates = ReadingSpeed.allCases.map(\.rate)
+        let pauses = ReadingSpeed.allCases.map(\.pauseAfterSentence)
+        #expect(rates == rates.sorted())
+        #expect(pauses == pauses.sorted(by: >))
+        #expect(rates.allSatisfy { $0 > 0 && $0 <= AVSpeechUtteranceDefaultSpeechRate })
+        #expect(ReadingSpeed.normal.rate == AVSpeechUtteranceDefaultSpeechRate)
     }
 
     @Test func storedValuesStayStable() {
