@@ -17,8 +17,9 @@ final class RemoteTranscriber {
 
     private static let log = Logger(subsystem: "com.ybanezmi.hearthrive", category: "RemoteTranscriber")
     private static let readyTimeout: Duration = .seconds(5)
-    /// The Worker closes the session about 3 s after "end"; this is the most we wait for the last words.
-    private static let finishTimeout: Duration = .seconds(5)
+    /// After "end" the Worker waits up to 5 s for Meta to finish the last turn, then closes the session.
+    /// This is the most we wait for the last words, a little longer so the Worker's close arrives first.
+    private static let finishTimeout: Duration = .seconds(7)
 
     private let client: BackendClient
     private let engine = AVAudioEngine()

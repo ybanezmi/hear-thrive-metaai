@@ -24,8 +24,11 @@ struct TranscriptBuffer: Equatable {
         }
     }
 
-    /// Volatile text was never confirmed by the recognizer, so it isn't kept as "exact words".
-    mutating func finish() {
+    /// Ends the session. Apple's volatile text is a rough guess, so by default it isn't kept as "exact words".
+    /// Muse Voice Transcribe's partial is its whole hypothesis for the turn, and a turn cut short by Stop may
+    /// never get a final, so that engine keeps it.
+    mutating func finish(keepingPartial: Bool = false) {
+        if keepingPartial, !volatile.isEmpty { finalized.append(volatile) }
         volatile = ""
     }
 }

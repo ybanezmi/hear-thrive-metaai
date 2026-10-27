@@ -24,6 +24,14 @@ struct TranscriptBufferTests {
         buffer.finish()
         #expect(buffer.text == "Tuesday.")
     }
+
+    @Test func finishCanKeepTheLastPartial() {
+        var buffer = TranscriptBuffer(base: "")
+        buffer.update(text: "Tuesday.", isFinal: true)
+        buffer.update(text: "Dili ka mokaon", isFinal: false)
+        buffer.finish(keepingPartial: true)
+        #expect(buffer.text == "Tuesday. Dili ka mokaon")
+    }
 }
 
 struct AudioLevelTests {

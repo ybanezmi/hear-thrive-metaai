@@ -101,7 +101,7 @@ final class ListenModel {
         case .onDevice: await onDevice.stop()
         }
         if var buffer {
-            buffer.finish()
+            buffer.finish(keepingPartial: engine == .museVoiceTranscribe)
             transcript = buffer.text
         }
         buffer = nil
