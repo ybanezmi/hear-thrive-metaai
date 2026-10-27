@@ -1,15 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Env } from "../src/env";
 import worker from "../src/index";
+import { fakeEnv } from "./fakes";
 
-const env: Env = {
-  APP_TOKEN: "test-token",
-  META_API_KEY: "test-key",
-  META_API_BASE: "https://api.example.test/v1",
-  MUSE_SPARK_MODEL: "test-model",
-  META_STT_URL: "wss://api.example.test/v1/asr/realtime",
-  MUSE_TRANSCRIBE_MODEL: "test-transcribe",
-};
+const env = fakeEnv();
 
 const transcript = "Your appointment with Dr. Santos is on Tuesday at 3:30.";
 

@@ -6,9 +6,10 @@ Keeps the Meta API key off the device. Project-wide brief and shared rules are i
 
 ```
 src/
-  index.ts            routing + app-token auth only
+  index.ts            routing + app-token auth + rate limit only
   env.ts              Worker bindings (vars + secrets)
   http.ts             JSON responses, UpstreamError
+  limits.ts           per-IP rate limit + daily /simplify cap (DailyCounter Durable Object)
   simplify/
     handler.ts        POST /simplify: parse → Muse Spark → validate → ok | unsafe
     spark.ts          the only code that knows the Muse Spark request/response shape
@@ -29,8 +30,13 @@ When a Meta API detail is confirmed, the change belongs in `simplify/spark.ts` o
 | Route | Auth | Contract |
 | --- | --- | --- |
 | `GET /health` | none | `{"status":"ok"}` |
-| `POST /simplify` | `X-App-Token` | body `{"transcript": string ≤ 4000}` → `{"status":"ok","result":{simplified,keyPoints,preservedTerms}}` or `{"status":"unsafe","reasons":[…]}`; 400 bad input, 502 upstream |
-| `GET /stt` (WebSocket) | `X-App-Token` | app sends binary PCM s16le mono 16 kHz in real time, then text `{"type":"end"}`; Worker sends `{"type":"transcript","turn","text","final"}` or `{"type":"error","code":"upstream"}` |
+| `POST /simplify` | `X-App-Token` | body `{"transcript": string ≤ 4000}` → `{"status":"ok","result":{simplified,keyPoints,preservedTerms}}` or `{"status":"unsafe","reasons":[…]}`; 400 bad input, 429 `rate limited` / `daily cap reached`, 502 upstream |
+| `GET /stt` (WebSocket) | `X-App-Token` | app sends binary PCM s16le mono 16 kHz in real time, then text `{"type":"end"}`; Worker sends `{"type":"transcript","turn","text","final"}` or `{"type":"error","code":"upstream"}`; 429 `rate limited` |
+
+**Spend limits** (protect the Meta credits):
+- **Rate limit:** 10 requests per 60 s per client IP, across `/simplify` and `/stt`. Set in `wrangler.jsonc` `ratelimits`.
+- **Daily cap:** `DAILY_SIMPLIFY_CAP` valid `/simplify` calls per UTC day, all clients together. It's a var in `wrangler.jsonc`; size it from the per-call cost. A missing or non-numeric cap blocks every call.
+- `/stt` has no daily cap yet. It's billed per minute, so the rate limit only caps how often sessions start, not how long they run.
 
 ## Development
 

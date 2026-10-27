@@ -1,5 +1,6 @@
 import type { Env } from "../env";
-import { badRequest, json, UpstreamError } from "../http";
+import { badRequest, json, tooManyRequests, UpstreamError } from "../http";
+import { takeDailySlot } from "../limits";
 import { requestSimplification } from "./spark";
 import { type Simplification, validateSimplification } from "./validate";
 
@@ -16,6 +17,8 @@ export async function handleSimplify(request: Request, env: Env): Promise<Respon
   if (typeof transcript !== "string" || transcript.trim() === "" || transcript.length > MAX_TRANSCRIPT_CHARS) {
     return badRequest(`transcript must be a non-empty string up to ${MAX_TRANSCRIPT_CHARS} chars`);
   }
+  // Counted only for valid input, since only those reach Muse Spark.
+  if (!(await takeDailySlot(env))) return tooManyRequests("daily cap reached");
 
   try {
     return json(await simplify(transcript, env));

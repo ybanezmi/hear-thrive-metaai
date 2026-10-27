@@ -7,4 +7,8 @@ export interface Env {
   MUSE_SPARK_MODEL: string;
   META_STT_URL: string;
   MUSE_TRANSCRIBE_MODEL: string;
+  /** Max /simplify calls per UTC day across all clients. A var, so it can change without a code change. */
+  DAILY_SIMPLIFY_CAP: string;
+  RATE_LIMITER: RateLimit;
+  DAILY_COUNTER: DurableObjectNamespace;
 }
