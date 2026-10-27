@@ -93,7 +93,7 @@ Each part has its own CLAUDE.md with setup commands and coding standards:
 - **Backend:** `backend/CLAUDE.md`
 
 Shared rules:
-- **Validation parity:** `backend/src/validate.ts` and the iOS `SimplificationValidator` implement the same rules. Change both together, with matching test cases.
+- **Validation parity:** `backend/src/simplify/validate.ts` and the iOS `SimplificationValidator` implement the same rules. Change both together, with matching test cases.
 - **Privacy in logs:** Never log transcripts, audio, model prompts or outputs, API keys or tokens.
 - **Unverified claims:** Mark unverified external API details with `TODO(verify)` until they're confirmed against official docs.
 - **Commits:** Small, imperative subject lines, and tests green before committing. Never commit secrets or real user data.
