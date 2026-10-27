@@ -153,10 +153,7 @@ struct ListenView: View {
                 readingSpeed: $readingSpeed,
                 onSpeak: { model.speaker.speak(result.simplified, speed: readingSpeed) },
                 onStopSpeaking: { model.speaker.stop() },
-                onReset: {
-                    model.speaker.stop()
-                    model.paraphrase = .none
-                }
+                onStartOver: { model.startOver() }
             )
             .transition(.opacity.combined(with: .scale(scale: 0.97)))
         case .unavailable(let message):

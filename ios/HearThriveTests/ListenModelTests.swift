@@ -21,6 +21,18 @@ struct ListenModelTests {
         #expect(model.paraphrase == .none)
     }
 
+    @Test func startOverClearsTheWordsAndTheResult() {
+        let model = ListenModel(client: nil)
+        model.transcript = "See you on Tuesday."
+        model.paraphrase = .simplified(Simplification(simplified: "See you Tuesday.", keyPoints: [], preservedTerms: []))
+
+        model.startOver()
+
+        #expect(model.transcript.isEmpty)
+        #expect(model.paraphrase == .none)
+        #expect(!model.speaker.isSpeaking)
+    }
+
     @Test func stoppingBeforeTheRequestStartsDoesNothing() async {
         let model = ListenModel(client: nil)
         model.transcript = "See you on Tuesday."

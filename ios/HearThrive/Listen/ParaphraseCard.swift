@@ -9,7 +9,9 @@ struct ParaphraseCard: View {
     @Binding var readingSpeed: ReadingSpeed
     let onSpeak: () -> Void
     let onStopSpeaking: () -> Void
-    let onReset: () -> Void
+    let onStartOver: () -> Void
+
+    @State private var isConfirmingStartOver = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: HT.Spacing.inner) {
@@ -39,8 +41,15 @@ struct ParaphraseCard: View {
             }
             .buttonStyle(HTPrimaryButtonStyle(height: HT.minTouch))
             HTSegmentedPicker(label: "Reading speed", options: ReadingSpeed.allCases, selection: $readingSpeed, title: \.title)
-            Button("Listen again", action: onReset)
+            Button("Start over") { isConfirmingStartOver = true }
                 .buttonStyle(HTSecondaryButtonStyle())
+                // The exact words can't come back, so ask first, in plain words.
+                .alert("Clear these words?", isPresented: $isConfirmingStartOver) {
+                    Button("Clear", role: .destructive, action: onStartOver)
+                    Button("Keep", role: .cancel) {}
+                } message: {
+                    Text("The exact words and the simpler words will be removed.")
+                }
         }
         .padding(20)
         .background(HT.Palette.paraphraseFill, in: RoundedRectangle(cornerRadius: HT.Radius.card))

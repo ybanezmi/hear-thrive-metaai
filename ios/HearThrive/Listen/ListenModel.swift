@@ -85,6 +85,14 @@ final class ListenModel {
         if paraphrase == .loading { paraphrase = .none }
     }
 
+    /// Ready for the next conversation: clears the exact words and the result.
+    func startOver() {
+        stopSimplifying()
+        speaker.stop()
+        transcript = ""
+        paraphrase = .none
+    }
+
     private func simplify() async {
         if isListening { await stopListening() }
         let source = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
