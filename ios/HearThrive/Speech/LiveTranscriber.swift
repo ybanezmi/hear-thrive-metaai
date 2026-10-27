@@ -20,10 +20,15 @@ final class LiveTranscriber {
     var onResult: ((String, Bool) -> Void)?
 
     private static let log = Logger(subsystem: "com.ybanezmi.hearthrive", category: "LiveTranscriber")
-    private let engine = AVAudioEngine()
+    /// Shared with RemoteTranscriber: one engine owns the mic input, so the two never fight over it.
+    private let engine: AVAudioEngine
     private var analyzer: SpeechAnalyzer?
     private var inputContinuation: AsyncStream<AnalyzerInput>.Continuation?
     private var resultsTask: Task<Void, Never>?
+
+    init(engine: AVAudioEngine) {
+        self.engine = engine
+    }
 
     func start() async {
         switch state {
@@ -62,6 +67,7 @@ final class LiveTranscriber {
             self.analyzer = analyzer
 
             try Self.configureSession()
+            Self.logInput(engine.inputNode.outputFormat(forBus: 0), log: Self.log)
             let pipe = try AudioPipe(
                 from: engine.inputNode.outputFormat(forBus: 0),
                 to: analyzerFormat,
@@ -146,6 +152,12 @@ final class LiveTranscriber {
         // Bluetooth HFP lets the Meta glasses mic act as input later.
         try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
         try session.setActive(true, options: .notifyOthersOnDeactivation)
+    }
+
+    /// Logs the mic format and route (no audio), e.g. to spot an 8 kHz Bluetooth mic. Shared with RemoteTranscriber.
+    nonisolated static func logInput(_ format: AVAudioFormat, log: Logger) {
+        let route = AVAudioSession.sharedInstance().currentRoute.inputs.map(\.portType.rawValue).joined(separator: ",")
+        log.info("Mic input \(format.sampleRate, privacy: .public) Hz, \(format.channelCount, privacy: .public) ch, route \(route, privacy: .public)")
     }
 
     private static func message(for error: Error) -> String {

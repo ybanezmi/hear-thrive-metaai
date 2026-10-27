@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import Observation
 
@@ -33,7 +34,7 @@ final class ListenModel {
     /// Muse Voice Transcribe through the Worker. Nil when no backend is configured.
     private let remote: RemoteTranscriber?
     /// Apple SpeechAnalyzer: used in Offline mode, and whenever Muse Voice Transcribe can't be reached.
-    private let onDevice = LiveTranscriber()
+    private let onDevice: LiveTranscriber
     private var buffer: TranscriptBuffer?
     private var simplifyTask: Task<Void, Never>?
 
@@ -55,7 +56,10 @@ final class ListenModel {
 
     init(client: BackendClient? = try? .fromInfoPlist()) {
         self.client = client
-        remote = client.map { RemoteTranscriber(client: $0) }
+        // One audio engine for both, so the mic input is only ever set up once.
+        let engine = AVAudioEngine()
+        onDevice = LiveTranscriber(engine: engine)
+        remote = client.map { RemoteTranscriber(client: $0, engine: engine) }
         onDevice.onResult = { [weak self] text, isFinal in self?.receive(text, isFinal: isFinal) }
         remote?.onResult = { [weak self] text, isFinal in self?.receive(text, isFinal: isFinal) }
         remote?.onFailure = { [weak self] _ in

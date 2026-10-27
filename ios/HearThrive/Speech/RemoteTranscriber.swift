@@ -22,14 +22,16 @@ final class RemoteTranscriber {
     private static let finishTimeout: Duration = .seconds(7)
 
     private let client: BackendClient
-    private let engine = AVAudioEngine()
+    /// Shared with LiveTranscriber, so only one engine ever uses the mic input.
+    private let engine: AVAudioEngine
     private var socket: URLSessionWebSocketTask?
     private var receiveTask: Task<Void, Never>?
     /// Turns already finalized. The Worker can report a turn's final text more than once.
     private var finalizedTurns: Set<String> = []
 
-    init(client: BackendClient) {
+    init(client: BackendClient, engine: AVAudioEngine) {
         self.client = client
+        self.engine = engine
     }
 
     /// Starts streaming. Returns false only when the Worker or Meta is out of reach, so the caller can
@@ -69,6 +71,7 @@ final class RemoteTranscriber {
         do {
             try LiveTranscriber.configureSession()
             let input = engine.inputNode
+            LiveTranscriber.logInput(input.outputFormat(forBus: 0), log: Self.log)
             let sender = try PCMSender(
                 from: input.outputFormat(forBus: 0),
                 socket: socket,
