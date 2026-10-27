@@ -1,7 +1,7 @@
 import SwiftUI
 
-struct UnderstandView: View {
-    @State private var model = UnderstandModel()
+struct ListenView: View {
+    @State private var model = ListenModel()
     @AppStorage("helpLevel") private var helpLevel: HelpLevel = .simple
     @AppStorage("textScale") private var textScale = 1.0
     /// Set later by the personal profile; the greeting works without it.
@@ -183,9 +183,9 @@ private struct TextSizeButton: View {
 }
 
 #Preview("Light") {
-    UnderstandView().preferredColorScheme(.light)
+    ListenView().preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
-    UnderstandView().preferredColorScheme(.dark)
+    ListenView().preferredColorScheme(.dark)
 }

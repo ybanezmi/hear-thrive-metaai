@@ -4,7 +4,7 @@ import SwiftUI
 struct HearThriveApp: App {
     var body: some Scene {
         WindowGroup {
-            UnderstandView()
+            ListenView()
         }
     }
 }

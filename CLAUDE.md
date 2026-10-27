@@ -11,7 +11,7 @@ Hackathon prototype. Not a medical device and not a clinical product.
 
 ## MVP scope
 
-**Core demo flow: Understand.** The partner speaks → live transcript → simplified paraphrase → replay aloud.
+**Core demo flow: Listen.** The partner speaks → live transcript → simplified paraphrase → replay aloud.
 - Uses STT on the partner's normal speech, which is reliable. Aphasic speech is not.
 - Shows meaning preservation and validation in code.
 
@@ -98,7 +98,7 @@ Shared rules:
 - **Unverified claims:** Mark unverified external API details with `TODO(verify)` until they're confirmed against official docs.
 - **Commits:** Small, imperative subject lines, and tests green before committing. Never commit secrets or real user data.
 
-## Output schema (v0, Understand)
+## Output schema (v0, Listen)
 
 ```json
 {
@@ -126,7 +126,7 @@ If any check fails, show the verbatim transcript with a "couldn't simplify safel
 - **Mic and speaker:** Use standard iOS Bluetooth, not DAT.
   - HFP is 8 kHz mono, which is low quality for STT.
   - Configure HFP before starting the camera stream.
-- **Mic placement:** The glasses mic favours the wearer's voice. For Understand, the phone mic may capture the partner better. Test both.
+- **Mic placement:** The glasses mic favours the wearer's voice. For Listen, the phone mic may capture the partner better. Test both.
 - **Distribution:** The DAT SDK can't ship to the App Store yet.
 - **In-lens display (stretch):** Put display output behind a protocol (for example `GlassesDisplay`). The only implementation is an on-phone "glasses view" mock, clearly labelled as a simulated concept. A real DAT display implementation can replace it later.
 - **Visual prompts:** Must be possible to switch off.
@@ -143,7 +143,7 @@ If any check fails, show the verbatim transcript with a "couldn't simplify safel
 
 ## Working style
 
-- Be concise and practical. Ship the Understand vertical slice first.
+- Be concise and practical. Ship the Listen vertical slice first.
 - Challenge scope creep.
 - Verify current Meta docs before making technical claims.
 - Separate confirmed facts from ideas.

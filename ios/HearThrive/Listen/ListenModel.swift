@@ -3,7 +3,7 @@ import Observation
 
 @MainActor
 @Observable
-final class UnderstandModel {
+final class ListenModel {
     enum Paraphrase: Equatable {
         case none
         case loading
