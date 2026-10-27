@@ -1,40 +1,21 @@
-import { simplify, UpstreamError, type SimplifyEnv } from "./simplify";
-import { proxyStt, type SttEnv } from "./stt";
+import type { Env } from "./env";
+import { json, notFound, unauthorized } from "./http";
+import { handleSimplify } from "./simplify/handler";
+import { handleStt } from "./stt/proxy";
 
-export interface Env extends SimplifyEnv, SttEnv {
-  // Shared token so random callers can't spend our credits. It ships in the app, so it only deters casual abuse.
-  APP_TOKEN: string;
-}
+export type { Env } from "./env";
 
-const MAX_TRANSCRIPT_CHARS = 4000;
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-
+// Routing and auth only. Each feature lives in its own folder.
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/health") return json({ status: "ok" });
+    if (request.headers.get("X-App-Token") !== env.APP_TOKEN) return unauthorized();
 
-    if (request.headers.get("X-App-Token") !== env.APP_TOKEN) return json({ error: "unauthorized" }, 401);
+    if (pathname === "/simplify" && request.method === "POST") return handleSimplify(request, env);
+    if (pathname === "/stt") return handleStt(request, env);
 
-    if (pathname === "/stt") return proxyStt(request, env);
-
-    if (pathname === "/simplify" && request.method === "POST") {
-      const body = (await request.json().catch(() => null)) as { transcript?: unknown } | null;
-      const transcript = body?.transcript;
-      if (typeof transcript !== "string" || transcript.trim() === "" || transcript.length > MAX_TRANSCRIPT_CHARS) {
-        return json({ error: "transcript must be a non-empty string up to 4000 chars" }, 400);
-      }
-      try {
-        return json(await simplify(transcript, env));
-      } catch (e) {
-        if (e instanceof UpstreamError) return json({ error: "upstream", status: e.status }, 502);
-        throw e;
-      }
-    }
-
-    return json({ error: "not found" }, 404);
+    return notFound();
   },
 } satisfies ExportedHandler<Env>;

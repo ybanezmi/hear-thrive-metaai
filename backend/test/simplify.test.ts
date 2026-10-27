@@ -7,6 +7,7 @@ const env: Env = {
   META_API_BASE: "https://api.example.test/v1",
   MUSE_SPARK_MODEL: "test-model",
   META_STT_URL: "wss://api.example.test/v1/asr/realtime",
+  MUSE_TRANSCRIBE_MODEL: "test-transcribe",
 };
 
 const transcript = "Your appointment with Dr. Santos is on Tuesday at 3:30.";

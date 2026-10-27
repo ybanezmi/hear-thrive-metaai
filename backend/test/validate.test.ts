@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateSimplification } from "../src/validate";
+import { validateSimplification } from "../src/simplify/validate";
 
 const source = "Your appointment with Dr. Santos is on Tuesday at 3:30. Don't eat anything after 8.";
 

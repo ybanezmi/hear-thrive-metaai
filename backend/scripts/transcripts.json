@@ -1,0 +1,22 @@
+[
+  {
+    "name": "appointment",
+    "transcript": "Your appointment with Dr. Santos is on Tuesday at 3:30. Don't eat anything after 8 the night before."
+  },
+  {
+    "name": "medication",
+    "transcript": "Take one of the white tablets every morning with breakfast, and the small blue one at 9 in the evening. If you feel dizzy, call the clinic on 555 0142."
+  },
+  {
+    "name": "family-plan",
+    "transcript": "Hey Dad, so Ana is picking you up on Saturday around 11, then we're all having lunch at Lola's place. Mark can't come because he's working, but he'll call you on Sunday."
+  },
+  {
+    "name": "negation",
+    "transcript": "You can't drive yet, and you shouldn't lift anything heavier than 5 kilos for the next two weeks. Walking is fine, though."
+  },
+  {
+    "name": "therapy-session",
+    "transcript": "Next week your speech therapy moves from Thursday to Friday the 7th, same time, 10 o'clock, in room B12 on the second floor. Bring the workbook from last time."
+  }
+]

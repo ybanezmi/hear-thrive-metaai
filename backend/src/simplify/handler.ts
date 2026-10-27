@@ -1,0 +1,38 @@
+import type { Env } from "../env";
+import { badRequest, json, UpstreamError } from "../http";
+import { requestSimplification } from "./spark";
+import { type Simplification, validateSimplification } from "./validate";
+
+const MAX_TRANSCRIPT_CHARS = 4000;
+
+export type SimplifyResponse =
+  | { status: "ok"; result: Simplification }
+  | { status: "unsafe"; reasons: string[] };
+
+/** POST /simplify: { transcript } → validated simplification, or "unsafe" so the app shows the verbatim text. */
+export async function handleSimplify(request: Request, env: Env): Promise<Response> {
+  const body = (await request.json().catch(() => null)) as { transcript?: unknown } | null;
+  const transcript = body?.transcript;
+  if (typeof transcript !== "string" || transcript.trim() === "" || transcript.length > MAX_TRANSCRIPT_CHARS) {
+    return badRequest(`transcript must be a non-empty string up to ${MAX_TRANSCRIPT_CHARS} chars`);
+  }
+
+  try {
+    return json(await simplify(transcript, env));
+  } catch (e) {
+    if (e instanceof UpstreamError) return json({ error: "upstream", status: e.status }, 502);
+    throw e;
+  }
+}
+
+async function simplify(transcript: string, env: Env): Promise<SimplifyResponse> {
+  const content = await requestSimplification(transcript, env);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content ?? "");
+  } catch {
+    return { status: "unsafe", reasons: ["model output is not valid JSON"] };
+  }
+  const result = validateSimplification(transcript, parsed);
+  return result.ok ? { status: "ok", result: result.value } : { status: "unsafe", reasons: result.reasons };
+}
