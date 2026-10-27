@@ -6,14 +6,16 @@ import {
   CLIENT_BYTES_PER_MS,
   type ClientEvent,
   createUpstreamMapper,
+  describeUpstream,
+  END_STREAM_FRAME,
   parseClientControl,
   sttCostUsd,
 } from "./protocol";
 
 // Audio buffered while Meta acknowledges the handshake. More than this means upstream is stuck.
 const MAX_PENDING_MS = 10_000;
-// How long to wait after the app's "end" so the last turn can finish before the stream is closed.
-const END_GRACE_MS = 3_000;
+// After the app's "end" we send Meta endStream and wait for Meta to close the socket. This is the most we wait.
+const END_TIMEOUT_MS = 5_000;
 // Audio is charged to the daily budget in chunks this long, plus the remainder when the session ends.
 const CHARGE_EVERY_MS = 10_000;
 
@@ -31,12 +33,22 @@ export async function handleStt(request: Request, env: Env, ctx: ExecutionContex
   const upstream = upstreamRes?.webSocket;
   if (!upstream) return json({ error: "upstream", status: upstreamRes?.status ?? 504 }, 502);
   upstream.accept();
+  // Since compatibility date 2026-03-17 binary messages default to Blob, and send(Blob) would forward the text
+  // "[object Blob]" instead of audio. Ask for ArrayBuffers on both sockets.
+  upstream.binaryType = "arraybuffer";
   upstream.send(buildHandshake({ apiKey: env.META_API_KEY, model: env.MUSE_TRANSCRIBE_MODEL }));
 
   const [client, server] = Object.values(new WebSocketPair());
   server.accept();
+  server.binaryType = "arraybuffer";
 
   const mapUpstream = createUpstreamMapper();
+  const startedAt = Date.now();
+  // Debug log of event types and timing only (see describeUpstream). Never transcripts or audio.
+  const log =
+    env.LOG_STT_EVENTS === "true"
+      ? (line: string) => console.log(`stt +${Date.now() - startedAt}ms ${line}`)
+      : () => {};
   let ready = false;
   let pending: ArrayBuffer[] = [];
   let pendingBytes = 0;
@@ -91,7 +103,18 @@ export async function handleStt(request: Request, env: Env, ctx: ExecutionContex
     if (typeof e.data === "string") {
       if (parseClientControl(e.data) === "end" && !ending) {
         ending = true;
-        setTimeout(() => close(1000, "client finished"), END_GRACE_MS);
+        log(`app end, sentMs=${Math.round(sentMs)}`);
+        if (!ready) return close(1000, "client finished");
+        // Meta finishes the last turn, sends it, then closes; its close closes the app's socket too.
+        try {
+          upstream.send(END_STREAM_FRAME);
+        } catch {
+          return close(1000, "client finished");
+        }
+        setTimeout(() => {
+          if (!closed) log("end timeout: Meta didn't close in time");
+          close(1000, "client finished");
+        }, END_TIMEOUT_MS);
       }
       return;
     }
@@ -106,6 +129,7 @@ export async function handleStt(request: Request, env: Env, ctx: ExecutionContex
   });
 
   upstream.addEventListener("message", (e) => {
+    log(describeUpstream(e.data));
     const update = mapUpstream(e.data);
     if (update.ready && !ready) {
       ready = true;
@@ -116,8 +140,14 @@ export async function handleStt(request: Request, env: Env, ctx: ExecutionContex
     for (const event of update.events) toClient(event);
   });
 
-  server.addEventListener("close", () => close(1000, "client closed"));
-  upstream.addEventListener("close", () => close(1000, "upstream closed"));
+  server.addEventListener("close", () => {
+    log("app closed");
+    close(1000, "client closed");
+  });
+  upstream.addEventListener("close", (e) => {
+    log(`Meta closed, code=${e.code}`);
+    close(1000, "upstream closed");
+  });
   server.addEventListener("error", () => close(1011, "client error"));
   upstream.addEventListener("error", () => {
     toClient({ type: "error", code: "upstream" });

@@ -11,7 +11,11 @@
 //     - The server acknowledges with {"sessionId"}, the only frame without "type". Audio may only follow that.
 //     - Events: transcript {transcript, final}, speechStart/speechEnd {turnId}, speechComplete {turnId, transcript},
 //       speaker, audioProgress, error {message}. Partial transcripts carry no turn id, so the mapper tracks it.
-// TODO(verify): how to end the stream in ENDPOINTING mode. The docs only say the client ends the stream; we close it.
+//     - The client ends the stream with the text frame {"type":"endStream"}. This half-closes the audio input; Meta
+//       still sends the events in flight, then closes the socket. Per Meta's cookbook (meta-model-cookbook
+//       06_muse_voice/01_voice_api_fundamentals/utils.py), checked 2026-10-28.
+// TODO(verify): whether transcript events carry a turnId, and whether a turn's final can arrive after the next
+//   speechStart. The type-only event log (describeUpstream) is there to find out on a real session.
 
 export const CLIENT_SAMPLE_RATE = 16000;
 export const CLIENT_BYTES_PER_MS = (CLIENT_SAMPLE_RATE * 2) / 1000;
@@ -74,6 +78,31 @@ export function createUpstreamMapper(): (raw: string | ArrayBuffer) => UpstreamU
         return none;
     }
   };
+}
+
+/** Tells Meta the audio is over. Meta then finishes the last turn and closes the socket. */
+export const END_STREAM_FRAME = JSON.stringify({ type: "endStream" });
+
+/**
+ * One line describing a Meta message for the debug log: its type, the names of its fields, and only the
+ * values that carry no speech (final, turnId). Never the transcript, error message or session id.
+ */
+export function describeUpstream(raw: string | ArrayBuffer): string {
+  if (typeof raw !== "string") return "binary";
+  let msg: unknown;
+  try {
+    msg = JSON.parse(raw);
+  } catch {
+    return "malformed";
+  }
+  if (typeof msg !== "object" || msg === null) return "malformed";
+  const m = msg as Record<string, unknown>;
+  const parts = [`type=${typeof m.type === "string" ? m.type : "none"}`, `keys=${Object.keys(m).sort().join(",")}`];
+  if (typeof m.final === "boolean") parts.push(`final=${m.final}`);
+  if (typeof m.turnId === "number" || (typeof m.turnId === "string" && /^[\w-]{1,40}$/.test(m.turnId))) {
+    parts.push(`turnId=${m.turnId}`);
+  }
+  return parts.join(" ");
 }
 
 /** Text frames from the app are control messages; only "end" exists. */

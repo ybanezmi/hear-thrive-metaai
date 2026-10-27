@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildHandshake, createUpstreamMapper, parseClientControl } from "../src/stt/protocol";
+import {
+  buildHandshake,
+  createUpstreamMapper,
+  describeUpstream,
+  END_STREAM_FRAME,
+  parseClientControl,
+} from "../src/stt/protocol";
 
 const msg = (o: unknown) => JSON.stringify(o);
 
@@ -60,5 +66,38 @@ describe("parseClientControl", () => {
 
   it("ignores anything else", () => {
     expect(parseClientControl("hello")).toBeNull();
+  });
+});
+
+describe("END_STREAM_FRAME", () => {
+  it("is Meta's endStream control message", () => {
+    expect(JSON.parse(END_STREAM_FRAME)).toEqual({ type: "endStream" });
+  });
+});
+
+describe("describeUpstream", () => {
+  it("shows the type, field names, final and turnId", () => {
+    expect(describeUpstream(msg({ type: "transcript", transcript: "Kuya, kaon ta", final: true, turnId: 2 }))).toBe(
+      "type=transcript keys=final,transcript,turnId,type final=true turnId=2",
+    );
+  });
+
+  it("never includes transcript text, error messages or session ids", () => {
+    const lines = [
+      describeUpstream(msg({ type: "speechComplete", turnId: "t-1", transcript: "Dili ko gusto" })),
+      describeUpstream(msg({ type: "error", message: "secret detail" })),
+      describeUpstream(msg({ sessionId: "sess-123" })),
+      describeUpstream(msg({ type: "transcript", turnId: "Dili ko gusto mokaon", transcript: "x" })),
+    ];
+    for (const line of lines) {
+      for (const leak of ["Dili", "gusto", "secret", "sess-123"]) expect(line).not.toContain(leak);
+    }
+    expect(lines[2]).toBe("type=none keys=sessionId");
+  });
+
+  it("labels binary and malformed frames", () => {
+    expect(describeUpstream(new ArrayBuffer(2))).toBe("binary");
+    expect(describeUpstream("not json")).toBe("malformed");
+    expect(describeUpstream("null")).toBe("malformed");
   });
 });

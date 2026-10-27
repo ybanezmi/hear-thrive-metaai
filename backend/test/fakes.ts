@@ -23,6 +23,7 @@ export function fakeEnv(overrides: Partial<Env> = {}): Env {
     META_STT_URL: "wss://api.example.test/v1/asr/realtime",
     MUSE_TRANSCRIBE_MODEL: "test-transcribe",
     DAILY_BUDGET_USD: "10",
+    LOG_STT_EVENTS: "false",
     RATE_LIMITER: { limit: vi.fn(async () => ({ success: true })) },
     DAILY_BUDGET: fakeBudgetNamespace(),
     ...overrides,

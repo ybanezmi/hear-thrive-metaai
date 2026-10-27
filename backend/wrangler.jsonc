@@ -12,7 +12,9 @@
     "META_STT_URL": "wss://api.meta.ai/v1/asr/realtime",
     "MUSE_TRANSCRIBE_MODEL": "muse-voice-transcribe-1.0",
     // Max Meta spend per UTC day in USD, /simplify and /stt together. $10 x 9 hackathon days stays under $150.
-    "DAILY_BUDGET_USD": "10"
+    "DAILY_BUDGET_USD": "10",
+    // Logs /stt event types and timing, never text. On while we learn Meta's event order; set "false" after.
+    "LOG_STT_EVENTS": "true"
   },
   // Per-client-IP limit on /simplify and /stt. TODO(verify): config shape against Cloudflare docs.
   "ratelimits": [

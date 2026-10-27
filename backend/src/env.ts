@@ -9,6 +9,8 @@ export interface Env {
   MUSE_TRANSCRIBE_MODEL: string;
   /** Max Meta spend per UTC day in USD, /simplify and /stt together. A var, so it can change without a code change. */
   DAILY_BUDGET_USD: string;
+  /** "true" logs each /stt event's type, field names and timing (never text), to learn Meta's event order. */
+  LOG_STT_EVENTS: string;
   RATE_LIMITER: RateLimit;
   DAILY_BUDGET: DurableObjectNamespace;
 }
