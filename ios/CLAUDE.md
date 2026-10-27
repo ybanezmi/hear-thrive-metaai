@@ -12,7 +12,7 @@ SwiftUI app. Project-wide brief and shared rules are in `../CLAUDE.md`.
 
 ## Coding standards
 
-- **Language:** Swift 6 with strict concurrency. SwiftUI only. Target iOS 26; the app runs on iPhone and iPad.
+- **Language:** Swift 6 with strict concurrency. SwiftUI only. Target iOS 26, iPhone only (iPad comes after the hackathon).
 - **Models:** View models are `@MainActor @Observable`.
 - **Concurrency:** Code that runs on audio or system threads (taps, callbacks) lives in `nonisolated` helpers or `@unchecked Sendable` types that hold no actor state.
 - **Pure logic:** Keep validation and presentation logic in plain structs or enums, out of views, so it can be unit-tested (`SimplificationValidator`, `ParaphrasePresentation`, `TranscriptBuffer`).

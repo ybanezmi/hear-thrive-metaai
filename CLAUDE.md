@@ -28,9 +28,8 @@ Hackathon prototype. Not a medical device and not a clinical product.
 
 ## Devices
 
-- **iPhone first.** It's for daily use, and the whole hackathon demo runs on it.
-- **Universal SwiftUI target.** The app runs on iPad with adaptive layouts, but there's no iPad-specific feature work during the hackathon.
-- **iPad later.** Therapy-session and Practise use comes after the hackathon.
+- **iPhone only for the hackathon.** It's for daily use, and the whole demo runs on it.
+- **iPad later.** Add it back with adaptive layouts for therapy-session and Practise use after the hackathon.
 - **Glasses:** DAT pairs through the Meta AI app. Treat glasses as iPhone-only until iPad support is verified.
 
 ## Meta models
