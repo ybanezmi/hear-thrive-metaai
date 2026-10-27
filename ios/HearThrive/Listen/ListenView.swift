@@ -12,6 +12,7 @@ struct ListenView: View {
         return name.isEmpty ? "Hello!" : "Hello, \(name)!"
     }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @FocusState private var isTyping: Bool
 
     var body: some View {
         ScrollView {
@@ -20,7 +21,7 @@ struct ListenView: View {
                 ListeningCard(state: model.transcriber.state, level: model.transcriber.level) {
                     Task { await model.toggleListening() }
                 }
-                transcriptSection
+                TranscriptField(model: model, textScale: textScale, isFocused: $isTyping)
                 HelpLevelPicker(selection: $helpLevel)
                 if helpLevel != .off {
                     helpSection
@@ -36,6 +37,9 @@ struct ListenView: View {
             .padding(.vertical, 16)
             .frame(maxWidth: 700)
             .frame(maxWidth: .infinity)
+            // Tapping anywhere outside the field closes the keyboard. Buttons and the field still get their own taps.
+            .contentShape(Rectangle())
+            .onTapGesture { isTyping = false }
             .animation(reduceMotion ? nil : .spring(duration: 0.4), value: model.paraphrase)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: helpLevel)
         }
@@ -74,32 +78,11 @@ struct ListenView: View {
         }
     }
 
-    private var transcriptSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HTSectionLabel(text: "Exact words")
-            // Filled live by the transcriber; still editable so a carer can correct or type.
-            TextField(
-                "Exact words",
-                text: $model.transcript,
-                prompt: Text("Their words will appear here.").foregroundStyle(HT.Palette.textMuted),
-                axis: .vertical
-            )
-                .font(.ht(20 * textScale, relativeTo: .title3))
-                .lineSpacing(6)
-                .foregroundStyle(HT.Palette.textVerbatim)
-                .lineLimit(3...10)
-                .padding(16)
-                .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-                .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
-                .accessibilityLabel("Exact words")
-        }
-    }
-
     @ViewBuilder
     private var helpSection: some View {
         switch model.paraphrase {
         case .none:
-            simplifyButton
+            SimplifyButton(model: model)
         case .loading:
             ProgressView {
                 Text("Making it simpler…").font(.ht(19, .semibold, relativeTo: .body))
@@ -127,7 +110,44 @@ struct ListenView: View {
         }
     }
 
-    private var simplifyButton: some View {
+}
+
+/// Its own view so typing re-renders only the field, not the whole screen.
+private struct TranscriptField: View {
+    @Bindable var model: ListenModel
+    let textScale: Double
+    var isFocused: FocusState<Bool>.Binding
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HTSectionLabel(text: "Exact words")
+            // Filled live by the transcriber; still editable so a carer can correct or type.
+            TextField(
+                "Exact words",
+                text: $model.transcript,
+                prompt: Text("Their words will appear here.").foregroundStyle(HT.Palette.textMuted),
+                axis: .vertical
+            )
+                .font(.ht(20 * textScale, relativeTo: .title3))
+                .lineSpacing(6)
+                .foregroundStyle(HT.Palette.textVerbatim)
+                .lineLimit(3...10)
+                .focused(isFocused)
+                // English autocorrect would "fix" Cebuano words, and predictions add keyboard load time.
+                .autocorrectionDisabled()
+                .padding(16)
+                .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
+                .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
+                .accessibilityLabel("Exact words")
+        }
+    }
+}
+
+/// Its own view so only this button, not the whole screen, re-renders on each keystroke.
+private struct SimplifyButton: View {
+    let model: ListenModel
+
+    var body: some View {
         Button {
             Task { await model.simplify() }
         } label: {
