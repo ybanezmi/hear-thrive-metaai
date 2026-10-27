@@ -35,7 +35,7 @@ When a Meta API detail is confirmed, the change belongs in `simplify/spark.ts` o
 ## Development
 
 - **Setup:** `npm install`, then `cp .dev.vars.example .dev.vars` and fill in `META_API_KEY`.
-- **Run locally:** `npm run dev` (port 8787).
+- **Run locally:** `npm run dev` (port 8787). For an iPhone on the same Wi-Fi, run `npm run dev -- --ip 0.0.0.0` and set `BACKEND_BASE_URL` in `ios/Config/Secrets.xcconfig` to the Mac's LAN address.
 - **Check:** `npm test` and `npm run typecheck`.
 - **Live check:** `npm run smoke` (local), or `BASE_URL=… APP_TOKEN=… npm run smoke` for the deployed Worker. It prints outcomes only, never text.
 - **Deploy:** `npx wrangler login`, then `npm run deploy`. Set secrets with `npx wrangler secret put META_API_KEY` and `APP_TOKEN`.

@@ -29,6 +29,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>HearThrive connects to a test server on your network during development.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>HearThrive listens to the person talking to you so it can show and simplify what they said. Audio is not stored.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
