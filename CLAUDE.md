@@ -38,7 +38,7 @@ Hackathon prototype. Not a medical device and not a clinical product.
 |---|---|---|
 | **Muse Spark** (`muse-spark-1.x`, OpenAI-compatible, `https://api.meta.ai/v1`) | Simplify, extract key points and preserved terms, and suggest replies. Structured JSON output (`response_format` json_schema). | Core |
 | **Muse Voice Transcribe** (`wss://api.meta.ai/v1/asr/realtime`) | Realtime streaming STT of the partner's speech. 16/24 kHz PCM. Includes speaker attribution. | Core. Fall back to Apple `SpeechAnalyzer` if the proxy or latency fails |
-| **Muse Code** | Coding agent during development | Use. Counts as Meta tooling |
+| **Muse Code** | Coding agent during development | Not used. Don't credit it in the README or demo |
 | Muse Spark (image input) | Glasses camera frame → context for replies ("what's on the menu?") | Stretch, glasses only |
 | Muse Image | Pre-generate picture cards for reply chips at build time | Nice-to-have |
 | Muse Wonder | — | Skip. Built for long-running tasks; too slow for live chat |
