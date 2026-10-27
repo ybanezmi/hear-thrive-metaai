@@ -31,6 +31,15 @@ struct SimplificationValidatorTests {
         output.simplified = "You see Dr. Santos on Tuesday at 3:30. Eat after 8."
         #expect(SimplificationValidator.problems(source: source, output: output).contains { $0.contains("negation") })
     }
+
+    /// Mirrors the Cebuano negation case in backend/test/validate.test.ts.
+    @Test func rejectsDroppedCebuanoNegationAndAcceptsItInEnglish() {
+        let cebuano = "Dili ka mokaon after 8."
+        let dropped = Simplification(simplified: "Eat after 8.", keyPoints: [], preservedTerms: [])
+        let kept = Simplification(simplified: "Do not eat after 8.", keyPoints: [], preservedTerms: [])
+        #expect(SimplificationValidator.problems(source: cebuano, output: dropped).contains { $0.contains("negation") })
+        #expect(SimplificationValidator.problems(source: cebuano, output: kept).isEmpty)
+    }
 }
 
 struct SimplifyResponseDecodingTests {

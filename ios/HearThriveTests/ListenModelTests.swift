@@ -24,7 +24,10 @@ struct ListenModelTests {
     @Test func startOverClearsTheWordsAndTheResult() {
         let model = ListenModel(client: nil)
         model.transcript = "See you on Tuesday."
-        model.paraphrase = .simplified(Simplification(simplified: "See you Tuesday.", keyPoints: [], preservedTerms: []))
+        model.paraphrase = .simplified(
+            Simplification(simplified: "See you Tuesday.", keyPoints: [], preservedTerms: []),
+            source: .museSpark
+        )
 
         model.startOver()
 

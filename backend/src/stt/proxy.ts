@@ -109,6 +109,7 @@ export async function handleStt(request: Request, env: Env, ctx: ExecutionContex
     const update = mapUpstream(e.data);
     if (update.ready && !ready) {
       ready = true;
+      toClient({ type: "ready" });
       for (const audio of pending) sendUpstream(audio);
       pending = [];
     }

@@ -31,7 +31,7 @@ When a Meta API detail is confirmed, the change belongs in `simplify/spark.ts` o
 | --- | --- | --- |
 | `GET /health` | none | `{"status":"ok"}` |
 | `POST /simplify` | `X-App-Token` | body `{"transcript": string ≤ 4000}` → `{"status":"ok","result":{simplified,keyPoints,preservedTerms}}` or `{"status":"unsafe","reasons":[…]}`; 400 bad input, 429 `rate limited` / `daily budget reached`, 502 upstream |
-| `GET /stt` (WebSocket) | `X-App-Token` | app sends binary PCM s16le mono 16 kHz in real time, then text `{"type":"end"}`; Worker sends `{"type":"transcript","turn","text","final"}` or `{"type":"error","code":"upstream"\|"budget"}`; 429 `rate limited` / `daily budget reached` |
+| `GET /stt` (WebSocket) | `X-App-Token` | app sends binary PCM s16le mono 16 kHz in real time, then text `{"type":"end"}`; Worker sends `{"type":"ready"}` once Meta accepted the session, then `{"type":"transcript","turn","text","final"}` or `{"type":"error","code":"upstream"\|"budget"}`; 429 `rate limited` / `daily budget reached` |
 | `GET /budget` | `X-App-Token` | `{"day","spentUsd","budgetUsd"}`: today's estimated Meta spend. Numbers only |
 
 **Spend limits** (protect the Meta credits):

@@ -7,6 +7,7 @@ struct ListenView: View {
     @AppStorage("readingSpeed") private var readingSpeed: ReadingSpeed = .slow
     /// Set later by the personal profile; the greeting works without it.
     @AppStorage("preferredName") private var preferredName = ""
+    @State private var showingSettings = false
 
     private var greeting: String {
         let name = preferredName.trimmingCharacters(in: .whitespaces)
@@ -24,8 +25,15 @@ struct ListenView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: HT.Spacing.section) {
                 header
-                ListeningCard(state: model.transcriber.state, level: model.transcriber.level) {
-                    Task { await model.toggleListening() }
+                VStack(spacing: 8) {
+                    ListeningCard(state: model.listeningState, level: model.level) {
+                        Task { await model.toggleListening() }
+                    }
+                    if model.isListening {
+                        Text(model.engine.label)
+                            .font(.ht(15, relativeTo: .footnote))
+                            .foregroundStyle(HT.Palette.textMuted)
+                    }
                 }
                 TranscriptField(model: model, textScale: textScale, isFocused: $isTyping) {
                     isConfirmingClear = true
@@ -92,6 +100,9 @@ struct ListenView: View {
         .onChange(of: model.isListening) { _, listening in
             AccessibilityNotification.Announcement(listening ? "Listening" : "Stopped listening").post()
         }
+        .sheet(isPresented: $showingSettings) {
+            SettingsView()
+        }
     }
 
     private var header: some View {
@@ -115,6 +126,9 @@ struct ListenView: View {
             }
             TextSizeButton(label: "A", size: 24, accessibility: "Larger text") {
                 textScale = min(HT.textScaleRange.upperBound, textScale + 0.15)
+            }
+            HeaderIconButton(systemImage: "gearshape.fill", accessibility: "Settings") {
+                showingSettings = true
             }
         }
     }
@@ -154,9 +168,10 @@ struct ListenView: View {
         switch model.paraphrase {
         case .none, .loading:
             EmptyView()
-        case .simplified(let result):
+        case .simplified(let result, let source):
             ParaphraseCard(
                 result: result,
+                source: source,
                 level: helpLevel,
                 textScale: textScale,
                 isSpeaking: model.speaker.isSpeaking,
@@ -255,6 +270,25 @@ private struct TextSizeButton: View {
         Button(action: action) {
             Text(label)
                 .font(.ht(size, .bold))
+                .frame(width: 48, height: 48)
+                .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(HT.Palette.surfaceBorder))
+        }
+        .foregroundStyle(HT.Palette.textPrimary)
+        .accessibilityLabel(accessibility)
+    }
+}
+
+/// Same size and style as the text-size buttons, with an icon.
+private struct HeaderIconButton: View {
+    let systemImage: String
+    let accessibility: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.ht(20, .bold))
                 .frame(width: 48, height: 48)
                 .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: 14))
                 .overlay(RoundedRectangle(cornerRadius: 14).stroke(HT.Palette.surfaceBorder))

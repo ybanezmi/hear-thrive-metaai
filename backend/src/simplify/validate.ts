@@ -18,7 +18,8 @@ export const LIMITS = {
   itemMaxChars: 120,
 };
 
-const NEGATION = /\b(not|no|never|cannot|none|nothing|nobody|neither|nor)\b|n['’]t\b/i;
+// English, plus Cebuano (dili, di, wala, ayaw) and Tagalog (hindi, huwag) for mixed-language speech.
+const NEGATION = /\b(not|no|never|cannot|none|nothing|nobody|neither|nor|dili|di|wala|ayaw|hindi|huwag)\b|n['’]t\b/i;
 const NUMBER = /\d+(?:[:.,]\d+)*/g;
 
 const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();

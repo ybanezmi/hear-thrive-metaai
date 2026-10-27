@@ -8,7 +8,8 @@ SwiftUI app. Project-wide brief and shared rules are in `../CLAUDE.md`.
 - **Local config:** Overrides go in `Config/Secrets.xcconfig` (gitignored). See `Config/Secrets.xcconfig.example`.
 - **Signing:** Use the Personal Team. Never use the company team.
 - **Simulator:** Launch with `-uiSample` (DEBUG only) to see a synthetic simplified result without the backend.
-- **Live listening:** On the simulator it falls back to `DictationTranscriber`. Verify real behaviour on a device.
+- **Live listening:** Online, `RemoteTranscriber` streams to Muse Voice Transcribe through the Worker's `/stt`. If the Worker can't be reached within 5 s, or the session fails, `ListenModel` switches to on-device `LiveTranscriber`. On the simulator that falls back to `DictationTranscriber`. Verify real behaviour on a device.
+- **Offline mode:** Settings → Offline mode uses only on-device Apple models: `LiveTranscriber` (SpeechAnalyzer) and `OnDeviceSimplifier` (FoundationModels, needs Apple Intelligence). Its output goes through the same `SimplificationValidator`. The UI always says which model did the work.
 
 ## Coding standards
 

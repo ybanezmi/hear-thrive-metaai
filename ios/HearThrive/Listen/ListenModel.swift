@@ -7,55 +7,61 @@ final class ListenModel {
     enum Paraphrase: Equatable {
         case none
         case loading
-        case simplified(Simplification)
+        case simplified(Simplification, source: SimplificationSource)
         /// Couldn't simplify safely; the UI shows the verbatim transcript only.
         case unavailable(String)
     }
 
-    // Live STT is on-device (SpeechAnalyzer). TODO: Muse Voice Transcribe via the Worker's /stt, keeping this as fallback.
+    /// Who is turning speech into text right now. Shown under the listening card.
+    enum ListeningEngine: Equatable {
+        case museVoiceTranscribe, onDevice
+
+        var label: String {
+            switch self {
+            case .museVoiceTranscribe: "Speech to text by Meta Muse Voice Transcribe"
+            case .onDevice: "Speech to text on this iPhone"
+            }
+        }
+    }
+
     var transcript = ""
     var paraphrase: Paraphrase = .none
-    let transcriber = LiveTranscriber()
+    private(set) var engine: ListeningEngine = .onDevice
     let speaker = Speaker()
 
     private let client: BackendClient?
+    /// Muse Voice Transcribe through the Worker. Nil when no backend is configured.
+    private let remote: RemoteTranscriber?
+    /// Apple SpeechAnalyzer: used in Offline mode, and whenever Muse Voice Transcribe can't be reached.
+    private let onDevice = LiveTranscriber()
     private var buffer: TranscriptBuffer?
     private var simplifyTask: Task<Void, Never>?
 
-    var isListening: Bool { transcriber.state == .listening }
-
-    func toggleListening() async {
-        switch transcriber.state {
-        case .listening: await stopListening()
-        case .idle, .failed: await startListening()
-        case .preparing: break
+    var listeningState: LiveTranscriber.State {
+        switch engine {
+        case .museVoiceTranscribe: remote?.state ?? .idle
+        case .onDevice: onDevice.state
         }
     }
 
-    func startListening() async {
-        speaker.stop()
-        paraphrase = .none
-        buffer = TranscriptBuffer(base: transcript)
-        transcriber.onResult = { [weak self] text, isFinal in
-            guard let self, var buffer = self.buffer else { return }
-            buffer.update(text: text, isFinal: isFinal)
-            self.buffer = buffer
-            self.transcript = buffer.text
+    var level: Float {
+        switch engine {
+        case .museVoiceTranscribe: remote?.level ?? 0
+        case .onDevice: onDevice.level
         }
-        await transcriber.start()
     }
 
-    func stopListening() async {
-        await transcriber.stop()
-        if var buffer {
-            buffer.finish()
-            transcript = buffer.text
-        }
-        buffer = nil
-    }
+    var isListening: Bool { listeningState == .listening }
 
     init(client: BackendClient? = try? .fromInfoPlist()) {
         self.client = client
+        remote = client.map { RemoteTranscriber(client: $0) }
+        onDevice.onResult = { [weak self] text, isFinal in self?.receive(text, isFinal: isFinal) }
+        remote?.onResult = { [weak self] text, isFinal in self?.receive(text, isFinal: isFinal) }
+        remote?.onFailure = { [weak self] _ in
+            // Mid-session problem (connection lost, daily budget used up): keep listening on this iPhone.
+            Task { [weak self] in await self?.listenOnDevice() }
+        }
         #if DEBUG
         // UI work without a backend: launch with `-uiSample` to show a synthetic, already-validated example.
         if ProcessInfo.processInfo.arguments.contains("-uiSample") {
@@ -64,9 +70,54 @@ final class ListenModel {
                 simplified: "See Dr. Santos on Tuesday at 3:30. Do not eat after 8 the night before.",
                 keyPoints: ["No food after 8"],
                 preservedTerms: ["Dr. Santos", "Tuesday", "3:30"]
-            ))
+            ), source: .museSpark)
         }
         #endif
+    }
+
+    func toggleListening() async {
+        switch listeningState {
+        case .listening: await stopListening()
+        case .idle, .failed: await startListening()
+        case .preparing, .finishing: break
+        }
+    }
+
+    func startListening() async {
+        speaker.stop()
+        paraphrase = .none
+        buffer = TranscriptBuffer(base: transcript)
+        if !AppSettings.offlineMode, let remote {
+            engine = .museVoiceTranscribe
+            if await remote.start() { return }
+            // The Worker or Meta is out of reach: listen on this iPhone instead.
+        }
+        await listenOnDevice()
+    }
+
+    func stopListening() async {
+        switch engine {
+        case .museVoiceTranscribe: await remote?.stop()
+        case .onDevice: await onDevice.stop()
+        }
+        if var buffer {
+            buffer.finish()
+            transcript = buffer.text
+        }
+        buffer = nil
+    }
+
+    private func listenOnDevice() async {
+        guard buffer != nil else { return }
+        engine = .onDevice
+        await onDevice.start()
+    }
+
+    private func receive(_ text: String, isFinal: Bool) {
+        guard var buffer else { return }
+        buffer.update(text: text, isFinal: isFinal)
+        self.buffer = buffer
+        transcript = buffer.text
     }
 
     /// Returns the task so tests can wait for it; the UI ignores it.
@@ -99,26 +150,65 @@ final class ListenModel {
         if isListening { await stopListening() }
         let source = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !Task.isCancelled, !source.isEmpty else { return }
-        guard let client else {
-            paraphrase = .unavailable("Simpler words aren't set up yet. The exact words are still here.")
+
+        paraphrase = .loading
+        if AppSettings.offlineMode {
+            await show(simplifyOnDevice(source, otherwise: ListenMessages.onDeviceUnavailable))
             return
         }
-        paraphrase = .loading
+        guard let client else {
+            await show(simplifyOnDevice(source, otherwise: ListenMessages.notSetUp))
+            return
+        }
         let response: SimplifyResponse
         do {
             response = try await client.simplify(transcript: source)
         } catch {
-            if !Task.isCancelled {
-                paraphrase = .unavailable("No connection right now. The exact words are still here.")
-            }
+            guard !Task.isCancelled else { return }
+            // Muse Spark is out of reach or paused: use the on-device model if this iPhone has one.
+            await show(simplifyOnDevice(source, otherwise: ListenMessages.message(for: error)))
             return
         }
         guard !Task.isCancelled else { return }
         switch response {
         case .ok(let result) where SimplificationValidator.problems(source: source, output: result).isEmpty:
-            paraphrase = .simplified(result)
+            paraphrase = .simplified(result, source: .museSpark)
         case .ok, .unsafe:
-            paraphrase = .unavailable("Let's keep the exact words for this one. They are above.")
+            // Muse Spark's answer failed the meaning checks. Don't ask another model: keep the exact words.
+            paraphrase = .unavailable(ListenMessages.keepExactWords)
+        }
+    }
+
+    /// Shows a result unless the user stopped simplifying meanwhile.
+    private func show(_ result: Paraphrase) {
+        guard !Task.isCancelled else { return }
+        paraphrase = result
+    }
+
+    private func simplifyOnDevice(_ source: String, otherwise message: String) async -> Paraphrase {
+        guard OnDeviceSimplifier.isAvailable else { return .unavailable(message) }
+        do {
+            let result = try await OnDeviceSimplifier().simplify(source)
+            return SimplificationValidator.problems(source: source, output: result).isEmpty
+                ? .simplified(result, source: .onDevice)
+                : .unavailable(ListenMessages.keepExactWords)
+        } catch {
+            return .unavailable(message)
+        }
+    }
+}
+
+/// What to say when simpler words aren't available. Short, calm, and says what happens next.
+enum ListenMessages {
+    static let keepExactWords = "Let's keep the exact words for this one. They are above."
+    static let notSetUp = "Simpler words aren't set up yet. The exact words are still here."
+    static let onDeviceUnavailable = "Offline simpler words need Apple Intelligence on this iPhone. The exact words are still here."
+
+    static func message(for error: Error) -> String {
+        switch error as? BackendClient.ClientError {
+        case .rateLimited: "Simpler words need a short break. Try again in a minute."
+        case .budgetReached: "Simpler words are paused until tomorrow. The exact words are still here."
+        default: "No connection right now. The exact words are still here."
         }
     }
 }

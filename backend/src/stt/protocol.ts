@@ -2,7 +2,8 @@
 //  1. Our client contract (stable; the iOS app builds against it):
 //     - app → Worker: binary frames of raw PCM, 16-bit little-endian, mono, 16 kHz, sent in real time;
 //       then the text frame {"type":"end"} when the speaker finishes.
-//     - Worker → app: {"type":"transcript","turn":string,"text":string,"final":boolean}
+//     - Worker → app: {"type":"ready"} once Meta accepted the session (the app starts the mic after this)
+//                     {"type":"transcript","turn":string,"text":string,"final":boolean}
 //                     {"type":"error","code":"upstream"|"budget"}
 //  2. Meta's realtime ASR protocol (wss://api.meta.ai/v1/asr/realtime), per dev.meta.ai/docs/speech-to-text and the
 //     Voice schemas, checked 2026-10-27:
@@ -19,6 +20,7 @@ export const CLIENT_BYTES_PER_MS = (CLIENT_SAMPLE_RATE * 2) / 1000;
 const USD_PER_AUDIO_MS = 0.18 / 3_600_000;
 
 export type ClientEvent =
+  | { type: "ready" }
   | { type: "transcript"; turn: string; text: string; final: boolean }
   | { type: "error"; code: "upstream" | "budget" };
 

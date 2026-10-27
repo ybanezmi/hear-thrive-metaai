@@ -1,0 +1,9 @@
+import Foundation
+
+/// User settings shared by views (@AppStorage) and models (read at the moment they're needed).
+enum AppSettings {
+    /// Offline mode: speech to text and simpler words run only on this iPhone, with no Meta models.
+    static let offlineModeKey = "offlineMode"
+
+    static var offlineMode: Bool { UserDefaults.standard.bool(forKey: offlineModeKey) }
+}

@@ -6,7 +6,23 @@ struct BackendClient: Sendable {
     var appToken: String
     var session: URLSession = .shared
 
-    enum ClientError: Error { case badStatus(Int), missingConfig }
+    enum ClientError: Error, Equatable {
+        case badStatus(Int)
+        /// Too many requests from this phone in the last minute.
+        case rateLimited
+        /// The Worker's daily Meta budget is used up until midnight UTC.
+        case budgetReached
+        case missingConfig
+
+        /// Maps a non-200 response. A 429 body says which limit was hit.
+        static func from(status: Int, body: Data) -> ClientError {
+            guard status == 429 else { return .badStatus(status) }
+            let error = (try? JSONDecoder().decode(ErrorBody.self, from: body))?.error
+            return error == "daily budget reached" ? .budgetReached : .rateLimited
+        }
+
+        private struct ErrorBody: Decodable { let error: String }
+    }
 
     static func fromInfoPlist(_ bundle: Bundle = .main) throws -> BackendClient {
         guard
@@ -28,7 +44,43 @@ struct BackendClient: Sendable {
 
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200 else { throw ClientError.badStatus(status) }
+        guard status == 200 else { throw ClientError.from(status: status, body: data) }
         return try JSONDecoder().decode(SimplifyResponse.self, from: data)
     }
+
+    /// The Worker's /stt WebSocket: same host as the base URL, with a ws or wss scheme.
+    var sttURL: URL? {
+        guard var parts = URLComponents(url: baseURL.appending(path: "stt"), resolvingAgainstBaseURL: false) else {
+            return nil
+        }
+        switch parts.scheme {
+        case "https": parts.scheme = "wss"
+        case "http": parts.scheme = "ws"
+        default: return nil
+        }
+        return parts.url
+    }
+
+    func sttRequest() -> URLRequest? {
+        guard let url = sttURL else { return nil }
+        var request = URLRequest(url: url)
+        request.setValue(appToken, forHTTPHeaderField: "X-App-Token")
+        return request
+    }
+
+    /// Today's estimated Meta spend, for the debug row in Settings.
+    func budget() async throws -> BudgetStatus {
+        var request = URLRequest(url: baseURL.appending(path: "budget"))
+        request.setValue(appToken, forHTTPHeaderField: "X-App-Token")
+        let (data, response) = try await session.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard status == 200 else { throw ClientError.from(status: status, body: data) }
+        return try JSONDecoder().decode(BudgetStatus.self, from: data)
+    }
+}
+
+struct BudgetStatus: Decodable, Equatable, Sendable {
+    var day: String
+    var spentUsd: Double
+    var budgetUsd: Double
 }

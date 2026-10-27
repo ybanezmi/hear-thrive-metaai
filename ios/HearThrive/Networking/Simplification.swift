@@ -7,6 +7,18 @@ struct Simplification: Codable, Equatable, Sendable {
     var preservedTerms: [String]
 }
 
+/// Which model wrote a simplification. Shown on the card, so it's always clear where the words came from.
+enum SimplificationSource: Equatable, Sendable {
+    case museSpark, onDevice
+
+    var label: String {
+        switch self {
+        case .museSpark: "By Meta Muse Spark"
+        case .onDevice: "Made on this iPhone"
+        }
+    }
+}
+
 /// Worker response: either validated output or a reason to fall back to the verbatim transcript.
 enum SimplifyResponse: Decodable, Equatable, Sendable {
     case ok(Simplification)
@@ -66,7 +78,8 @@ enum SimplificationValidator {
         Set(s.matches(of: /\d+(?:[:.,]\d+)*/).map { String($0.output) })
     }
 
+    /// English, plus Cebuano (dili, di, wala, ayaw) and Tagalog (hindi, huwag) for mixed-language speech.
     private static func hasNegation(_ s: String) -> Bool {
-        s.contains(/(?i)\b(not|no|never|cannot|none|nothing|nobody|neither|nor)\b|n['’]t\b/)
+        s.contains(/(?i)\b(not|no|never|cannot|none|nothing|nobody|neither|nor|dili|di|wala|ayaw|hindi|huwag)\b|n['’]t\b/)
     }
 }

@@ -33,7 +33,7 @@ struct ListeningCard: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(HT.Palette.textPrimary)
-        .disabled(state == .preparing)
+        .disabled(state == .preparing || state == .finishing)
         .accessibilityLabel(title)
         .accessibilityHint(isListening ? "Stops and keeps their words." : "Shows their words as text.")
     }
@@ -41,7 +41,7 @@ struct ListeningCard: View {
     @ViewBuilder
     private var indicator: some View {
         switch state {
-        case .preparing:
+        case .preparing, .finishing:
             ProgressView().tint(HT.Palette.accent)
         case .listening:
             WaveformBars(level: level, isActive: true)
@@ -60,6 +60,7 @@ struct ListeningCard: View {
         case .idle, .failed: "Start listening"
         case .preparing: "Getting ready…"
         case .listening: "Stop listening"
+        case .finishing: "One moment…"
         }
     }
 
@@ -68,6 +69,7 @@ struct ListeningCard: View {
         case .idle: "Tap when someone talks to you"
         case .preparing: nil
         case .listening: "I'm listening. Tap when they finish."
+        case .finishing: "Writing down the last words…"
         case .failed(let message): "\(message) Tap to try again."
         }
     }

@@ -3,6 +3,7 @@ import SwiftUI
 /// The paraphrase is always visually distinct from the verbatim transcript and labelled as such.
 struct ParaphraseCard: View {
     let result: Simplification
+    let source: SimplificationSource
     let level: HelpLevel
     let textScale: Double
     let isSpeaking: Bool
@@ -33,6 +34,9 @@ struct ParaphraseCard: View {
                     }
                 }
             }
+            Text(source.label)
+                .font(.ht(15, relativeTo: .footnote))
+                .foregroundStyle(HT.Palette.textMuted)
             // Same place for Read aloud and Stop, so it's easy to find again.
             Button(action: isSpeaking ? onStopSpeaking : onSpeak) {
                 Label(isSpeaking ? "Stop reading" : "Read aloud", systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2.fill")

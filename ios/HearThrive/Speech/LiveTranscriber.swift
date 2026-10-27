@@ -8,6 +8,8 @@ import Speech
 final class LiveTranscriber {
     enum State: Equatable {
         case idle, preparing, listening
+        /// The mic is off; the last words are still being turned into text.
+        case finishing
         case failed(String)
     }
 
@@ -26,7 +28,7 @@ final class LiveTranscriber {
     func start() async {
         switch state {
         case .idle, .failed: break
-        case .preparing, .listening: return
+        case .preparing, .listening, .finishing: return
         }
         state = .preparing
         do {
@@ -82,6 +84,7 @@ final class LiveTranscriber {
 
     func stop() async {
         guard state == .listening || state == .preparing else { return }
+        state = .finishing
         await teardown(finalize: true)
         state = .idle
     }
@@ -137,7 +140,8 @@ final class LiveTranscriber {
         guard status == .authorized else { throw TranscriberError.speechDenied }
     }
 
-    private nonisolated static func configureSession() throws {
+    /// Shared with RemoteTranscriber.
+    nonisolated static func configureSession() throws {
         let session = AVAudioSession.sharedInstance()
         // Bluetooth HFP lets the Meta glasses mic act as input later.
         try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
@@ -184,7 +188,7 @@ private final class AudioPipe: @unchecked Sendable {
     }
 
     func process(_ buffer: AVAudioPCMBuffer) {
-        onLevel(AudioLevel.normalized(rms: Self.rms(buffer)))
+        onLevel(AudioLevel.normalized(rms: AudioLevel.rms(buffer)))
 
         let ratio = outputFormat.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 1
@@ -205,8 +209,11 @@ private final class AudioPipe: @unchecked Sendable {
             continuation.yield(AnalyzerInput(buffer: output))
         }
     }
+}
 
-    private static func rms(_ buffer: AVAudioPCMBuffer) -> Float {
+extension AudioLevel {
+    /// RMS amplitude of a float mic buffer (first channel).
+    static func rms(_ buffer: AVAudioPCMBuffer) -> Float {
         guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return 0 }
         let count = Int(buffer.frameLength)
         var sum: Float = 0
