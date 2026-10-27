@@ -89,6 +89,8 @@ final class ListenModel {
     func startOver() {
         stopSimplifying()
         speaker.stop()
+        // While listening, keep listening but forget what was already heard.
+        if buffer != nil { buffer = TranscriptBuffer(base: "") }
         transcript = ""
         paraphrase = .none
     }

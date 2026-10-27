@@ -14,6 +14,7 @@ struct ListenView: View {
     }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var isTyping: Bool
+    @State private var isConfirmingClear = false
     /// Visible scroll height, so the exact-words box can fill the space above the bottom bar.
     @State private var visibleHeight: CGFloat = 0
     @State private var scrollPosition = ScrollPosition(idType: String.self)
@@ -26,7 +27,9 @@ struct ListenView: View {
                 ListeningCard(state: model.transcriber.state, level: model.transcriber.level) {
                     Task { await model.toggleListening() }
                 }
-                TranscriptField(model: model, textScale: textScale, isFocused: $isTyping)
+                TranscriptField(model: model, textScale: textScale, isFocused: $isTyping) {
+                    isConfirmingClear = true
+                }
                 // The user decides how much help they get.
                 HTSegmentedPicker(label: "How much help", options: HelpLevel.allCases, selection: $helpLevel, title: \.title)
                 if helpLevel == .off {
@@ -78,6 +81,13 @@ struct ListenView: View {
             case .none, .loading:
                 break
             }
+        }
+        // Clear and Start over both lose the exact words for good, so ask first, in plain words.
+        .alert("Clear these words?", isPresented: $isConfirmingClear) {
+            Button("Clear", role: .destructive) { model.startOver() }
+            Button("Keep", role: .cancel) {}
+        } message: {
+            Text("The exact words and the simpler words will be removed.")
         }
         .onChange(of: model.isListening) { _, listening in
             AccessibilityNotification.Announcement(listening ? "Listening" : "Stopped listening").post()
@@ -153,7 +163,7 @@ struct ListenView: View {
                 readingSpeed: $readingSpeed,
                 onSpeak: { model.speaker.speak(result.simplified, speed: readingSpeed) },
                 onStopSpeaking: { model.speaker.stop() },
-                onStartOver: { model.startOver() }
+                onStartOver: { isConfirmingClear = true }
             )
             .transition(.opacity.combined(with: .scale(scale: 0.97)))
         case .unavailable(let message):
@@ -174,10 +184,26 @@ private struct TranscriptField: View {
     @Bindable var model: ListenModel
     let textScale: Double
     var isFocused: FocusState<Bool>.Binding
+    let onClear: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HTSectionLabel(text: "Exact words")
+            HStack {
+                HTSectionLabel(text: "Exact words")
+                Spacer()
+                if !model.transcript.isEmpty {
+                    Button(action: onClear) {
+                        Label("Clear", systemImage: "xmark.circle.fill")
+                            .font(.ht(17, .semibold, relativeTo: .body))
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .foregroundStyle(HT.Palette.textMuted)
+                    .accessibilityLabel("Clear exact words")
+                }
+            }
+            // Same height with or without Clear, so the box doesn't jump when the first word appears.
+            .frame(minHeight: 44)
             // Filled live by the transcriber; still editable so a carer can correct or type.
             TextField(
                 "Exact words",
