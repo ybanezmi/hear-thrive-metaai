@@ -15,8 +15,9 @@ final class UnderstandModel {
     // Live STT is on-device (SpeechAnalyzer). TODO: Muse Voice Transcribe via the Worker's /stt, keeping this as fallback.
     var transcript = ""
     var paraphrase: Paraphrase = .none
-    var speechRate: Float = AVSpeechUtteranceDefaultSpeechRate * 0.8
     let transcriber = LiveTranscriber()
+    /// Slower than default: easier to follow for people with aphasia.
+    private let speechRate: Float = AVSpeechUtteranceDefaultSpeechRate * 0.8
 
     private let client: BackendClient?
     private let synthesizer = AVSpeechSynthesizer()

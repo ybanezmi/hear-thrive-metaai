@@ -9,9 +9,11 @@ export async function handleStt(request: Request, env: Env): Promise<Response> {
   }
 
   // Workers open outbound WebSockets via fetch with an https:// URL and an Upgrade header.
-  const upstreamRes = await fetch(env.META_STT_URL.replace(/^wss:/, "https:"), { headers: { Upgrade: "websocket" } });
-  const upstream = upstreamRes.webSocket;
-  if (!upstream) return json({ error: "upstream", status: upstreamRes.status }, 502);
+  const upstreamRes = await fetch(env.META_STT_URL.replace(/^wss:/, "https:"), {
+    headers: { Upgrade: "websocket" },
+  }).catch(() => null);
+  const upstream = upstreamRes?.webSocket;
+  if (!upstream) return json({ error: "upstream", status: upstreamRes?.status ?? 504 }, 502);
   upstream.accept();
   upstream.send(buildHandshake({ apiKey: env.META_API_KEY, model: env.MUSE_TRANSCRIBE_MODEL }));
 

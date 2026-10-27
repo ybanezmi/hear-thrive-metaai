@@ -17,6 +17,7 @@
 		3A8E3C7630B704FD324C9E90 /* TranscriptBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D47CA8DC935E84FD3631F6B3 /* TranscriptBuffer.swift */; };
 		63BEF3B75E9AF8DA67D76671 /* AtkinsonHyperlegibleNext-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C73CCD6510DF215E1ABCF6F8 /* AtkinsonHyperlegibleNext-Regular.ttf */; };
 		7931FE23C1F1B3FE8D95A27B /* LiveTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A77A168FD5662A6D52CC9F /* LiveTranscriber.swift */; };
+		802192292684B5D569EBECD6 /* ParaphraseCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55A50BB1AC2C2F4F577E5F0 /* ParaphraseCard.swift */; };
 		82443ED35BC6716E204BB644 /* BackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C97E4F69B9C8B31B66754A /* BackendClient.swift */; };
 		A2E72AD1982F204AC21F2163 /* UnderstandModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5726256BC004702FFE1A1E2F /* UnderstandModel.swift */; };
 		B3B2C35857EB176B074A8EA7 /* AtkinsonHyperlegibleNext-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1D8ABFD8372D626F8C9BE5C /* AtkinsonHyperlegibleNext-SemiBold.ttf */; };
@@ -60,6 +61,7 @@
 		D8C7C097B532B1EBA9A58D52 /* TranscriptBufferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptBufferTests.swift; sourceTree = "<group>"; };
 		DC374C97A7DF38D32BB7CD7B /* HelpLevelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpLevelTests.swift; sourceTree = "<group>"; };
 		E01289BB9097B267BFED5493 /* AtkinsonHyperlegibleNext-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-Bold.ttf"; sourceTree = "<group>"; };
+		E55A50BB1AC2C2F4F577E5F0 /* ParaphraseCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParaphraseCard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -163,6 +165,7 @@
 			isa = PBXGroup;
 			children = (
 				00B118F91A65B3DD53EBD1B9 /* ListeningCard.swift */,
+				E55A50BB1AC2C2F4F577E5F0 /* ParaphraseCard.swift */,
 				2DC629B077D412512D6F467C /* ParaphrasePresentation.swift */,
 				5726256BC004702FFE1A1E2F /* UnderstandModel.swift */,
 				D0706A0F0F93FC6EB1F71F14 /* UnderstandView.swift */,
@@ -282,6 +285,7 @@
 				2C81DE251B2CFB4D512DE53F /* HearThriveApp.swift in Sources */,
 				D3102F16EF41353FFBA58DD4 /* ListeningCard.swift in Sources */,
 				7931FE23C1F1B3FE8D95A27B /* LiveTranscriber.swift in Sources */,
+				802192292684B5D569EBECD6 /* ParaphraseCard.swift in Sources */,
 				1ECB897077BC217C14DFB742 /* ParaphrasePresentation.swift in Sources */,
 				1075546B8A0D75170EDEB42E /* Simplification.swift in Sources */,
 				3A8E3C7630B704FD324C9E90 /* TranscriptBuffer.swift in Sources */,

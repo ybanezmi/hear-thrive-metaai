@@ -3,8 +3,6 @@ import { json, notFound, unauthorized } from "./http";
 import { handleSimplify } from "./simplify/handler";
 import { handleStt } from "./stt/proxy";
 
-export type { Env } from "./env";
-
 // Routing and auth only. Each feature lives in its own folder.
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

@@ -5,7 +5,6 @@ export interface Simplification {
   simplified: string;
   keyPoints: string[];
   preservedTerms: string[];
-  suggestedReplies?: string[];
 }
 
 export type ValidationResult =
@@ -16,7 +15,6 @@ export const LIMITS = {
   simplifiedMaxChars: 600,
   keyPointsMax: 5,
   preservedTermsMax: 15,
-  suggestedRepliesMax: 4,
   itemMaxChars: 120,
 };
 
@@ -42,8 +40,6 @@ function checkShape(raw: unknown): string[] {
   else if (o.simplified.length > LIMITS.simplifiedMaxChars) reasons.push("simplified is too long");
   if (!isStringArray(o.keyPoints, LIMITS.keyPointsMax)) reasons.push("keyPoints is invalid");
   if (!isStringArray(o.preservedTerms, LIMITS.preservedTermsMax)) reasons.push("preservedTerms is invalid");
-  if (o.suggestedReplies !== undefined && !isStringArray(o.suggestedReplies, LIMITS.suggestedRepliesMax))
-    reasons.push("suggestedReplies is invalid");
   return reasons;
 }
 

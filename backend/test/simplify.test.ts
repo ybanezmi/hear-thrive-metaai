@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import worker, { type Env } from "../src/index";
+import type { Env } from "../src/env";
+import worker from "../src/index";
 
 const env: Env = {
   APP_TOKEN: "test-token",
@@ -64,6 +65,14 @@ describe("POST /simplify", () => {
 
   it("returns 502 when the model API fails", async () => {
     mockModel("", 500);
+    const res = await post({ transcript });
+    expect(res.status).toBe(502);
+  });
+
+  it("returns 502 when the model API is unreachable or times out", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      throw new DOMException("timed out", "TimeoutError");
+    }));
     const res = await post({ transcript });
     expect(res.status).toBe(502);
   });

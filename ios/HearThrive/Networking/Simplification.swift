@@ -5,7 +5,6 @@ struct Simplification: Codable, Equatable, Sendable {
     var simplified: String
     var keyPoints: [String]
     var preservedTerms: [String]
-    var suggestedReplies: [String]?
 }
 
 /// Worker response: either validated output or a reason to fall back to the verbatim transcript.

@@ -1,3 +1,10 @@
+# Local overrides with secrets
 Config/Secrets.xcconfig
+
+# Build output
 build/
 DerivedData/
+
+# Per-user Xcode state
+xcuserdata/
+*.xcuserstate
