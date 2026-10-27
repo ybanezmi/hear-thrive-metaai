@@ -1,0 +1,49 @@
+import Foundation
+import Testing
+@testable import HearThrive
+
+@MainActor
+struct ListenModelTests {
+    @Test func stoppingReturnsToTheButtonAndIgnoresTheLateResult() async throws {
+        let model = ListenModel(client: BackendClient(
+            baseURL: try #require(URL(string: "https://worker.test")),
+            appToken: "test-token",
+            session: .stalled
+        ))
+        model.transcript = "See you on Tuesday."
+
+        let task = model.startSimplifying()
+        for _ in 0..<100 where model.paraphrase != .loading { await Task.yield() }
+        #expect(model.paraphrase == .loading)
+
+        model.stopSimplifying()
+        await task.value
+        #expect(model.paraphrase == .none)
+    }
+
+    @Test func stoppingBeforeTheRequestStartsDoesNothing() async {
+        let model = ListenModel(client: nil)
+        model.transcript = "See you on Tuesday."
+
+        let task = model.startSimplifying()
+        model.stopSimplifying()
+        await task.value
+        #expect(model.paraphrase == .none)
+    }
+}
+
+/// A server that never answers, so a request stays in flight until it's cancelled.
+private final class StalledURLProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {}
+    override func stopLoading() {}
+}
+
+private extension URLSession {
+    static let stalled: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StalledURLProtocol.self]
+        return URLSession(configuration: config)
+    }()
+}

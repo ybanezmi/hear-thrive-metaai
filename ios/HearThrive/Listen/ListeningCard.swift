@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Forest listening card: one large tap target with a live waveform driven by the real mic level.
+/// Forest listening card: one large tap target. A mic when idle, a live waveform while listening.
 struct ListeningCard: View {
     let state: LiveTranscriber.State
     let level: Float
@@ -10,36 +10,63 @@ struct ListeningCard: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: HT.Spacing.inner) {
-                if state == .preparing {
-                    ProgressView().tint(HT.Palette.accent).frame(height: 48)
-                } else {
-                    WaveformBars(level: isListening ? level : 0, isActive: isListening)
-                        .frame(height: 48)
-                }
+            VStack(spacing: 10) {
+                indicator
+                    .frame(height: 64)
                 Text(title)
-                    .font(.ht(19, .bold, relativeTo: .body))
-                    .multilineTextAlignment(.center)
+                    .font(.ht(24, .extraBold, relativeTo: .title2))
+                if let hint {
+                    Text(hint)
+                        .font(.ht(17, .semibold, relativeTo: .body))
+                        .foregroundStyle(HT.Palette.textMuted)
+                }
             }
-            .frame(maxWidth: .infinity)
-            .padding(22)
-            .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.panel))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 150)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .background(HT.Palette.actionFill, in: RoundedRectangle(cornerRadius: HT.Radius.panel))
             .overlay(
                 RoundedRectangle(cornerRadius: HT.Radius.panel)
-                    .stroke(isListening ? HT.Palette.accent : HT.Palette.surfaceBorder, lineWidth: isListening ? 2 : 1)
+                    .stroke(isListening ? HT.Palette.accent : HT.Palette.surfaceBorder, lineWidth: isListening ? 3 : 1)
             )
         }
         .buttonStyle(.plain)
         .foregroundStyle(HT.Palette.textPrimary)
         .disabled(state == .preparing)
-        .accessibilityLabel(isListening ? "Stop listening" : "Start listening")
-        .accessibilityValue(title)
+        .accessibilityLabel(title)
+        .accessibilityHint(isListening ? "Stops and keeps their words." : "Shows their words as text.")
+    }
+
+    @ViewBuilder
+    private var indicator: some View {
+        switch state {
+        case .preparing:
+            ProgressView().tint(HT.Palette.accent)
+        case .listening:
+            WaveformBars(level: level, isActive: true)
+        case .idle, .failed:
+            Image(systemName: "mic.fill")
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundStyle(HT.Palette.onAccent)
+                .frame(width: 64, height: 64)
+                .background(HT.Palette.accent, in: Circle())
+                .accessibilityHidden(true)
+        }
     }
 
     private var title: String {
         switch state {
-        case .idle: "Tap when someone talks to you"
+        case .idle, .failed: "Start listening"
         case .preparing: "Getting ready…"
+        case .listening: "Stop listening"
+        }
+    }
+
+    private var hint: String? {
+        switch state {
+        case .idle: "Tap when someone talks to you"
+        case .preparing: nil
         case .listening: "I'm listening. Tap when they finish."
         case .failed(let message): "\(message) Tap to try again."
         }

@@ -13,6 +13,8 @@ struct ListenView: View {
     }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var isTyping: Bool
+    /// Visible scroll height, so the exact-words box can fill the space above the bottom bar.
+    @State private var visibleHeight: CGFloat = 0
 
     var body: some View {
         ScrollView {
@@ -23,25 +25,32 @@ struct ListenView: View {
                 }
                 TranscriptField(model: model, textScale: textScale, isFocused: $isTyping)
                 HelpLevelPicker(selection: $helpLevel)
-                if helpLevel != .off {
-                    helpSection
-                } else {
+                if helpLevel == .off {
                     Text("Help is off. You'll see only the exact words.")
                         .font(.ht(19, relativeTo: .body))
                         .foregroundStyle(HT.Palette.textMuted)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.vertical, 24)
+                } else {
+                    resultSection
                 }
             }
             .padding(.horizontal, HT.Spacing.screen)
             .padding(.vertical, 16)
-            .frame(maxWidth: 700)
-            .frame(maxWidth: .infinity)
+            .frame(minHeight: visibleHeight, alignment: .top)
             // Tapping anywhere outside the field closes the keyboard. Buttons and the field still get their own taps.
             .contentShape(Rectangle())
             .onTapGesture { isTyping = false }
             .animation(reduceMotion ? nil : .spring(duration: 0.4), value: model.paraphrase)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: helpLevel)
+        }
+        // The scroll view's height already excludes the safe areas, the bottom bar and the keyboard.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
+        // Simplify stays within thumb reach and doesn't move when the text grows.
+        .safeAreaInset(edge: .bottom) {
+            if helpLevel != .off {
+                bottomBar
+            }
         }
         .background(HT.Palette.background.ignoresSafeArea())
         .foregroundStyle(HT.Palette.textPrimary)
@@ -50,6 +59,13 @@ struct ListenView: View {
         }
         .sensoryFeedback(trigger: model.isListening) { _, listening in
             listening ? .start : .stop
+        }
+        // Close the keyboard once simplifying starts, so the result has room.
+        .onChange(of: model.paraphrase) { _, paraphrase in
+            if paraphrase != .none { isTyping = false }
+        }
+        .onChange(of: model.isListening) { _, listening in
+            AccessibilityNotification.Announcement(listening ? "Listening" : "Stopped listening").post()
         }
     }
 
@@ -78,17 +94,41 @@ struct ListenView: View {
         }
     }
 
+    /// Simplify, or Simplifying with Stop in the same place. Hidden once there's a result to read.
     @ViewBuilder
-    private var helpSection: some View {
+    private var bottomBar: some View {
         switch model.paraphrase {
         case .none:
             SimplifyButton(model: model)
+                .padding(.horizontal, HT.Spacing.screen)
+                .padding(.vertical, 12)
+                .background(HT.Palette.background)
         case .loading:
-            ProgressView {
-                Text("Making it simpler…").font(.ht(19, .semibold, relativeTo: .body))
+            HStack(spacing: HT.Spacing.inner) {
+                ProgressView().tint(HT.Palette.accent)
+                Text("Simplifying…")
+                    .font(.ht(19, .semibold, relativeTo: .body))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Stop") { model.stopSimplifying() }
+                    .buttonStyle(HTSecondaryButtonStyle())
+                    .frame(width: 100)
             }
-            .tint(HT.Palette.accent)
-            .frame(maxWidth: .infinity, minHeight: 64)
+            .padding(.horizontal, 20)
+            .frame(minHeight: 64)
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(HT.Palette.accent, lineWidth: 2))
+            .padding(.horizontal, HT.Spacing.screen)
+            .padding(.vertical, 12)
+            .background(HT.Palette.background)
+        case .simplified, .unavailable:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private var resultSection: some View {
+        switch model.paraphrase {
+        case .none, .loading:
+            EmptyView()
         case .simplified(let result):
             ParaphraseCard(
                 result: result,
@@ -102,14 +142,13 @@ struct ListenView: View {
             VStack(alignment: .leading, spacing: HT.Spacing.inner) {
                 Label(message, systemImage: "info.circle.fill")
                     .font(.ht(19, .semibold, relativeTo: .body))
-                Button("Try again") { Task { await model.simplify() } }
+                Button("Try again") { model.startSimplifying() }
                     .buttonStyle(HTSecondaryButtonStyle())
             }
             .padding(20)
             .background(HT.Palette.warningFill, in: RoundedRectangle(cornerRadius: HT.Radius.card))
         }
     }
-
 }
 
 /// Its own view so typing re-renders only the field, not the whole screen.
@@ -132,12 +171,16 @@ private struct TranscriptField: View {
                 .lineSpacing(6)
                 .foregroundStyle(HT.Palette.textVerbatim)
                 .lineLimit(3...10)
+                .frame(maxHeight: .infinity, alignment: .top)
                 .focused(isFocused)
                 // English autocorrect would "fix" Cebuano words, and predictions add keyboard load time.
                 .autocorrectionDisabled()
                 .padding(16)
                 .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
                 .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
+                // The box is taller than the text, so a tap anywhere in it starts typing.
+                .contentShape(RoundedRectangle(cornerRadius: HT.Radius.card))
+                .onTapGesture { isFocused.wrappedValue = true }
                 .accessibilityLabel("Exact words")
         }
     }
@@ -149,9 +192,9 @@ private struct SimplifyButton: View {
 
     var body: some View {
         Button {
-            Task { await model.simplify() }
+            model.startSimplifying()
         } label: {
-            Label("Make it simpler", systemImage: "sparkles")
+            Label("Simplify", systemImage: "sparkles")
         }
         .buttonStyle(HTPrimaryButtonStyle())
         .disabled(model.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

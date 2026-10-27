@@ -13,6 +13,8 @@ enum HT {
         static let textMuted = Color(light: 0x4A5E52, dark: 0x9DB5A6)
         static let accent = Color(light: 0x1F6B3A, dark: 0x6EE7A0)
         static let onAccent = Color(light: 0xFFFFFF, dark: 0x0E1A13)
+        /// Tinted fill for the main action card, so it reads as tappable.
+        static let actionFill = Color(light: 0xDDEFE3, dark: 0x173A26)
         static let paraphraseFill = Color(light: 0xE6F4EA, dark: 0x12301F)
         static let warningFill = Color(light: 0xFFF4D6, dark: 0x3A3114)
     }

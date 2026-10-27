@@ -22,6 +22,7 @@ final class ListenModel {
     private let client: BackendClient?
     private let synthesizer = AVSpeechSynthesizer()
     private var buffer: TranscriptBuffer?
+    private var simplifyTask: Task<Void, Never>?
 
     var isListening: Bool { transcriber.state == .listening }
 
@@ -70,24 +71,46 @@ final class ListenModel {
         #endif
     }
 
-    func simplify() async {
+    /// Returns the task so tests can wait for it; the UI ignores it.
+    @discardableResult
+    func startSimplifying() -> Task<Void, Never> {
+        simplifyTask?.cancel()
+        let task = Task { await simplify() }
+        simplifyTask = task
+        return task
+    }
+
+    /// The user changed their mind: drop the request and show the button again.
+    func stopSimplifying() {
+        simplifyTask?.cancel()
+        simplifyTask = nil
+        if paraphrase == .loading { paraphrase = .none }
+    }
+
+    private func simplify() async {
         if isListening { await stopListening() }
         let source = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !source.isEmpty else { return }
+        guard !Task.isCancelled, !source.isEmpty else { return }
         guard let client else {
             paraphrase = .unavailable("Simpler words aren't set up yet. The exact words are still here.")
             return
         }
         paraphrase = .loading
+        let response: SimplifyResponse
         do {
-            switch try await client.simplify(transcript: source) {
-            case .ok(let result) where SimplificationValidator.problems(source: source, output: result).isEmpty:
-                paraphrase = .simplified(result)
-            case .ok, .unsafe:
-                paraphrase = .unavailable("Let's keep the exact words for this one. They are above.")
-            }
+            response = try await client.simplify(transcript: source)
         } catch {
-            paraphrase = .unavailable("No connection right now. The exact words are still here.")
+            if !Task.isCancelled {
+                paraphrase = .unavailable("No connection right now. The exact words are still here.")
+            }
+            return
+        }
+        guard !Task.isCancelled else { return }
+        switch response {
+        case .ok(let result) where SimplificationValidator.problems(source: source, output: result).isEmpty:
+            paraphrase = .simplified(result)
+        case .ok, .unsafe:
+            paraphrase = .unavailable("Let's keep the exact words for this one. They are above.")
         }
     }
 
