@@ -57,6 +57,11 @@ final class RemoteTranscriber {
             state = .idle
             return false
         }
+        // Stopped while we waited for the Worker: don't turn the mic on after all.
+        guard state == .preparing else {
+            socket.cancel(with: .normalClosure, reason: nil)
+            return true
+        }
         self.socket = socket
         receiveTask = receive(from: socket)
 
@@ -117,6 +122,9 @@ final class RemoteTranscriber {
                     return
                 }
             }
+            // The socket closed without an error message (Worker gone, Wi-Fi lost). After "end" this is
+            // the normal finish and `fail` ignores it; while listening it means the session is lost.
+            self?.fail(.upstream)
         }
     }
 
