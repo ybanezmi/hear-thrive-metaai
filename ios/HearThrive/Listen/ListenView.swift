@@ -15,6 +15,8 @@ struct ListenView: View {
     @FocusState private var isTyping: Bool
     /// Visible scroll height, so the exact-words box can fill the space above the bottom bar.
     @State private var visibleHeight: CGFloat = 0
+    @State private var scrollPosition = ScrollPosition(idType: String.self)
+    private static let resultID = "result"
 
     var body: some View {
         ScrollView {
@@ -33,6 +35,7 @@ struct ListenView: View {
                         .padding(.vertical, 24)
                 } else {
                     resultSection
+                        .id(Self.resultID)
                 }
             }
             .padding(.horizontal, HT.Spacing.screen)
@@ -44,6 +47,7 @@ struct ListenView: View {
             .animation(reduceMotion ? nil : .spring(duration: 0.4), value: model.paraphrase)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: helpLevel)
         }
+        .scrollPosition($scrollPosition)
         // The scroll view's height already excludes the safe areas, the bottom bar and the keyboard.
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
         // Simplify stays within thumb reach and doesn't move when the text grows.
@@ -63,6 +67,15 @@ struct ListenView: View {
         // Close the keyboard once simplifying starts, so the result has room.
         .onChange(of: model.paraphrase) { _, paraphrase in
             if paraphrase != .none { isTyping = false }
+            // Bring the result (or the "keep the exact words" note) into view, so Read aloud is visible.
+            switch paraphrase {
+            case .simplified, .unavailable:
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.4)) {
+                    scrollPosition.scrollTo(id: Self.resultID, anchor: .top)
+                }
+            case .none, .loading:
+                break
+            }
         }
         .onChange(of: model.isListening) { _, listening in
             AccessibilityNotification.Announcement(listening ? "Listening" : "Stopped listening").post()
