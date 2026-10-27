@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index";
-import { fakeEnv } from "./fakes";
+import { fakeCtx, fakeEnv } from "./fakes";
 
 const env = fakeEnv();
 
@@ -22,6 +22,7 @@ function post(body: unknown, token = env.APP_TOKEN) {
       body: JSON.stringify(body),
     }),
     env,
+    fakeCtx,
   );
 }
 

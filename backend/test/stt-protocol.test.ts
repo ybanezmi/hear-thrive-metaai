@@ -1,40 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { buildHandshake, parseClientControl, toClientEvents } from "../src/stt/protocol";
+import { buildHandshake, createUpstreamMapper, parseClientControl } from "../src/stt/protocol";
+
+const msg = (o: unknown) => JSON.stringify(o);
 
 describe("buildHandshake", () => {
-  it("carries the key, model and audio format in one JSON frame", () => {
+  it("puts the key in authorization.accessToken and asks for 16 kHz PCM with endpointing", () => {
     const frame = JSON.parse(buildHandshake({ apiKey: "k", model: "m" }));
-    expect(frame).toMatchObject({
-      authorization: "Bearer k",
+    expect(frame).toEqual({
+      authorization: { accessToken: "Bearer k" },
+      audioEncoding: "PCM_16KHZ",
       model: "m",
-      audio: { encoding: "pcm_s16le", sample_rate: 16000, channels: 1 },
+      mode: "ENDPOINTING",
+      partialMode: "CUMULATIVE",
+      emitAudioProgress: false,
     });
   });
 });
 
-describe("toClientEvents", () => {
-  it("maps a partial transcript", () => {
-    const events = toClientEvents(JSON.stringify({ type: "transcript", turn_id: "t1", text: "Your appoint" }));
-    expect(events).toEqual([{ type: "transcript", turn: "t1", text: "Your appoint", final: false }]);
+describe("createUpstreamMapper", () => {
+  it("treats the typeless sessionId frame as the handshake acknowledgement", () => {
+    const map = createUpstreamMapper();
+    expect(map(msg({ sessionId: "s1" }))).toEqual({ ready: true, events: [] });
   });
 
-  it("maps a completed turn as final", () => {
-    const events = toClientEvents(JSON.stringify({ type: "speechComplete", turn_id: "t1", text: "Your appointment is Tuesday." }));
-    expect(events).toEqual([{ type: "transcript", turn: "t1", text: "Your appointment is Tuesday.", final: true }]);
+  it("labels partial transcripts with the turn from speechStart", () => {
+    const map = createUpstreamMapper();
+    map(msg({ type: "speechStart", turnId: 3, audioProcessedMs: 10 }));
+    expect(map(msg({ type: "transcript", transcript: "Kuya, kaon", final: false })).events).toEqual([
+      { type: "transcript", turn: "3", text: "Kuya, kaon", final: false },
+    ]);
+  });
+
+  it("maps speechComplete to the final text of its turn", () => {
+    const map = createUpstreamMapper();
+    expect(map(msg({ type: "speechComplete", turnId: 4, transcript: "Kuya, kaon ta later?" })).events).toEqual([
+      { type: "transcript", turn: "4", text: "Kuya, kaon ta later?", final: true },
+    ]);
   });
 
   it("hides upstream error details from the client", () => {
-    const events = toClientEvents(JSON.stringify({ type: "error", message: "internal detail" }));
-    expect(events).toEqual([{ type: "error", code: "upstream" }]);
+    const map = createUpstreamMapper();
+    expect(map(msg({ type: "error", message: "internal detail", sessionId: "s1" })).events).toEqual([
+      { type: "error", code: "upstream" },
+    ]);
   });
 
-  it("ignores events the app doesn't need", () => {
-    expect(toClientEvents(JSON.stringify({ type: "speechStart" }))).toEqual([]);
-  });
-
-  it("ignores non-JSON and binary messages", () => {
-    expect(toClientEvents("not json")).toEqual([]);
-    expect(toClientEvents(new ArrayBuffer(4))).toEqual([]);
+  it("ignores events the app doesn't need, and anything malformed", () => {
+    const map = createUpstreamMapper();
+    for (const raw of [msg({ type: "speaker", label: "A" }), msg({ type: "audioProgress" }), "not json", "null", "5", new ArrayBuffer(4)]) {
+      expect(map(raw)).toEqual({ ready: false, events: [] });
+    }
   });
 });
 

@@ -77,7 +77,7 @@ Flow for one turn:
 Stretch: a glasses camera frame goes to `/simplify` as image input to Muse Spark, to give context for reply suggestions.
 
 - **Backend: a Cloudflare Worker in TypeScript, in `backend/`.** It exists to keep the Meta API key off the device. Keep the key in Worker secrets and never commit it. Add basic rate limiting. No database.
-- **STT proxy:** The realtime STT authenticates in the first WebSocket JSON frame (handshake), not in an HTTP header. The Worker opens the upstream socket, sends the handshake with the key, then pipes audio and transcript frames both ways. Verify this against Meta's docs on day 1.
+- **STT proxy:** The realtime STT authenticates in the first WebSocket JSON frame (handshake), not in an HTTP header. The Worker opens the upstream socket, sends the handshake with the key, waits for the `{"sessionId"}` acknowledgement, then pipes audio and transcript frames both ways. Checked against Meta's docs on 2026-10-27. Leave `languageBias` unset: an English+Tagalog hint made Cebuano-English code-switching worse.
 - **iOS app:** `ios/`, SwiftUI.
 - **Persistence:** None in the first slice.
   - Never store audio.

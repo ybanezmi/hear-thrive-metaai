@@ -1,16 +1,16 @@
 import { vi } from "vitest";
 import type { Env } from "../src/env";
-import { DailyCounter } from "../src/limits";
+import { DailyBudget } from "../src/limits";
 
-/** In-memory stand-in for a Durable Object namespace holding one real DailyCounter. */
-export function fakeCounterNamespace() {
+/** In-memory stand-in for a Durable Object namespace holding one real DailyBudget. */
+export function fakeBudgetNamespace() {
   const data = new Map<string, unknown>();
   const storage = {
     get: async (key: string) => data.get(key),
     put: async (key: string, value: unknown) => void data.set(key, value),
   };
-  const counter = new DailyCounter({ storage } as unknown as DurableObjectState);
-  const stub = { fetch: (url: string) => counter.fetch(new Request(url)) };
+  const budget = new DailyBudget({ storage } as unknown as DurableObjectState);
+  const stub = { fetch: (url: string) => budget.fetch(new Request(url)) };
   return { idFromName: () => ({}), get: () => stub } as unknown as DurableObjectNamespace;
 }
 
@@ -22,9 +22,11 @@ export function fakeEnv(overrides: Partial<Env> = {}): Env {
     MUSE_SPARK_MODEL: "test-model",
     META_STT_URL: "wss://api.example.test/v1/asr/realtime",
     MUSE_TRANSCRIBE_MODEL: "test-transcribe",
-    DAILY_SIMPLIFY_CAP: "100",
+    DAILY_BUDGET_USD: "10",
     RATE_LIMITER: { limit: vi.fn(async () => ({ success: true })) },
-    DAILY_COUNTER: fakeCounterNamespace(),
+    DAILY_BUDGET: fakeBudgetNamespace(),
     ...overrides,
   };
 }
+
+export const fakeCtx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;

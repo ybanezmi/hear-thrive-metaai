@@ -1,14 +1,14 @@
 import type { Env } from "./env";
 import { json, notFound, tooManyRequests, unauthorized } from "./http";
-import { withinRateLimit } from "./limits";
+import { budgetStatus, withinRateLimit } from "./limits";
 import { handleSimplify } from "./simplify/handler";
 import { handleStt } from "./stt/proxy";
 
-export { DailyCounter } from "./limits";
+export { DailyBudget } from "./limits";
 
 // Routing, auth and rate limiting only. Each feature lives in its own folder.
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/health") return json({ status: "ok" });
@@ -16,7 +16,11 @@ export default {
     if (!(await withinRateLimit(request, env))) return tooManyRequests("rate limited");
 
     if (pathname === "/simplify" && request.method === "POST") return handleSimplify(request, env);
-    if (pathname === "/stt") return handleStt(request, env);
+    if (pathname === "/stt") return handleStt(request, env, ctx);
+    if (pathname === "/budget" && request.method === "GET") {
+      const { day, spentUsd, budgetUsd } = await budgetStatus(env);
+      return json({ day, spentUsd, budgetUsd });
+    }
 
     return notFound();
   },

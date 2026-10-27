@@ -1,6 +1,6 @@
 import type { Env } from "../env";
 import { badRequest, json, tooManyRequests, UpstreamError } from "../http";
-import { takeDailySlot } from "../limits";
+import { budgetLeft, chargeBudget } from "../limits";
 import { requestSimplification } from "./spark";
 import { type Simplification, validateSimplification } from "./validate";
 
@@ -17,8 +17,8 @@ export async function handleSimplify(request: Request, env: Env): Promise<Respon
   if (typeof transcript !== "string" || transcript.trim() === "" || transcript.length > MAX_TRANSCRIPT_CHARS) {
     return badRequest(`transcript must be a non-empty string up to ${MAX_TRANSCRIPT_CHARS} chars`);
   }
-  // Counted only for valid input, since only those reach Muse Spark.
-  if (!(await takeDailySlot(env))) return tooManyRequests("daily cap reached");
+  // Checked only for valid input, since only those reach Muse Spark.
+  if (!(await budgetLeft(env))) return tooManyRequests("daily budget reached");
 
   try {
     return json(await simplify(transcript, env));
@@ -29,7 +29,9 @@ export async function handleSimplify(request: Request, env: Env): Promise<Respon
 }
 
 async function simplify(transcript: string, env: Env): Promise<SimplifyResponse> {
-  const content = await requestSimplification(transcript, env);
+  const { content, costUsd } = await requestSimplification(transcript, env);
+  // Meta bills every answered call, including ones that fail our checks below.
+  await chargeBudget(env, costUsd);
   let parsed: unknown;
   try {
     parsed = JSON.parse(content ?? "");

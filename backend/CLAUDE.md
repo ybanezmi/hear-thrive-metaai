@@ -9,15 +9,15 @@ src/
   index.ts            routing + app-token auth + rate limit only
   env.ts              Worker bindings (vars + secrets)
   http.ts             JSON responses, UpstreamError
-  limits.ts           per-IP rate limit + daily /simplify cap (DailyCounter Durable Object)
+  limits.ts           per-IP rate limit + daily USD budget (DailyBudget Durable Object)
   simplify/
     handler.ts        POST /simplify: parse → Muse Spark → validate → ok | unsafe
     spark.ts          the only code that knows the Muse Spark request/response shape
     prompt.ts         system prompt + JSON schema
     validate.ts       pure meaning checks (mirrored in iOS SimplificationValidator)
   stt/
-    proxy.ts          GET /stt WebSocket relay
-    protocol.ts       our client contract + the Meta realtime wire format (all guesses marked TODO(verify))
+    proxy.ts          GET /stt WebSocket relay, charges streamed audio to the budget
+    protocol.ts       our client contract + the Meta realtime wire format (checked against Meta docs 2026-10-27)
 scripts/
   smoke.mjs           runs scripts/transcripts.json (synthetic) against /simplify
 test/                 vitest, stubbed fetch, no network
@@ -30,13 +30,17 @@ When a Meta API detail is confirmed, the change belongs in `simplify/spark.ts` o
 | Route | Auth | Contract |
 | --- | --- | --- |
 | `GET /health` | none | `{"status":"ok"}` |
-| `POST /simplify` | `X-App-Token` | body `{"transcript": string ≤ 4000}` → `{"status":"ok","result":{simplified,keyPoints,preservedTerms}}` or `{"status":"unsafe","reasons":[…]}`; 400 bad input, 429 `rate limited` / `daily cap reached`, 502 upstream |
-| `GET /stt` (WebSocket) | `X-App-Token` | app sends binary PCM s16le mono 16 kHz in real time, then text `{"type":"end"}`; Worker sends `{"type":"transcript","turn","text","final"}` or `{"type":"error","code":"upstream"}`; 429 `rate limited` |
+| `POST /simplify` | `X-App-Token` | body `{"transcript": string ≤ 4000}` → `{"status":"ok","result":{simplified,keyPoints,preservedTerms}}` or `{"status":"unsafe","reasons":[…]}`; 400 bad input, 429 `rate limited` / `daily budget reached`, 502 upstream |
+| `GET /stt` (WebSocket) | `X-App-Token` | app sends binary PCM s16le mono 16 kHz in real time, then text `{"type":"end"}`; Worker sends `{"type":"transcript","turn","text","final"}` or `{"type":"error","code":"upstream"\|"budget"}`; 429 `rate limited` / `daily budget reached` |
+| `GET /budget` | `X-App-Token` | `{"day","spentUsd","budgetUsd"}`: today's estimated Meta spend. Numbers only |
 
 **Spend limits** (protect the Meta credits):
-- **Rate limit:** 10 requests per 60 s per client IP, across `/simplify` and `/stt`. Set in `wrangler.jsonc` `ratelimits`.
-- **Daily cap:** `DAILY_SIMPLIFY_CAP` valid `/simplify` calls per UTC day, all clients together. It's a var in `wrangler.jsonc`; size it from the per-call cost. A missing or non-numeric cap blocks every call.
-- `/stt` has no daily cap yet. It's billed per minute, so the rate limit only caps how often sessions start, not how long they run.
+- **Rate limit:** 10 requests per 60 s per client IP, across all routes after auth. Set in `wrangler.jsonc` `ratelimits`.
+- **Daily budget:** `DAILY_BUDGET_USD` per UTC day, `/simplify` and `/stt` together. It's a var in `wrangler.jsonc`.
+  - `/simplify` is charged from the response's token usage at Muse Spark prices (`simplify/spark.ts`), or the worst case if usage is missing. Failed model calls aren't charged.
+  - `/stt` is charged for the audio sent to Meta at $0.18/hour (`stt/protocol.ts`), every 10 s and at the end. A session that runs out of budget gets `{"type":"error","code":"budget"}` and closes.
+  - The last call of a day can go over the budget by about one call's cost. A missing or non-numeric budget blocks every call.
+  - The prices are copied from Meta's pricing page. Update them in those two files if Meta changes them.
 
 ## Development
 
