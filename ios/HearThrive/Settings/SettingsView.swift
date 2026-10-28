@@ -2,7 +2,6 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage(AppSettings.offlineModeKey) private var offlineMode = false
-    @AppStorage(AppSettings.simplerLanguageKey) private var simplerLanguage: SimplerLanguage = .english
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
     @Environment(DATGlassesCamera.self) private var glasses
     @Environment(\.dismiss) private var dismiss
@@ -14,7 +13,6 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: HT.Spacing.section) {
-                    languageCard
                     offlineCard
                     glassesCard
                     howItWorks
@@ -37,28 +35,6 @@ struct SettingsView: View {
                 }
             }
         }
-    }
-
-    private var languageCard: some View {
-        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
-            Text("Simpler words in")
-                .font(.ht(20, .bold, relativeTo: .title3))
-                .accessibilityHidden(true)
-            HTSegmentedPicker(label: "Simpler words in", options: SimplerLanguage.allCases, selection: $simplerLanguage, title: \.title)
-            Text("The exact words always stay as they were said.")
-                .font(.ht(17, relativeTo: .body))
-                .foregroundStyle(HT.Palette.textMuted)
-            // Apple's on-device model doesn't support Cebuano.
-            if offlineMode && simplerLanguage == .bisaya {
-                Text("In Offline mode, simpler words are in English.")
-                    .font(.ht(17, relativeTo: .body))
-                    .padding(14)
-                    .background(HT.Palette.warningFill, in: RoundedRectangle(cornerRadius: HT.Radius.control))
-            }
-        }
-        .padding(20)
-        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
     }
 
     private var offlineCard: some View {

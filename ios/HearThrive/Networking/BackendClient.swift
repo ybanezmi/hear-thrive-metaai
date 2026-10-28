@@ -33,42 +33,42 @@ struct BackendClient: Sendable {
         return BackendClient(baseURL: url, appToken: token)
     }
 
-    func simplify(transcript: String, language: SimplerLanguage) async throws -> SimplifyResponse {
-        let request = try simplifyRequest(transcript: transcript, language: language)
+    func simplify(transcript: String) async throws -> SimplifyResponse {
+        let request = try simplifyRequest(transcript: transcript)
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else { throw ClientError.from(status: status, body: data) }
         return try JSONDecoder().decode(SimplifyResponse.self, from: data)
     }
 
-    func simplifyRequest(transcript: String, language: SimplerLanguage) throws -> URLRequest {
+    func simplifyRequest(transcript: String) throws -> URLRequest {
         var request = URLRequest(url: baseURL.appending(path: "simplify"))
         request.httpMethod = "POST"
         // A bit longer than the Worker's 20 s upstream timeout, so the Worker's 502 arrives first.
         request.timeoutInterval = 25
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(appToken, forHTTPHeaderField: "X-App-Token")
-        request.httpBody = try JSONEncoder().encode(["transcript": transcript, "language": language.rawValue])
+        request.httpBody = try JSONEncoder().encode(["transcript": transcript])
         return request
     }
 
     /// "Read this for me": sends one JPEG photo. The photo is not stored, here or in the Worker.
-    func read(jpeg: Data, language: SimplerLanguage) async throws -> ReadResponse {
-        let request = try readRequest(jpeg: jpeg, language: language)
+    func read(jpeg: Data) async throws -> ReadResponse {
+        let request = try readRequest(jpeg: jpeg)
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else { throw ClientError.from(status: status, body: data) }
         return try JSONDecoder().decode(ReadResponse.self, from: data)
     }
 
-    func readRequest(jpeg: Data, language: SimplerLanguage) throws -> URLRequest {
+    func readRequest(jpeg: Data) throws -> URLRequest {
         var request = URLRequest(url: baseURL.appending(path: "read"))
         request.httpMethod = "POST"
         // A photo takes longer to upload than a transcript; the Worker's own upstream timeout is 20 s.
         request.timeoutInterval = 35
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(appToken, forHTTPHeaderField: "X-App-Token")
-        request.httpBody = try JSONEncoder().encode(["image": jpeg.base64EncodedString(), "language": language.rawValue])
+        request.httpBody = try JSONEncoder().encode(["image": jpeg.base64EncodedString()])
         return request
     }
 

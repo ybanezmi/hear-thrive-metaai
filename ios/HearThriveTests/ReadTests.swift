@@ -55,15 +55,15 @@ struct ReadValidatorTests {
 }
 
 struct ReadRequestTests {
-    @Test func sendsThePhotoAsBase64WithTheLanguage() throws {
+    @Test func sendsThePhotoAsBase64() throws {
         let client = BackendClient(baseURL: URL(string: "http://192.168.1.2:8787")!, appToken: "t")
         let jpeg = Data([0xFF, 0xD8, 0xFF, 0xE0])
-        let request = try client.readRequest(jpeg: jpeg, language: .bisaya)
+        let request = try client.readRequest(jpeg: jpeg)
         #expect(request.url?.absoluteString == "http://192.168.1.2:8787/read")
         #expect(request.httpMethod == "POST")
         #expect(request.value(forHTTPHeaderField: "X-App-Token") == "t")
         let body = try JSONDecoder().decode([String: String].self, from: try #require(request.httpBody))
-        #expect(body == ["image": jpeg.base64EncodedString(), "language": "bisaya"])
+        #expect(body == ["image": jpeg.base64EncodedString()])
     }
 
     @Test func shrinksABigPhotoUnderTheLimit() throws {
@@ -116,28 +116,25 @@ private final class FakeCamera: GlassesCamera {
 @MainActor
 struct ReadModelTests {
     @Test func showsCheckedSimplerWords() async {
-        let model = ReadModel(camera: FakeCamera(), speaker: Speaker(), reader: { _, language in
-            #expect(language == .bisaya)
-            return .ok(good)
-        }, isOffline: { false })
-        await model.read(language: .bisaya)
+        let model = ReadModel(camera: FakeCamera(), speaker: Speaker(), reader: { _ in .ok(good) }, isOffline: { false })
+        await model.read()
         #expect(model.state == .done(.read(good), source: .museSpark))
     }
 
     @Test func explainsCameraProblemsInPlainWords() async {
         let camera = FakeCamera()
-        let model = ReadModel(camera: camera, speaker: Speaker(), reader: { _, _ in .ok(good) }, isOffline: { false })
+        let model = ReadModel(camera: camera, speaker: Speaker(), reader: { _ in .ok(good) }, isOffline: { false })
 
         camera.result = .failure(.noCameraPermission)
-        await model.read(language: .english)
+        await model.read()
         #expect(model.state == .failed(ReadModel.noPermissionMessage))
 
         camera.result = .failure(.updateRequired)
-        await model.read(language: .english)
+        await model.read()
         #expect(model.state == .failed(ReadModel.updateMessage))
 
         camera.result = .failure(.captureFailed)
-        await model.read(language: .english)
+        await model.read()
         #expect(model.state == .failed(ReadModel.failedMessage))
     }
 
@@ -145,14 +142,14 @@ struct ReadModelTests {
         let model = ReadModel(
             camera: FakeCamera(),
             speaker: Speaker(),
-            reader: { _, _ in
+            reader: { _ in
                 Issue.record("Offline mode must not call the Worker")
                 return .noText
             },
-            offlineReader: { _, _ in .ok(good) },
+            offlineReader: { _ in .ok(good) },
             isOffline: { true }
         )
-        await model.read(language: .english)
+        await model.read()
         #expect(model.state == .done(.read(good), source: .onDeviceRead))
     }
 
@@ -162,9 +159,9 @@ struct ReadModelTests {
         let dropped = changed
         let model = ReadModel(
             camera: FakeCamera(), speaker: Speaker(), reader: nil,
-            offlineReader: { _, _ in .ok(dropped) }, isOffline: { true }
+            offlineReader: { _ in .ok(dropped) }, isOffline: { true }
         )
-        await model.read(language: .english)
+        await model.read()
         #expect(model.state == .done(.copiedOnly(seenText), source: .onDeviceRead))
         #expect(SimplificationSource.onDeviceRead.label == "Copied and simplified on this iPhone")
     }
@@ -177,14 +174,14 @@ struct ReadModelTests {
             context.fill(CGRect(x: 0, y: 0, width: 200, height: 200))
         }
         let jpeg = try #require(blank.jpegData(compressionQuality: 0.8))
-        #expect(try await OnDeviceReader().read(jpeg, language: .english) == .noText)
+        #expect(try await OnDeviceReader().read(jpeg) == .noText)
     }
 
     @Test func fallsBackToTryAgainWhenTheWorkerFails() async {
-        let model = ReadModel(camera: FakeCamera(), speaker: Speaker(), reader: { _, _ in
+        let model = ReadModel(camera: FakeCamera(), speaker: Speaker(), reader: { _ in
             throw BackendClient.ClientError.badStatus(502)
         }, isOffline: { false })
-        await model.read(language: .english)
+        await model.read()
         #expect(model.state == .failed("Couldn't read that. Try again."))
     }
 }

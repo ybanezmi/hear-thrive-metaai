@@ -19,7 +19,7 @@ final class ReadModel {
         case failed(String)
     }
 
-    typealias Reader = @Sendable (Data, SimplerLanguage) async throws -> ReadResponse
+    typealias Reader = @Sendable (Data) async throws -> ReadResponse
 
     private(set) var state: State = .idle
     let speaker: Speaker
@@ -41,7 +41,7 @@ final class ReadModel {
         camera: any GlassesCamera,
         speaker: Speaker,
         reader: Reader?,
-        offlineReader: @escaping Reader = { jpeg, language in try await OnDeviceReader().read(jpeg, language: language) },
+        offlineReader: @escaping Reader = { jpeg in try await OnDeviceReader().read(jpeg) },
         isOffline: @escaping @MainActor () -> Bool = { AppSettings.offlineMode }
     ) {
         self.camera = camera
@@ -54,17 +54,17 @@ final class ReadModel {
     convenience init(camera: any GlassesCamera, speaker: Speaker, client: BackendClient? = try? .fromInfoPlist()) {
         var reader: Reader?
         if let client {
-            reader = { jpeg, language in try await client.read(jpeg: jpeg, language: language) }
+            reader = { jpeg in try await client.read(jpeg: jpeg) }
         }
         self.init(camera: camera, speaker: speaker, reader: reader)
     }
 
     var isBusy: Bool { state == .looking || state == .reading }
 
-    func start(language: SimplerLanguage = AppSettings.simplerLanguage) {
+    func start() {
         guard !isBusy else { return }
         speaker.stop()
-        task = Task { await read(language: language) }
+        task = Task { await read() }
     }
 
     func cancel() {
@@ -74,7 +74,7 @@ final class ReadModel {
         if isBusy { state = .idle }
     }
 
-    func read(language: SimplerLanguage) async {
+    func read() async {
         // Read the setting now, so switching Offline mode applies to the next read.
         let offline = isOffline()
         let source: SimplificationSource = offline ? .onDeviceRead : .museSpark
@@ -95,7 +95,7 @@ final class ReadModel {
 
         state = .reading
         do {
-            let response = try await reader(jpeg, language)
+            let response = try await reader(jpeg)
             guard !Task.isCancelled else { return }
             state = .done(ReadValidator.outcome(response), source: source)
         } catch {

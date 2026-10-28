@@ -20,16 +20,11 @@ struct BackendClientTests {
         #expect(deployed.sttURL?.absoluteString == "wss://example.workers.dev/stt")
     }
 
-    @Test func sendsTheChosenLanguageWithTheTranscript() throws {
-        let request = try client.simplifyRequest(transcript: "Kaon ta.", language: .bisaya)
+    @Test func sendsTheTranscriptWithTheAppToken() throws {
+        let request = try client.simplifyRequest(transcript: "Kaon ta.")
         let body = try JSONDecoder().decode([String: String].self, from: try #require(request.httpBody))
-        #expect(body == ["transcript": "Kaon ta.", "language": "bisaya"])
+        #expect(body == ["transcript": "Kaon ta."])
         #expect(request.value(forHTTPHeaderField: "X-App-Token") == "t")
-    }
-
-    @Test func storedLanguageValuesMatchTheWorker() {
-        // Stored in AppStorage and accepted by the Worker's /simplify; renaming breaks both.
-        #expect(SimplerLanguage.allCases.map(\.rawValue) == ["english", "bisaya"])
     }
 
     @Test func sendsTheAppTokenOnTheWebSocketRequest() {
