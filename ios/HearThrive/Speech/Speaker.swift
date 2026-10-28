@@ -1,5 +1,6 @@
 import AVFoundation
 import Observation
+import OSLog
 
 /// How fast "Read aloud" speaks. Slower than default is easier to follow for people with aphasia.
 enum ReadingSpeed: String, CaseIterable, Identifiable {
@@ -40,6 +41,7 @@ enum ReadingSpeed: String, CaseIterable, Identifiable {
 @Observable
 final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     private(set) var isSpeaking = false
+    private static let log = Logger(subsystem: "com.ybanezmi.hearthrive", category: "Speaker")
     private let synthesizer = AVSpeechSynthesizer()
     /// Sentences queued and not yet finished. Callbacks for older, cancelled ones don't match and are ignored.
     private var pending: Set<ObjectIdentifier> = []
@@ -52,6 +54,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     /// Speaks one sentence at a time, with a pause after each, so the speed is easy to hear.
     func speak(_ text: String, speed: ReadingSpeed) {
         stop()
+        Self.configureSession()
         for sentence in ParaphrasePresentation.sentences(text) {
             let utterance = AVSpeechUtterance(string: sentence)
             utterance.rate = speed.rate
@@ -60,6 +63,18 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
             synthesizer.speak(utterance)
         }
         isSpeaking = !pending.isEmpty
+    }
+
+    /// Spoken-audio playback goes to the current Bluetooth output, so Meta glasses speakers say it privately
+    /// in the wearer's ear. Listening sets its own record session when it starts.
+    private static func configureSession() {
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            try session.setActive(true)
+        } catch {
+            log.error("Speech output session failed: \(String(describing: error), privacy: .public)")
+        }
     }
 
     func stop() {
@@ -82,5 +97,10 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     private func finished(_ id: ObjectIdentifier) {
         guard pending.remove(id) != nil else { return }
         isSpeaking = !pending.isEmpty
+        // Finished reading on its own: let other audio come back up. Not in stop(), which also runs
+        // while listening, when the session must stay active for the mic.
+        if pending.isEmpty {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 }
