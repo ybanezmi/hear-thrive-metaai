@@ -113,6 +113,10 @@ struct ReadModelTests {
         await model.read(language: .english)
         #expect(model.state == .failed(ReadModel.noPermissionMessage))
 
+        camera.result = .failure(.updateRequired)
+        await model.read(language: .english)
+        #expect(model.state == .failed(ReadModel.updateMessage))
+
         camera.result = .failure(.captureFailed)
         await model.read(language: .english)
         #expect(model.state == .failed(ReadModel.failedMessage))

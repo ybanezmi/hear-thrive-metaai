@@ -31,6 +31,7 @@ final class ReadModel {
     static let notConnectedMessage = "Connect your glasses in Settings first."
     static let noPermissionMessage = "Allow the glasses camera in Settings, then try again."
     static let noGlassesMessage = "Couldn't reach your glasses. Open them, put them on, and try again."
+    static let updateMessage = "Your glasses need an update. Open the Meta AI app to update them."
 
     init(camera: any GlassesCamera, speaker: Speaker, reader: Reader?) {
         self.camera = camera
@@ -94,6 +95,7 @@ final class ReadModel {
         case .notConnected: notConnectedMessage
         case .noCameraPermission: noPermissionMessage
         case .noGlasses: noGlassesMessage
+        case .updateRequired: updateMessage
         case .captureFailed: failedMessage
         }
     }

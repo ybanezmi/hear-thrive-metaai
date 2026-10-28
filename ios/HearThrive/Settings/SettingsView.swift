@@ -140,6 +140,8 @@ struct SettingsView: View {
         case .off, .connecting: "Connecting…"
         case .unavailable: "Glasses aren't available. Check that the Meta AI app is installed and Developer Mode is on."
         case .notConnected: "Not connected yet."
+        case .connected where !glasses.glassesFound:
+            "Connected, but your glasses aren't nearby. Open them, and check the Meta AI app shows them connected."
         case .connected: glasses.cameraAllowed == true ? "Connected. Ready to read." : "Connected. The camera isn't allowed yet."
         }
     }

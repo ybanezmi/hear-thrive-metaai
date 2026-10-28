@@ -21,6 +21,8 @@ enum GlassesError: Error, Equatable {
     case notConnected
     case noCameraPermission
     case noGlasses
+    /// Meta AI says the glasses need a firmware update before apps can use them.
+    case updateRequired
     case captureFailed
 }
 
@@ -45,6 +47,11 @@ final class DATGlassesCamera: GlassesCamera {
     private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "Glasses")
     private var isConfigured = false
     private var registrationTask: Task<Void, Never>?
+    /// Kept for as long as glasses are on, so it has already found the glasses when the user taps Read.
+    private var selector: AutoDeviceSelector?
+    private var deviceTask: Task<Void, Never>?
+    /// Whether the SDK can see glasses it could open a session with right now.
+    private(set) var glassesFound = false
 
     /// Starts the SDK once. Safe to call again.
     func activate() {
@@ -64,6 +71,14 @@ final class DATGlassesCamera: GlassesCamera {
         registrationTask = Task { [weak self] in
             for await state in Wearables.shared.registrationStateStream() {
                 self?.status = Self.status(for: state)
+            }
+        }
+        let selector = AutoDeviceSelector(wearables: Wearables.shared)
+        self.selector = selector
+        let activeDevices = selector.activeDeviceStream()
+        deviceTask = Task { [weak self] in
+            for await device in activeDevices {
+                self?.glassesFound = device != nil
             }
         }
     }
@@ -136,9 +151,20 @@ final class DATGlassesCamera: GlassesCamera {
         cameraAllowed = permission == .granted
         guard permission == .granted else { throw .noCameraPermission }
 
+        guard let selector else { throw .notConnected }
+        // The SDK needs a moment to find the glasses after launch or after they wake up.
+        if selector.activeDevice == nil {
+            Self.logDevices()
+            if Self.needsUpdate() { throw .updateRequired }
+            guard await Self.waitForDevice(selector.activeDeviceStream(), timeout: .seconds(10)) else {
+                Self.logDevices()
+                throw Self.needsUpdate() ? .updateRequired : .noGlasses
+            }
+        }
+
         let session: DeviceSession
         do {
-            session = try Wearables.shared.createSession(deviceSelector: AutoDeviceSelector(wearables: Wearables.shared))
+            session = try Wearables.shared.createSession(deviceSelector: selector)
         } catch {
             Self.log.error("session failed: \(String(describing: error), privacy: .public)")
             throw .noGlasses
@@ -169,6 +195,40 @@ final class DATGlassesCamera: GlassesCamera {
         guard let jpeg = await PhotoCapture.take(from: camera.stream) else { throw .captureFailed }
         Self.log.info("photo taken")
         return jpeg
+    }
+
+    private static func waitForDevice(_ devices: AnyAsyncSequence<DeviceIdentifier?>, timeout: Duration) async -> Bool {
+        await withTaskGroup(of: Bool.self) { group in
+            group.addTask {
+                for await device in devices where device != nil { return true }
+                return false
+            }
+            group.addTask {
+                try? await Task.sleep(for: timeout)
+                return false
+            }
+            let found = await group.next() ?? false
+            group.cancelAll()
+            return found
+        }
+    }
+
+    private static func needsUpdate() -> Bool {
+        Wearables.shared.devices.contains { Wearables.shared.deviceForIdentifier($0)?.compatibility() == .deviceUpdateRequired }
+    }
+
+    /// Why no glasses are eligible: states only, never names or identifiers.
+    private static func logDevices() {
+        let devices = Wearables.shared.devices.compactMap { Wearables.shared.deviceForIdentifier($0) }
+        log.info("devices: \(devices.count, privacy: .public)")
+        for device in devices {
+            log.info("""
+                device link=\(String(describing: device.linkState), privacy: .public) \
+                compatibility=\(String(describing: device.compatibility()), privacy: .public) \
+                hinge=\(String(describing: device.hingeState), privacy: .public) \
+                worn=\(String(describing: device.donState), privacy: .public)
+                """)
+        }
     }
 
     private static func waitUntilStarted(_ states: AsyncStream<DeviceSessionState>, timeout: Duration) async -> Bool {
