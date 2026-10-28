@@ -69,6 +69,8 @@
 	<array>
 		<string>_bonjour._tcp</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>HearThrive uses the camera to read signs, menus and letters for you. Photos are not saved.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>HearThrive connects to your glasses over Wi-Fi, and to a test server on your network during development.</string>
 	<key>NSMicrophoneUsageDescription</key>

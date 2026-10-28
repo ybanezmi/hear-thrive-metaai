@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// "Read this for me": shows the text Muse Spark copied from the glasses photo (verbatim style)
-/// and the simpler words (paraphrase style). Starts reading as soon as it opens.
+/// "Read this for me": shows the text Muse Spark copied from the photo (verbatim style)
+/// and the simpler words (paraphrase style). Opens straight into the glasses photo, or the iPhone camera
+/// when there are no glasses.
 struct ReadView: View {
     @State var model: ReadModel
     @AppStorage("helpLevel") private var helpLevel: HelpLevel = .simple
@@ -9,6 +10,7 @@ struct ReadView: View {
     @AppStorage("readingSpeed") private var readingSpeed: ReadingSpeed = .slow
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var showingPhoneCamera = false
 
     var body: some View {
         NavigationStack {
@@ -33,7 +35,19 @@ struct ReadView: View {
                 }
             }
         }
-        .onAppear { if model.state == .idle { model.start() } }
+        .onAppear { if model.state == .idle { takePhoto() } }
+        .fullScreenCover(isPresented: $showingPhoneCamera) {
+            PhoneCameraPicker { jpeg in
+                showingPhoneCamera = false
+                if let jpeg {
+                    model.start(photo: jpeg)
+                } else if model.state == .idle {
+                    // Cancelled before anything was read: back to Listen.
+                    dismiss()
+                }
+            }
+            .ignoresSafeArea()
+        }
         .onDisappear { model.cancel() }
         .sensoryFeedback(.success, trigger: model.state) { _, new in
             if case .done(.read, _) = new { true } else { false }
@@ -42,6 +56,20 @@ struct ReadView: View {
         .onChange(of: readingSpeed) { _, speed in
             if model.speaker.isSpeaking, let text = spokenText { model.speaker.speak(text, speed: speed) }
         }
+    }
+
+    /// Glasses when connected, otherwise the iPhone camera.
+    private func takePhoto() {
+        if model.usesGlasses {
+            model.start()
+        } else {
+            useIPhoneCamera()
+        }
+    }
+
+    private func useIPhoneCamera() {
+        model.cancel()
+        if PhoneCameraPicker.isAvailable { showingPhoneCamera = true }
     }
 
     /// What Read aloud says: the simpler words, or the copied text when there are none.
@@ -94,6 +122,14 @@ struct ReadView: View {
         case .failed(let message):
             note(message)
             readButton(title: "Try again")
+            // If the glasses won't connect, the iPhone camera still works.
+            if model.usesGlasses && PhoneCameraPicker.isAvailable {
+                Button(action: useIPhoneCamera) {
+                    Label("Use the iPhone camera", systemImage: "camera.fill")
+                        .frame(minHeight: HT.minTouch)
+                }
+                .buttonStyle(HTSecondaryButtonStyle())
+            }
         }
     }
 
@@ -104,10 +140,8 @@ struct ReadView: View {
     }
 
     private func readButton(title: String) -> some View {
-        Button {
-            model.start()
-        } label: {
-            Label(title, systemImage: "eyeglasses")
+        Button(action: takePhoto) {
+            Label(title, systemImage: model.usesGlasses ? "eyeglasses" : "camera.fill")
         }
         .buttonStyle(HTPrimaryButtonStyle())
     }

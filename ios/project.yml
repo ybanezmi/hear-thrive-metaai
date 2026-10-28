@@ -50,6 +50,7 @@ targets:
         NSMicrophoneUsageDescription: HearThrive listens to the person talking to you so it can show and simplify what they said. Audio is not stored.
         NSSpeechRecognitionUsageDescription: HearThrive turns speech into text on this iPhone so you can read what was said. Audio is not stored.
         NSLocalNetworkUsageDescription: HearThrive connects to your glasses over Wi-Fi, and to a test server on your network during development.
+        NSCameraUsageDescription: HearThrive uses the camera to read signs, menus and letters for you. Photos are not saved.
         NSBluetoothAlwaysUsageDescription: HearThrive connects to your Meta glasses so it can read text you are looking at.
         NSBonjourServices: [_bonjour._tcp]
         # Meta AI calls back on this scheme after registration and permission requests. Keep in sync with MWDAT.AppLinkURLScheme.

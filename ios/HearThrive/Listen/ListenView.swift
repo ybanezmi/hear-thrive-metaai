@@ -12,6 +12,9 @@ struct ListenView: View {
     @Environment(DATGlassesCamera.self) private var glasses
     @State private var readModel: ReadModel?
 
+    /// Glasses are switched on and connected; otherwise "Read this for me" uses the iPhone camera.
+    private var usesGlasses: Bool { glassesEnabled && glasses.status == .connected }
+
     private var greeting: String {
         let name = preferredName.trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? "Hello!" : "Hello, \(name)!"
@@ -38,13 +41,13 @@ struct ListenView: View {
                             .foregroundStyle(HT.Palette.textMuted)
                     }
                 }
-                // Listen stays the main flow; reading through the glasses is one tap away when they're switched on.
-                if glassesEnabled && glasses.status == .connected {
+                // Listen stays the main flow; reading is one tap away, with the glasses or else the iPhone camera.
+                if usesGlasses || PhoneCameraPicker.isAvailable {
                     Button {
                         model.speaker.stop()
-                        readModel = ReadModel(camera: glasses, speaker: model.speaker)
+                        readModel = ReadModel(camera: usesGlasses ? glasses : nil, speaker: model.speaker)
                     } label: {
-                        Label("Read this for me", systemImage: "eyeglasses")
+                        Label("Read this for me", systemImage: usesGlasses ? "eyeglasses" : "camera.fill")
                             .frame(minHeight: HT.minTouch)
                     }
                     .buttonStyle(HTSecondaryButtonStyle())

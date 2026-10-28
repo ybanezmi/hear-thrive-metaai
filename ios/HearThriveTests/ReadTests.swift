@@ -177,6 +177,20 @@ struct ReadModelTests {
         #expect(try await OnDeviceReader().read(jpeg) == .noText)
     }
 
+    @Test func readsAPhotoFromTheIPhoneCameraWithoutGlasses() async {
+        let photo = Data([0xFF, 0xD8, 0xFF, 0x01])
+        let model = ReadModel(camera: nil, speaker: Speaker(), reader: { jpeg in
+            #expect(jpeg == photo)
+            return .ok(good)
+        }, isOffline: { false })
+        #expect(!model.usesGlasses)
+        // Without glasses there is nothing for start() to take a photo with.
+        model.start()
+        #expect(model.state == .idle)
+        await model.read(photo: photo)
+        #expect(model.state == .done(.read(good), source: .museSpark))
+    }
+
     @Test func fallsBackToTryAgainWhenTheWorkerFails() async {
         let model = ReadModel(camera: FakeCamera(), speaker: Speaker(), reader: { _ in
             throw BackendClient.ClientError.badStatus(502)

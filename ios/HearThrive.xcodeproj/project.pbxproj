@@ -35,6 +35,7 @@
 		B3B2C35857EB176B074A8EA7 /* AtkinsonHyperlegibleNext-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1D8ABFD8372D626F8C9BE5C /* AtkinsonHyperlegibleNext-SemiBold.ttf */; };
 		B47134E3185A6FCEBEFDB2A7 /* MWDATCore in Frameworks */ = {isa = PBXBuildFile; productRef = D56908BFB81E3DB210C92129 /* MWDATCore */; };
 		B80D51D9B14DBD2E8C83AE12 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D537C08658EC624C9D2CF2A9 /* DesignSystem.swift */; };
+		BFBD545D6CB216B6AFE73F60 /* PhoneCameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B56B642D26E619074F88CBAE /* PhoneCameraPicker.swift */; };
 		C5144AC0285A13B969DC0B2B /* SimplificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3C779A164143653E215CDD4 /* SimplificationTests.swift */; };
 		CA05697CFA903565B3AE28A5 /* ParaphrasePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D35A009A69BE8080554A7F /* ParaphrasePresentation.swift */; };
 		CD46294C07D3BE2B3C15D349 /* ReadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1760384E540831C040AC8C2C /* ReadTests.swift */; };
@@ -78,6 +79,7 @@
 		94F287BE9851E97AA9748BE6 /* RemoteTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteTranscriber.swift; sourceTree = "<group>"; };
 		A1D8ABFD8372D626F8C9BE5C /* AtkinsonHyperlegibleNext-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-SemiBold.ttf"; sourceTree = "<group>"; };
 		A74497CE0C9B33AB54E11F1D /* HearThriveTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HearThriveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B56B642D26E619074F88CBAE /* PhoneCameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneCameraPicker.swift; sourceTree = "<group>"; };
 		BAD049D71AC872E3E7BFB281 /* ReadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadView.swift; sourceTree = "<group>"; };
 		C3C779A164143653E215CDD4 /* SimplificationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimplificationTests.swift; sourceTree = "<group>"; };
 		C536A3F80CE3B88772BE1C67 /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
@@ -111,6 +113,7 @@
 			isa = PBXGroup;
 			children = (
 				27DBEE5B0D42A68CBEAD6826 /* OnDeviceReader.swift */,
+				B56B642D26E619074F88CBAE /* PhoneCameraPicker.swift */,
 				3CDA98BAEE1544D2D0AE9A35 /* ReadModel.swift */,
 				BAD049D71AC872E3E7BFB281 /* ReadView.swift */,
 			);
@@ -385,6 +388,7 @@
 				59D60C098C368FC631028C33 /* OnDeviceSimplifier.swift in Sources */,
 				9C0E7C369E8178D9E10D18C0 /* ParaphraseCard.swift in Sources */,
 				CA05697CFA903565B3AE28A5 /* ParaphrasePresentation.swift in Sources */,
+				BFBD545D6CB216B6AFE73F60 /* PhoneCameraPicker.swift in Sources */,
 				EE8B30E3D7DD162B231C2A8E /* ReadModel.swift in Sources */,
 				7602AB1200759219DC145238 /* ReadResult.swift in Sources */,
 				9859983B9BEF3FBEBC5890C9 /* ReadView.swift in Sources */,
