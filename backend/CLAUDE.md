@@ -23,7 +23,7 @@ src/
     proxy.ts          GET /stt WebSocket relay, charges streamed audio to the budget
     protocol.ts       our client contract + the Meta realtime wire format (checked against Meta docs 2026-10-27)
 scripts/
-  smoke.mjs           runs scripts/transcripts.json (synthetic) against /simplify
+  smoke.mjs           runs scripts/transcripts.json against /simplify and read-sign.jpg against /read (all synthetic)
 test/                 vitest, stubbed fetch, no network
 ```
 

@@ -3,7 +3,8 @@ import { UpstreamError } from "../http";
 import { type OutputLanguage, SIMPLIFICATION_SCHEMA, systemPrompt } from "./prompt";
 
 // The only place that knows the Muse Spark request and response shape (OpenAI-compatible chat completions).
-// TODO(verify): response_format json_schema shape and reasoning_effort against dev.meta.ai docs.
+// response_format json_schema, top-level reasoning_effort and image_url data URLs match dev.meta.ai/docs
+// (protocols/chat-completions, structured-output, reasoning, image-understanding), checked 2026-10-28.
 
 const TIMEOUT_MS = 20_000;
 const MAX_TOKENS = 2000;
@@ -12,7 +13,9 @@ const MAX_TOKENS = 2000;
 const PRICE_PER_M = { input: 1.25, cachedInput: 0.15, output: 4.25 };
 // Charged when a response has no usage: a full 4000-char transcript plus prompt, and every output token used.
 const WORST_CASE_USD = (4000 * PRICE_PER_M.input + MAX_TOKENS * PRICE_PER_M.output) / 1e6;
-// TODO(verify): tokens per image. Assumes up to 6000 input tokens for one photo plus prompt.
+// Image tokens scale with resolution: Meta measured about 1,300-1,500 for a ~1280 px image
+// (dev.meta.ai/docs/image-understanding, checked 2026-10-28). The app sends at most 1600 px on the long side.
+// A live /read of a 1280x720 sign cost $0.0046 in all (2026-10-28), so 6000 input tokens is a safe upper bound.
 const WORST_CASE_IMAGE_USD = (6000 * PRICE_PER_M.input + MAX_TOKENS * PRICE_PER_M.output) / 1e6;
 
 export type SparkUsage = {
@@ -32,7 +35,7 @@ export function requestSimplification(transcript: string, language: OutputLangua
 
 /**
  * Asks Muse Spark to copy the text in a photo and simplify it. jpegBase64 is the photo without a data: prefix.
- * TODO(verify): image input as an OpenAI-style image_url data URL, against dev.meta.ai docs.
+ * The image goes in the user message as {type: "image_url", image_url: {url: data URL}}, up to 50 MB.
  */
 export function requestRead(
   jpegBase64: string,
