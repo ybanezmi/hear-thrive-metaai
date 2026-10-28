@@ -3,6 +3,7 @@ import Observation
 import os
 
 /// "Read this for me": one photo from the glasses → Muse Spark copies the text and writes simpler words.
+/// In Offline mode, Apple Vision and Apple Intelligence do both on this iPhone instead.
 /// The photo lives only in memory for this one request.
 @MainActor
 @Observable
@@ -11,9 +12,10 @@ final class ReadModel {
         case idle
         /// Taking the photo with the glasses.
         case looking
-        /// Waiting for Muse Spark.
+        /// Waiting for Muse Spark, or for the on-device models.
         case reading
-        case done(ReadOutcome)
+        /// source says who copied and simplified the text.
+        case done(ReadOutcome, source: SimplificationSource)
         case failed(String)
     }
 
@@ -24,6 +26,8 @@ final class ReadModel {
 
     private let camera: any GlassesCamera
     private let reader: Reader?
+    private let offlineReader: Reader
+    private let isOffline: @MainActor () -> Bool
     private var task: Task<Void, Never>?
     private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "Read")
 
@@ -33,10 +37,18 @@ final class ReadModel {
     static let noGlassesMessage = "Couldn't reach your glasses. Open them, put them on, and try again."
     static let updateMessage = "Your glasses need an update. Open the Meta AI app to update them."
 
-    init(camera: any GlassesCamera, speaker: Speaker, reader: Reader?) {
+    init(
+        camera: any GlassesCamera,
+        speaker: Speaker,
+        reader: Reader?,
+        offlineReader: @escaping Reader = { jpeg, language in try await OnDeviceReader().read(jpeg, language: language) },
+        isOffline: @escaping @MainActor () -> Bool = { AppSettings.offlineMode }
+    ) {
         self.camera = camera
         self.speaker = speaker
         self.reader = reader
+        self.offlineReader = offlineReader
+        self.isOffline = isOffline
     }
 
     convenience init(camera: any GlassesCamera, speaker: Speaker, client: BackendClient? = try? .fromInfoPlist()) {
@@ -63,7 +75,10 @@ final class ReadModel {
     }
 
     func read(language: SimplerLanguage) async {
-        guard let reader else {
+        // Read the setting now, so switching Offline mode applies to the next read.
+        let offline = isOffline()
+        let source: SimplificationSource = offline ? .onDeviceRead : .museSpark
+        guard let reader = offline ? offlineReader : reader else {
             state = .failed(Self.failedMessage)
             return
         }
@@ -82,7 +97,7 @@ final class ReadModel {
         do {
             let response = try await reader(jpeg, language)
             guard !Task.isCancelled else { return }
-            state = .done(ReadValidator.outcome(response))
+            state = .done(ReadValidator.outcome(response), source: source)
         } catch {
             guard !Task.isCancelled else { return }
             Self.log.error("read failed: \(String(describing: type(of: error)), privacy: .public)")

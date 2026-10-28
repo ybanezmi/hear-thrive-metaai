@@ -10,11 +10,22 @@ struct Simplification: Codable, Equatable, Sendable {
 /// Which model wrote a simplification. Shown on the card, so it's always clear where the words came from.
 enum SimplificationSource: Equatable, Sendable {
     case museSpark, onDevice
+    /// Offline "Read this for me": Apple Vision copied the text and Apple Intelligence simplified it.
+    case onDeviceRead
 
     var label: String {
         switch self {
         case .museSpark: "By Meta Muse Spark"
         case .onDevice: "Made on this iPhone"
+        case .onDeviceRead: "Copied and simplified on this iPhone"
+        }
+    }
+
+    /// Says who copied the text when only the copied text is shown.
+    var copiedLabel: String {
+        switch self {
+        case .museSpark: "Copied by Meta Muse Spark"
+        case .onDevice, .onDeviceRead: "Copied on this iPhone"
         }
     }
 }

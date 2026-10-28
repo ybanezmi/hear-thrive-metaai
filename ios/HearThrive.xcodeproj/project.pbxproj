@@ -29,6 +29,7 @@
 		82443ED35BC6716E204BB644 /* BackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C97E4F69B9C8B31B66754A /* BackendClient.swift */; };
 		86C5E75F18D6BF25D9F3D50B /* ListenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D23B6A569805FE4449CBB0E /* ListenView.swift */; };
 		882BABCC9C942BCD683AEFF8 /* ReadingSpeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13EE6B6D0EAA1D9EC70534DE /* ReadingSpeedTests.swift */; };
+		97699255CD17264EAD7F29BF /* OnDeviceReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27DBEE5B0D42A68CBEAD6826 /* OnDeviceReader.swift */; };
 		9859983B9BEF3FBEBC5890C9 /* ReadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAD049D71AC872E3E7BFB281 /* ReadView.swift */; };
 		9C0E7C369E8178D9E10D18C0 /* ParaphraseCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A50B7C76885A9B4A3BD609 /* ParaphraseCard.swift */; };
 		B3B2C35857EB176B074A8EA7 /* AtkinsonHyperlegibleNext-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1D8ABFD8372D626F8C9BE5C /* AtkinsonHyperlegibleNext-SemiBold.ttf */; };
@@ -60,6 +61,7 @@
 		13167FDE9E369B71BFCF7996 /* BackendClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendClientTests.swift; sourceTree = "<group>"; };
 		13EE6B6D0EAA1D9EC70534DE /* ReadingSpeedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSpeedTests.swift; sourceTree = "<group>"; };
 		1760384E540831C040AC8C2C /* ReadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadTests.swift; sourceTree = "<group>"; };
+		27DBEE5B0D42A68CBEAD6826 /* OnDeviceReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceReader.swift; sourceTree = "<group>"; };
 		3CDA98BAEE1544D2D0AE9A35 /* ReadModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadModel.swift; sourceTree = "<group>"; };
 		48147463A0A63EEFD56BA741 /* HearThriveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearThriveApp.swift; sourceTree = "<group>"; };
 		4918CEBB74649CC51F01FB7F /* AtkinsonHyperlegibleNext-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-ExtraBold.ttf"; sourceTree = "<group>"; };
@@ -108,6 +110,7 @@
 		01BCBE7BF9B61CF6D8181BE8 /* Read */ = {
 			isa = PBXGroup;
 			children = (
+				27DBEE5B0D42A68CBEAD6826 /* OnDeviceReader.swift */,
 				3CDA98BAEE1544D2D0AE9A35 /* ReadModel.swift */,
 				BAD049D71AC872E3E7BFB281 /* ReadView.swift */,
 			);
@@ -378,6 +381,7 @@
 				86C5E75F18D6BF25D9F3D50B /* ListenView.swift in Sources */,
 				1086ED97778D64D2B313C0BA /* ListeningCard.swift in Sources */,
 				7931FE23C1F1B3FE8D95A27B /* LiveTranscriber.swift in Sources */,
+				97699255CD17264EAD7F29BF /* OnDeviceReader.swift in Sources */,
 				59D60C098C368FC631028C33 /* OnDeviceSimplifier.swift in Sources */,
 				9C0E7C369E8178D9E10D18C0 /* ParaphraseCard.swift in Sources */,
 				CA05697CFA903565B3AE28A5 /* ParaphrasePresentation.swift in Sources */,

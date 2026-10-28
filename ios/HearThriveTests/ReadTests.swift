@@ -82,6 +82,25 @@ struct ReadRequestTests {
         let decoded = try #require(UIImage(data: jpeg))
         #expect(max(decoded.size.width, decoded.size.height) <= JPEG.maxLongSide)
     }
+
+    @Test func shrinksASmallFileThatIsStillHighResolution() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        // One flat colour: a tiny file at 3000 x 4000 pixels.
+        let flat = UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 4000), format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 3000, height: 4000))
+        }
+        let small = try #require(flat.jpegData(compressionQuality: 0.5))
+        #expect(small.count <= JPEG.maxBytes)
+        let fittedData = try #require(JPEG.fit(small))
+        let fitted = try #require(UIImage(data: fittedData))
+        #expect(max(fitted.size.width, fitted.size.height) <= JPEG.maxLongSide)
+
+        let alreadyFine = try #require(UIGraphicsImageRenderer(size: CGSize(width: 800, height: 600), format: format)
+            .image { _ in }.jpegData(compressionQuality: 0.8))
+        #expect(JPEG.fit(alreadyFine) == alreadyFine)
+    }
 }
 
 @MainActor
@@ -97,17 +116,17 @@ private final class FakeCamera: GlassesCamera {
 @MainActor
 struct ReadModelTests {
     @Test func showsCheckedSimplerWords() async {
-        let model = ReadModel(camera: FakeCamera(), speaker: Speaker()) { _, language in
+        let model = ReadModel(camera: FakeCamera(), speaker: Speaker(), reader: { _, language in
             #expect(language == .bisaya)
             return .ok(good)
-        }
+        }, isOffline: { false })
         await model.read(language: .bisaya)
-        #expect(model.state == .done(.read(good)))
+        #expect(model.state == .done(.read(good), source: .museSpark))
     }
 
     @Test func explainsCameraProblemsInPlainWords() async {
         let camera = FakeCamera()
-        let model = ReadModel(camera: camera, speaker: Speaker()) { _, _ in .ok(good) }
+        let model = ReadModel(camera: camera, speaker: Speaker(), reader: { _, _ in .ok(good) }, isOffline: { false })
 
         camera.result = .failure(.noCameraPermission)
         await model.read(language: .english)
@@ -122,10 +141,49 @@ struct ReadModelTests {
         #expect(model.state == .failed(ReadModel.failedMessage))
     }
 
-    @Test func fallsBackToTryAgainWhenTheWorkerFails() async {
-        let model = ReadModel(camera: FakeCamera(), speaker: Speaker()) { _, _ in
-            throw BackendClient.ClientError.badStatus(502)
+    @Test func offlineStaysOnTheIPhoneAndSaysSo() async {
+        let model = ReadModel(
+            camera: FakeCamera(),
+            speaker: Speaker(),
+            reader: { _, _ in
+                Issue.record("Offline mode must not call the Worker")
+                return .noText
+            },
+            offlineReader: { _, _ in .ok(good) },
+            isOffline: { true }
+        )
+        await model.read(language: .english)
+        #expect(model.state == .done(.read(good), source: .onDeviceRead))
+    }
+
+    @Test func offlineChecksTheSimplerWordsTheSameWay() async {
+        var changed = good
+        changed.simplified = "The clinic is open Tuesday and Wednesday at 9:00."
+        let dropped = changed
+        let model = ReadModel(
+            camera: FakeCamera(), speaker: Speaker(), reader: nil,
+            offlineReader: { _, _ in .ok(dropped) }, isOffline: { true }
+        )
+        await model.read(language: .english)
+        #expect(model.state == .done(.copiedOnly(seenText), source: .onDeviceRead))
+        #expect(SimplificationSource.onDeviceRead.label == "Copied and simplified on this iPhone")
+    }
+
+    @Test func offlineFindsNoTextInABlankPhoto() async throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let blank = UIGraphicsImageRenderer(size: CGSize(width: 200, height: 200), format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 200, height: 200))
         }
+        let jpeg = try #require(blank.jpegData(compressionQuality: 0.8))
+        #expect(try await OnDeviceReader().read(jpeg, language: .english) == .noText)
+    }
+
+    @Test func fallsBackToTryAgainWhenTheWorkerFails() async {
+        let model = ReadModel(camera: FakeCamera(), speaker: Speaker(), reader: { _, _ in
+            throw BackendClient.ClientError.badStatus(502)
+        }, isOffline: { false })
         await model.read(language: .english)
         #expect(model.state == .failed("Couldn't read that. Try again."))
     }

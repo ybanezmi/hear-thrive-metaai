@@ -36,7 +36,7 @@ struct ReadView: View {
         .onAppear { if model.state == .idle { model.start() } }
         .onDisappear { model.cancel() }
         .sensoryFeedback(.success, trigger: model.state) { _, new in
-            if case .done(.read) = new { true } else { false }
+            if case .done(.read, _) = new { true } else { false }
         }
         // A new speed takes effect straight away: read again from the start.
         .onChange(of: readingSpeed) { _, speed in
@@ -47,8 +47,8 @@ struct ReadView: View {
     /// What Read aloud says: the simpler words, or the copied text when there are none.
     private var spokenText: String? {
         switch model.state {
-        case .done(.read(let result)): result.simplified
-        case .done(.copiedOnly(let text)): text
+        case .done(.read(let result), _): result.simplified
+        case .done(.copiedOnly(let text), _): text
         default: nil
         }
     }
@@ -62,15 +62,16 @@ struct ReadView: View {
             progress("Looking through your glasses…")
         case .reading:
             progress("Reading…")
-        case .done(.read(let result)):
+        case .done(.read(let result), let source):
             SeenTextBox(text: result.seenText, textScale: textScale)
             if helpLevel == .off {
+                sourceLabel(source.copiedLabel)
                 speakButton(result.seenText)
                 readButton(title: "Read something else")
             } else {
                 ParaphraseCard(
                     result: result.simplification,
-                    source: .museSpark,
+                    source: source,
                     level: helpLevel,
                     textScale: textScale,
                     isSpeaking: model.speaker.isSpeaking,
@@ -81,18 +82,25 @@ struct ReadView: View {
                     startOverTitle: "Read something else"
                 )
             }
-        case .done(.copiedOnly(let text)):
+        case .done(.copiedOnly(let text), let source):
             SeenTextBox(text: text, textScale: textScale)
+            sourceLabel(source.copiedLabel)
             note("Couldn't make simpler words safely. These are the words I saw.")
             speakButton(text)
             readButton(title: "Read something else")
-        case .done(.noText):
+        case .done(.noText, _):
             note("I couldn't see any words. Look straight at the words, then try again.")
             readButton(title: "Try again")
         case .failed(let message):
             note(message)
             readButton(title: "Try again")
         }
+    }
+
+    private func sourceLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.ht(15, relativeTo: .footnote))
+            .foregroundStyle(HT.Palette.textMuted)
     }
 
     private func readButton(title: String) -> some View {
