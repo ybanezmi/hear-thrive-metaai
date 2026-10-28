@@ -52,13 +52,6 @@ describe("POST /read", () => {
     expect(sent.messages[0].content).toContain("in English.");
   });
 
-  it("asks for Bisaya when chosen", async () => {
-    const fetchMock = mockModel(JSON.stringify(good));
-    await post({ image, language: "bisaya" });
-    const sent = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
-    expect(sent.messages[0].content).toContain("exactly as it appears in seenText");
-  });
-
   it("says no_text when the photo has no readable text", async () => {
     mockModel(JSON.stringify({ seenText: " ", simplified: "", keyPoints: [], preservedTerms: [] }));
     expect(await (await post({ image })).json()).toEqual({ status: "no_text" });
@@ -82,9 +75,7 @@ describe("POST /read", () => {
   it("rejects input that is not a base64 JPEG, or too big", async () => {
     expect((await post({ image: "iVBORw0KGgo=" })).status).toBe(400);
     expect((await post({ image: "/9j/<script>" })).status).toBe(400);
-    expect((await post({ image: "/9j/" + "A".repeat(2_000_000) })).status).toBe(400);
-    expect((await post({ image, language: "klingon" })).status).toBe(400);
-  });
+    expect((await post({ image: "/9j/" + "A".repeat(2_000_000) })).status).toBe(400);  });
 
   it("rejects a missing app token", async () => {
     expect((await post({ image }, "wrong")).status).toBe(401);

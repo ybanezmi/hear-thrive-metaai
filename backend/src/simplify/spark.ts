@@ -1,6 +1,6 @@
 import type { Env } from "../env";
 import { UpstreamError } from "../http";
-import { type OutputLanguage, SIMPLIFICATION_SCHEMA, systemPrompt } from "./prompt";
+import { SIMPLIFICATION_SCHEMA, SYSTEM_PROMPT } from "./prompt";
 
 // The only place that knows the Muse Spark request and response shape (OpenAI-compatible chat completions).
 // response_format json_schema, top-level reasoning_effort and image_url data URLs match dev.meta.ai/docs
@@ -29,8 +29,8 @@ export type SparkResult = { content: string | null; costUsd: number };
 type UserContent = string | ({ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } })[];
 
 /** Asks Muse Spark to simplify a transcript. Returns the model's raw JSON text (or null) and what the call cost. */
-export function requestSimplification(transcript: string, language: OutputLanguage, env: Env): Promise<SparkResult> {
-  return chat(systemPrompt(language), transcript, "simplification", SIMPLIFICATION_SCHEMA, WORST_CASE_USD, env);
+export function requestSimplification(transcript: string, env: Env): Promise<SparkResult> {
+  return chat(SYSTEM_PROMPT, transcript, "simplification", SIMPLIFICATION_SCHEMA, WORST_CASE_USD, env);
 }
 
 /**

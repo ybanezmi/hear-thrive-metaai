@@ -17,7 +17,7 @@ src/
     validate.ts       pure meaning checks (mirrored in iOS SimplificationValidator)
   read/
     handler.ts        POST /read: parse photo → Muse Spark (image input) → validate → ok | no_text | unsafe
-    prompt.ts         read system prompt + JSON schema (reuses the simplify language instructions)
+    prompt.ts         read system prompt + JSON schema (reuses the simplify fields)
     validate.ts       pure: seenText shape, then validateSimplification(seenText, …)
   stt/
     proxy.ts          GET /stt WebSocket relay, charges streamed audio to the budget
@@ -34,8 +34,8 @@ When a Meta API detail is confirmed, the change belongs in `simplify/spark.ts` o
 | Route | Auth | Contract |
 | --- | --- | --- |
 | `GET /health` | none | `{"status":"ok"}` |
-| `POST /simplify` | `X-App-Token` | body `{"transcript": string ≤ 4000, "language"?: "english" (default) \| "bisaya"}` → `{"status":"ok","result":{simplified,keyPoints,preservedTerms}}` or `{"status":"unsafe","reasons":[…]}`; 400 bad input, 429 `rate limited` / `daily budget reached`, 502 upstream |
-| `POST /read` | `X-App-Token` | body `{"image": base64 JPEG (no data: prefix) ≤ ~1.5 MB, "language"?: "english" (default) \| "bisaya"}` → `{"status":"ok","result":{seenText,simplified,keyPoints,preservedTerms}}`, `{"status":"no_text"}`, or `{"status":"unsafe","seenText"?,"reasons":[…]}` (`seenText` only when it passed its own shape check, so the app can show the copied words); 400 bad input, 429, 502 upstream. The photo is never stored or logged |
+| `POST /simplify` | `X-App-Token` | body `{"transcript": string ≤ 4000}` → simpler words always in English: `{"status":"ok","result":{simplified,keyPoints,preservedTerms}}` or `{"status":"unsafe","reasons":[…]}`; 400 bad input, 429 `rate limited` / `daily budget reached`, 502 upstream |
+| `POST /read` | `X-App-Token` | body `{"image": base64 JPEG (no data: prefix) ≤ ~1.5 MB}` → `{"status":"ok","result":{seenText,simplified,keyPoints,preservedTerms}}`, `{"status":"no_text"}`, or `{"status":"unsafe","seenText"?,"reasons":[…]}` (`seenText` only when it passed its own shape check, so the app can show the copied words); 400 bad input, 429, 502 upstream. The photo is never stored or logged |
 | `GET /stt` (WebSocket) | `X-App-Token` | app sends binary PCM s16le mono 16 kHz in real time, then text `{"type":"end"}`; Worker sends `{"type":"ready"}` once Meta accepted the session, then `{"type":"transcript","turn","text","final"}` or `{"type":"error","code":"upstream"\|"budget"}`; 429 `rate limited` / `daily budget reached` |
 | `GET /budget` | `X-App-Token` | `{"day","spentUsd","budgetUsd"}`: today's estimated Meta spend. Numbers only |
 
