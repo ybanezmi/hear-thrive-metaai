@@ -52,6 +52,26 @@ struct BackendClient: Sendable {
         return request
     }
 
+    /// "Read this for me": sends one JPEG photo. The photo is not stored, here or in the Worker.
+    func read(jpeg: Data, language: SimplerLanguage) async throws -> ReadResponse {
+        let request = try readRequest(jpeg: jpeg, language: language)
+        let (data, response) = try await session.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard status == 200 else { throw ClientError.from(status: status, body: data) }
+        return try JSONDecoder().decode(ReadResponse.self, from: data)
+    }
+
+    func readRequest(jpeg: Data, language: SimplerLanguage) throws -> URLRequest {
+        var request = URLRequest(url: baseURL.appending(path: "read"))
+        request.httpMethod = "POST"
+        // A photo takes longer to upload than a transcript; the Worker's own upstream timeout is 20 s.
+        request.timeoutInterval = 35
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(appToken, forHTTPHeaderField: "X-App-Token")
+        request.httpBody = try JSONEncoder().encode(["image": jpeg.base64EncodedString(), "language": language.rawValue])
+        return request
+    }
+
     /// The Worker's /stt WebSocket: same host as the base URL, with a ws or wss scheme.
     var sttURL: URL? {
         guard var parts = URLComponents(url: baseURL.appending(path: "stt"), resolvingAgainstBaseURL: false) else {

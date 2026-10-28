@@ -11,6 +11,7 @@ struct ParaphraseCard: View {
     let onSpeak: () -> Void
     let onStopSpeaking: () -> Void
     let onStartOver: () -> Void
+    var startOverTitle = "Start over"
 
     var body: some View {
         VStack(alignment: .leading, spacing: HT.Spacing.inner) {
@@ -43,7 +44,7 @@ struct ParaphraseCard: View {
             }
             .buttonStyle(HTPrimaryButtonStyle(height: HT.minTouch))
             HTSegmentedPicker(label: "Reading speed", options: ReadingSpeed.allCases, selection: $readingSpeed, title: \.title)
-            Button("Start over", action: onStartOver)
+            Button(startOverTitle, action: onStartOver)
                 .buttonStyle(HTSecondaryButtonStyle())
         }
         .padding(20)

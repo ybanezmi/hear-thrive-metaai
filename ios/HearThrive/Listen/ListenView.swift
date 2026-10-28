@@ -8,6 +8,9 @@ struct ListenView: View {
     /// Set later by the personal profile; the greeting works without it.
     @AppStorage("preferredName") private var preferredName = ""
     @State private var showingSettings = false
+    @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
+    @Environment(DATGlassesCamera.self) private var glasses
+    @State private var readModel: ReadModel?
 
     private var greeting: String {
         let name = preferredName.trimmingCharacters(in: .whitespaces)
@@ -34,6 +37,17 @@ struct ListenView: View {
                             .font(.ht(15, relativeTo: .footnote))
                             .foregroundStyle(HT.Palette.textMuted)
                     }
+                }
+                // Listen stays the main flow; reading through the glasses is one tap away when they're switched on.
+                if glassesEnabled && glasses.status == .connected {
+                    Button {
+                        model.speaker.stop()
+                        readModel = ReadModel(camera: glasses, speaker: model.speaker)
+                    } label: {
+                        Label("Read this for me", systemImage: "eyeglasses")
+                            .frame(minHeight: HT.minTouch)
+                    }
+                    .buttonStyle(HTSecondaryButtonStyle())
                 }
                 TranscriptField(model: model, textScale: textScale, isFocused: $isTyping) {
                     isConfirmingClear = true
@@ -108,6 +122,9 @@ struct ListenView: View {
         }
         .sheet(isPresented: $showingSettings) {
             SettingsView()
+        }
+        .sheet(item: $readModel) { readModel in
+            ReadView(model: readModel)
         }
     }
 
@@ -305,9 +322,9 @@ private struct HeaderIconButton: View {
 }
 
 #Preview("Light") {
-    ListenView().preferredColorScheme(.light)
+    ListenView().environment(DATGlassesCamera()).preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
-    ListenView().preferredColorScheme(.dark)
+    ListenView().environment(DATGlassesCamera()).preferredColorScheme(.dark)
 }
