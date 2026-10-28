@@ -61,6 +61,7 @@ When a Meta API detail is confirmed, the change belongs in `simplify/spark.ts` o
 - **Language:** TypeScript `strict`, ES modules, Cloudflare Workers runtime. Runtime dependencies: none. Dev dependencies: wrangler, vitest, typescript.
 - **Structure:** One folder per feature. Handlers do HTTP only. Meta-specific shapes live in one file per API. Validation and protocol mapping stay pure, with no I/O.
 - **Model output:** Every model response is schema-validated and meaning-checked before it leaves the Worker. Invalid output returns `{"status":"unsafe"}`, never raw model text.
+  - **One exception, decided 2026-10-28:** an unsafe `/read` may include `seenText`, the text Muse Spark copied from the photo, if it passed its own shape check. It plays the role of the verbatim transcript in Listen, so the app shows it labelled as copied by Muse Spark. The simpler words are never returned when they fail.
 - **Errors:** Input errors return 4xx JSON. Upstream failures return 502 JSON, and upstream error details never reach the app. Never return stack traces.
 - **Tests:** vitest with a stubbed `fetch`, no real network. Run `npm test` and `npm run typecheck` before every commit.
 - **Config:** Non-secret settings go in `wrangler.jsonc` vars. Secrets go only in `.dev.vars` (local) or `wrangler secret`.
