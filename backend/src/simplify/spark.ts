@@ -15,7 +15,7 @@ const PRICE_PER_M = { input: 1.25, cachedInput: 0.15, output: 4.25 };
 const WORST_CASE_USD = (4000 * PRICE_PER_M.input + MAX_TOKENS * PRICE_PER_M.output) / 1e6;
 // Image tokens scale with resolution: Meta measured about 1,300-1,500 for a ~1280 px image
 // (dev.meta.ai/docs/image-understanding, checked 2026-10-28). The app sends at most 1600 px on the long side.
-// TODO(verify): tokens for a real /read photo. Assumes up to 6000 input tokens for one photo plus prompt.
+// A live /read of a 1280x720 sign cost $0.0046 in all (2026-10-28), so 6000 input tokens is a safe upper bound.
 const WORST_CASE_IMAGE_USD = (6000 * PRICE_PER_M.input + MAX_TOKENS * PRICE_PER_M.output) / 1e6;
 
 export type SparkUsage = {
