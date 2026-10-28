@@ -6,4 +6,25 @@ enum AppSettings {
     static let offlineModeKey = "offlineMode"
 
     static var offlineMode: Bool { UserDefaults.standard.bool(forKey: offlineModeKey) }
+
+    static let simplerLanguageKey = "simplerLanguage"
+
+    static var simplerLanguage: SimplerLanguage {
+        UserDefaults.standard.string(forKey: simplerLanguageKey).flatMap(SimplerLanguage.init) ?? .english
+    }
+}
+
+/// The language Muse Spark writes the simpler words in. The exact words stay as spoken.
+enum SimplerLanguage: String, CaseIterable, Identifiable {
+    // Raw values are stored in AppStorage and sent to the Worker as-is.
+    case english, bisaya
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .english: "English"
+        case .bisaya: "Bisaya"
+        }
+    }
 }

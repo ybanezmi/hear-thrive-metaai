@@ -166,7 +166,7 @@ final class ListenModel {
         }
         let response: SimplifyResponse
         do {
-            response = try await client.simplify(transcript: source)
+            response = try await client.simplify(transcript: source, language: AppSettings.simplerLanguage)
         } catch {
             guard !Task.isCancelled else { return }
             // Muse Spark is out of reach or paused: use the on-device model if this iPhone has one.

@@ -1,6 +1,6 @@
 import type { Env } from "../env";
 import { UpstreamError } from "../http";
-import { SIMPLIFICATION_SCHEMA, SYSTEM_PROMPT } from "./prompt";
+import { type OutputLanguage, SIMPLIFICATION_SCHEMA, systemPrompt } from "./prompt";
 
 // The only place that knows the Muse Spark request and response shape (OpenAI-compatible chat completions).
 // TODO(verify): response_format json_schema shape and reasoning_effort against dev.meta.ai docs.
@@ -22,6 +22,7 @@ export type SparkUsage = {
 /** Asks Muse Spark to simplify a transcript. Returns the model's raw JSON text (or null) and what the call cost. */
 export async function requestSimplification(
   transcript: string,
+  language: OutputLanguage,
   env: Env,
 ): Promise<{ content: string | null; costUsd: number }> {
   const res = await fetch(`${env.META_API_BASE}/chat/completions`, {
@@ -33,7 +34,7 @@ export async function requestSimplification(
       reasoning_effort: "low",
       max_tokens: MAX_TOKENS,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: systemPrompt(language) },
         { role: "user", content: transcript },
       ],
       response_format: {

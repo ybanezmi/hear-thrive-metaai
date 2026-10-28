@@ -7,6 +7,27 @@ Keep every name, number, time, date, place and negation from the transcript.
 List those exact strings, copied verbatim from the transcript, in preservedTerms.
 keyPoints: at most 5 very short points.`;
 
+/** The language the simpler words are written in. The user picks it in the app. */
+export const OUTPUT_LANGUAGES = ["english", "bisaya"] as const;
+export type OutputLanguage = (typeof OUTPUT_LANGUAGES)[number];
+
+export function isOutputLanguage(v: unknown): v is OutputLanguage {
+  return typeof v === "string" && (OUTPUT_LANGUAGES as readonly string[]).includes(v);
+}
+
+const LANGUAGE_INSTRUCTIONS: Record<OutputLanguage, string> = {
+  english: "Write simplified and keyPoints in English.",
+  // The meaning checks compare preservedTerms and numbers verbatim, so those stay exactly as spoken.
+  bisaya: `Write simplified and keyPoints in Cebuano (Bisaya), the everyday way people speak it, using common English words where Cebuano speakers usually do.
+Copy every name, number, time, date and place exactly as it appears in the transcript, even if it is in English (for example "Sa Tuesday, alas 3:30").
+Keep every negation, using dili, wala or ayaw as fits.`,
+};
+
+/** The full system prompt for one request. */
+export function systemPrompt(language: OutputLanguage): string {
+  return `${SYSTEM_PROMPT}\n${LANGUAGE_INSTRUCTIONS[language]}`;
+}
+
 /** JSON schema sent as response_format. Limits match the deterministic checks in validate.ts. */
 export const SIMPLIFICATION_SCHEMA = {
   type: "object",

@@ -76,6 +76,26 @@ describe("POST /simplify", () => {
     expect(res.status).toBe(401);
   });
 
+  it("asks for English by default and Bisaya when chosen", async () => {
+    const ok = JSON.stringify({ simplified: "Sa Tuesday, alas 3:30, si Dr. Santos.", keyPoints: [], preservedTerms: ["Dr. Santos", "Tuesday", "3:30"] });
+    const systemOf = (mock: ReturnType<typeof mockModel>) =>
+      JSON.parse((mock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).messages[0].content as string;
+
+    const english = mockModel(ok);
+    await post({ transcript });
+    expect(systemOf(english)).toContain("in English.");
+
+    const bisaya = mockModel(ok);
+    const res = await post({ transcript, language: "bisaya" });
+    expect(systemOf(bisaya)).toContain("Cebuano (Bisaya)");
+    expect(await res.json()).toMatchObject({ status: "ok", result: { simplified: "Sa Tuesday, alas 3:30, si Dr. Santos." } });
+  });
+
+  it("rejects an unknown language", async () => {
+    const res = await post({ transcript, language: "klingon" });
+    expect(res.status).toBe(400);
+  });
+
   it("rejects an empty transcript", async () => {
     const res = await post({ transcript: " " });
     expect(res.status).toBe(400);
