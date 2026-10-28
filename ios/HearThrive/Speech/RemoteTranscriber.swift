@@ -15,7 +15,7 @@ final class RemoteTranscriber {
     /// A running session ended with an error, so the caller can switch to on-device listening.
     var onFailure: ((RemoteTranscriptFailure) -> Void)?
 
-    private static let log = Logger(subsystem: "com.ybanezmi.hearthrive", category: "RemoteTranscriber")
+    private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "RemoteTranscriber")
     private static let readyTimeout: Duration = .seconds(5)
     /// After "end" the Worker waits up to 5 s for Meta to finish the last turn, then closes the session.
     /// This is the most we wait for the last words, a little longer so the Worker's close arrives first.

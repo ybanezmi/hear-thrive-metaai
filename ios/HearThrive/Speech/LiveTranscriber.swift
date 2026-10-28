@@ -19,7 +19,7 @@ final class LiveTranscriber {
     /// Each partial (volatile) or final result: (text, isFinal).
     var onResult: ((String, Bool) -> Void)?
 
-    private static let log = Logger(subsystem: "com.ybanezmi.hearthrive", category: "LiveTranscriber")
+    private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "LiveTranscriber")
     /// Shared with RemoteTranscriber: one engine owns the mic input, so the two never fight over it.
     private let engine: AVAudioEngine
     private var analyzer: SpeechAnalyzer?

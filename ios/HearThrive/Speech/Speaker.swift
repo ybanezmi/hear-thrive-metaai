@@ -41,7 +41,7 @@ enum ReadingSpeed: String, CaseIterable, Identifiable {
 @Observable
 final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     private(set) var isSpeaking = false
-    private static let log = Logger(subsystem: "com.ybanezmi.hearthrive", category: "Speaker")
+    private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "Speaker")
     private let synthesizer = AVSpeechSynthesizer()
     /// Sentences queued and not yet finished. Callbacks for older, cancelled ones don't match and are ignored.
     private var pending: Set<ObjectIdentifier> = []

@@ -42,7 +42,7 @@ final class DATGlassesCamera: GlassesCamera {
     /// Whether the camera permission has been granted in Meta AI. nil until checked.
     private(set) var cameraAllowed: Bool?
 
-    private static let log = Logger(subsystem: "com.ybanezmi.hearthrive", category: "Glasses")
+    private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "Glasses")
     private var isConfigured = false
     private var registrationTask: Task<Void, Never>?
 

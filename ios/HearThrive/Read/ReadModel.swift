@@ -25,7 +25,7 @@ final class ReadModel {
     private let camera: any GlassesCamera
     private let reader: Reader?
     private var task: Task<Void, Never>?
-    private static let log = Logger(subsystem: "com.ybanezmi.hearthrive", category: "Read")
+    private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "Read")
 
     static let failedMessage = "Couldn't read that. Try again."
     static let notConnectedMessage = "Connect your glasses in Settings first."

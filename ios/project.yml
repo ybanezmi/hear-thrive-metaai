@@ -1,6 +1,6 @@
 name: HearThrive
 options:
-  bundleIdPrefix: com.ybanezmi
+  bundleIdPrefix: com.ginjikoibito
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
@@ -29,7 +29,7 @@ targets:
       Release: Config/Config.xcconfig
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ybanezmi.hearthrive
+        PRODUCT_BUNDLE_IDENTIFIER: com.ginjikoibito.hearthrive
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1.0"
