@@ -12,8 +12,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    # Personal Team, never the company team.
-    DEVELOPMENT_TEAM: REDACTED
+    # DEVELOPMENT_TEAM comes from Config/Secrets.xcconfig (gitignored). Never the company team.
     CODE_SIGN_STYLE: Automatic
 targets:
   HearThrive:

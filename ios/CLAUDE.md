@@ -6,7 +6,7 @@ SwiftUI app. Project-wide brief and shared rules are in `../CLAUDE.md`.
 
 - **Project file:** The Xcode project is generated from `project.yml` by XcodeGen. asdf pins the version in `.tool-versions`. Run `xcodegen generate` after adding or removing files.
 - **Local config:** Overrides go in `Config/Secrets.xcconfig` (gitignored). See `Config/Secrets.xcconfig.example`.
-- **Signing:** Use the Personal Team. Never use the company team.
+- **Signing:** Set `DEVELOPMENT_TEAM` to your own team in `Config/Secrets.xcconfig` (gitignored). Never use the company team.
 - **Simulator:** Launch with `-uiSample` (DEBUG only) to see a synthetic simplified result without the backend.
 - **Live listening:** Online, `RemoteTranscriber` streams to Muse Voice Transcribe through the Worker's `/stt`. If the Worker can't be reached within 5 s, or the session fails, `ListenModel` switches to on-device `LiveTranscriber`. On the simulator that falls back to `DictationTranscriber`. Verify real behaviour on a device.
 - **Glasses:** Settings → Meta glasses (off by default) starts the DAT SDK (`DATGlassesCamera`), registers with Meta AI in Developer Mode (`MWDAT.MetaAppID` `0`) and asks for the camera. "Read this for me" on Listen takes one photo (stream `capturePhoto`, falling back to a video frame) and sends it to `/read`. Photos are never stored. The camera only works on a real iPhone with the glasses.
