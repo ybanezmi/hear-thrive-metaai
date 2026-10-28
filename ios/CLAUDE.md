@@ -9,6 +9,7 @@ SwiftUI app. Project-wide brief and shared rules are in `../CLAUDE.md`.
 - **Signing:** Use the Personal Team. Never use the company team.
 - **Simulator:** Launch with `-uiSample` (DEBUG only) to see a synthetic simplified result without the backend.
 - **Live listening:** Online, `RemoteTranscriber` streams to Muse Voice Transcribe through the Worker's `/stt`. If the Worker can't be reached within 5 s, or the session fails, `ListenModel` switches to on-device `LiveTranscriber`. On the simulator that falls back to `DictationTranscriber`. Verify real behaviour on a device.
+- **Glasses:** Settings → Meta glasses (off by default) starts the DAT SDK (`DATGlassesCamera`), registers with Meta AI in Developer Mode (`MWDAT.MetaAppID` `0`) and asks for the camera. "Read this for me" on Listen takes one photo (stream `capturePhoto`, falling back to a video frame) and sends it to `/read`. Photos are never stored. The camera only works on a real iPhone with the glasses.
 - **Offline mode:** Settings → Offline mode uses only on-device Apple models: `LiveTranscriber` (SpeechAnalyzer) and `OnDeviceSimplifier` (FoundationModels, needs Apple Intelligence). Its output goes through the same `SimplificationValidator`. The UI always says which model did the work.
 
 ## Coding standards
