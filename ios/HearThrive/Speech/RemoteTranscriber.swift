@@ -271,18 +271,7 @@ private final class PCMSender: @unchecked Sendable {
         let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 1
         guard let output = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else { return }
 
-        var consumed = false
-        var error: NSError?
-        converter.convert(to: output, error: &error) { _, status in
-            if consumed {
-                status.pointee = .noDataNow
-                return nil
-            }
-            consumed = true
-            status.pointee = .haveData
-            return buffer
-        }
-        guard error == nil, output.frameLength > 0, let samples = output.int16ChannelData?[0] else { return }
+        guard converter.convertOnce(buffer, into: output), let samples = output.int16ChannelData?[0] else { return }
         let data = Data(bytes: samples, count: Int(output.frameLength) * MemoryLayout<Int16>.size)
         socket.send(.data(data)) { _ in }
     }

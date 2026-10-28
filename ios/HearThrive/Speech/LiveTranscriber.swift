@@ -206,20 +206,30 @@ private final class AudioPipe: @unchecked Sendable {
         let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 1
         guard let output = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else { return }
 
-        var consumed = false
+        if converter.convertOnce(buffer, into: output) {
+            continuation.yield(AnalyzerInput(buffer: output))
+        }
+    }
+}
+
+extension AVAudioConverter {
+    /// Converts one whole mic buffer; returns false if nothing came out. Shared with RemoteTranscriber.
+    /// The input block runs synchronously inside convert(to:error:), so its captures never cross threads,
+    /// even though the SDK marks the block @Sendable.
+    func convertOnce(_ buffer: AVAudioPCMBuffer, into output: AVAudioPCMBuffer) -> Bool {
+        nonisolated(unsafe) let input = buffer
+        nonisolated(unsafe) var consumed = false
         var error: NSError?
-        converter.convert(to: output, error: &error) { _, status in
+        convert(to: output, error: &error) { _, status in
             if consumed {
                 status.pointee = .noDataNow
                 return nil
             }
             consumed = true
             status.pointee = .haveData
-            return buffer
+            return input
         }
-        if error == nil, output.frameLength > 0 {
-            continuation.yield(AnalyzerInput(buffer: output))
-        }
+        return error == nil && output.frameLength > 0
     }
 }
 
