@@ -344,9 +344,12 @@ enum JPEG {
     static let maxBytes = 1_400_000
     static let maxLongSide: CGFloat = 1600
 
+    /// Keeps a photo as it is only when it is already a small JPEG of at most maxLongSide pixels.
+    /// A small file can still be high resolution, which costs more image tokens at Meta.
     static func fit(_ data: Data) -> Data? {
-        if data.count <= maxBytes, data.starts(with: [0xFF, 0xD8, 0xFF]) { return data }
         guard let image = UIImage(data: data) else { return nil }
+        let isJPEG = data.starts(with: [0xFF, 0xD8, 0xFF])
+        if isJPEG, data.count <= maxBytes, longSide(image) <= maxLongSide { return data }
         return fit(image)
     }
 
@@ -358,11 +361,16 @@ enum JPEG {
         return nil
     }
 
+    /// In pixels, whatever the image's point scale.
+    private static func longSide(_ image: UIImage) -> CGFloat {
+        max(image.size.width, image.size.height) * image.scale
+    }
+
     private static func downscaled(_ image: UIImage) -> UIImage {
-        let longSide = max(image.size.width, image.size.height)
+        let longSide = longSide(image)
         guard longSide > maxLongSide else { return image }
         let scale = maxLongSide / longSide
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let size = CGSize(width: image.size.width * image.scale * scale, height: image.size.height * image.scale * scale)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in
