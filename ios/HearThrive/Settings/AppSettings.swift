@@ -7,6 +7,9 @@ enum AppSettings {
 
     static var offlineMode: Bool { UserDefaults.standard.bool(forKey: offlineModeKey) }
 
+    /// Meta glasses: off by default. When off, nothing about glasses shows and the SDK doesn't start.
+    static let glassesEnabledKey = "glassesEnabled"
+
     static let simplerLanguageKey = "simplerLanguage"
 
     static var simplerLanguage: SimplerLanguage {
