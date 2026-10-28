@@ -52,9 +52,17 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     /// Speaks one sentence at a time, with a pause after each, so the speed is easy to hear.
-    func speak(_ text: String, speed: ReadingSpeed) {
+    /// Where speech plays. Read aloud is for the wearer; a reply is for the other person.
+    enum Output {
+        /// The current Bluetooth output when there is one, so Meta glasses say it in the wearer's ear.
+        case wearer
+        /// The iPhone loudspeaker, even when glasses are connected, so the other person hears it.
+        case outLoud
+    }
+
+    func speak(_ text: String, speed: ReadingSpeed, output: Output = .wearer) {
         stop()
-        Self.configureSession()
+        Self.configureSession(for: output)
         for sentence in ParaphrasePresentation.sentences(text) {
             let utterance = AVSpeechUtterance(string: sentence)
             utterance.rate = speed.rate
@@ -67,10 +75,17 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
 
     /// Spoken-audio playback goes to the current Bluetooth output, so Meta glasses speakers say it privately
     /// in the wearer's ear. Listening sets its own record session when it starts.
-    private static func configureSession() {
+    private static func configureSession(for output: Output) {
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            switch output {
+            case .wearer:
+                try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            case .outLoud:
+                // Play-and-record without Bluetooth options keeps audio on the iPhone; defaultToSpeaker
+                // picks the loudspeaker over the earpiece. Nothing is recorded.
+                try session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .duckOthers])
+            }
             try session.setActive(true)
         } catch {
             log.error("Speech output session failed: \(String(describing: error), privacy: .public)")

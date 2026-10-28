@@ -207,6 +207,9 @@ struct ListenView: View {
                 onStartOver: { isConfirmingClear = true }
             )
             .transition(.opacity.combined(with: .scale(scale: 0.97)))
+            ReplySection(suggested: ReplyOptions.suggested(result, source: model.transcript), speaker: model.speaker)
+                // A new result starts with no reply chosen.
+                .id(result)
         case .unavailable(let message):
             VStack(alignment: .leading, spacing: HT.Spacing.inner) {
                 Label(message, systemImage: "info.circle.fill")
@@ -216,6 +219,8 @@ struct ListenView: View {
             }
             .padding(20)
             .background(HT.Palette.warningFill, in: RoundedRectangle(cornerRadius: HT.Radius.card))
+            // Replying still works without simpler words.
+            ReplySection(suggested: [], speaker: model.speaker)
         }
     }
 }

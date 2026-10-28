@@ -1,10 +1,13 @@
 import Foundation
 
 /// Structured Muse Spark output, as returned by the Worker's `/simplify`.
-struct Simplification: Codable, Equatable, Sendable {
+struct Simplification: Codable, Hashable, Sendable {
     var simplified: String
     var keyPoints: [String]
     var preservedTerms: [String]
+    /// Communicate: short replies the user might want to say. Only Muse Spark sends them, and the Worker
+    /// may not yet; checked by ReplyOptions before they're shown.
+    var suggestedReplies: [String]? = nil
 }
 
 /// Which model wrote a simplification. Shown on the card, so it's always clear where the words came from.
@@ -85,7 +88,7 @@ enum SimplificationValidator {
         s.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
-    private static func numbers(in s: String) -> Set<String> {
+    static func numbers(in s: String) -> Set<String> {
         Set(s.matches(of: /\d+(?:[:.,]\d+)*/).map { String($0.output) })
     }
 
