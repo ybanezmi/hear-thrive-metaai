@@ -1,6 +1,7 @@
 import type { Env } from "./env";
 import { json, notFound, tooManyRequests, unauthorized } from "./http";
 import { budgetStatus, withinRateLimit } from "./limits";
+import { handleRead } from "./read/handler";
 import { handleSimplify } from "./simplify/handler";
 import { handleStt } from "./stt/proxy";
 
@@ -16,6 +17,7 @@ export default {
     if (!(await withinRateLimit(request, env))) return tooManyRequests("rate limited");
 
     if (pathname === "/simplify" && request.method === "POST") return handleSimplify(request, env);
+    if (pathname === "/read" && request.method === "POST") return handleRead(request, env);
     if (pathname === "/stt") return handleStt(request, env, ctx);
     if (pathname === "/budget" && request.method === "GET") {
       const { day, spentUsd, budgetUsd } = await budgetStatus(env);
