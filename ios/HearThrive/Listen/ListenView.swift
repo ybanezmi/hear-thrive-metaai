@@ -159,7 +159,11 @@ struct ListenView: View {
                 .background(HT.Palette.background)
         case .loading:
             HStack(spacing: HT.Spacing.inner) {
-                ProgressView().tint(HT.Palette.accent)
+                Image(systemName: "sparkles")
+                    .font(.ht(22, .bold))
+                    .foregroundStyle(HT.Palette.accent)
+                    .symbolEffect(.variableColor.iterative, isActive: !reduceMotion)
+                    .accessibilityHidden(true)
                 Text("Simplifying…")
                     .font(.ht(19, .semibold, relativeTo: .body))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -199,6 +203,7 @@ struct ListenView: View {
             ReplySection(suggested: ReplyOptions.suggested(result, source: model.transcript), speaker: model.speaker)
                 // A new result starts with no reply chosen.
                 .id(result)
+                .transition(.opacity.combined(with: .offset(y: 12)))
         case .unavailable(let message):
             VStack(alignment: .leading, spacing: HT.Spacing.inner) {
                 Label(message, systemImage: "info.circle.fill")
@@ -210,6 +215,7 @@ struct ListenView: View {
             .background(HT.Palette.warningFill, in: RoundedRectangle(cornerRadius: HT.Radius.card))
             // Replying still works without simpler words.
             ReplySection(suggested: [], speaker: model.speaker)
+                .transition(.opacity.combined(with: .offset(y: 12)))
         }
     }
 }

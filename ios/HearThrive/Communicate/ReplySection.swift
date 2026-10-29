@@ -43,6 +43,7 @@ struct ReplySection: View {
             HStack(spacing: 10) {
                 Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.2.fill")
                     .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.pulse, isActive: isPlaying && !reduceMotion)
                     .accessibilityHidden(true)
                 Text(reply)
                     .multilineTextAlignment(.leading)

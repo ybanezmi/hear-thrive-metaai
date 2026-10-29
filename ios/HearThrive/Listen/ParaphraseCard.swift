@@ -40,7 +40,12 @@ struct ParaphraseCard: View {
                 .foregroundStyle(HT.Palette.textMuted)
             // Same place for Read aloud and Stop, so it's easy to find again.
             Button(action: isSpeaking ? onStopSpeaking : onSpeak) {
-                Label(isSpeaking ? "Stop reading" : "Read aloud", systemImage: isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
+                Label {
+                    Text(isSpeaking ? "Stop reading" : "Read aloud")
+                } icon: {
+                    Image(systemName: isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
+                        .contentTransition(.symbolEffect(.replace))
+                }
             }
             .buttonStyle(HTPrimaryButtonStyle(height: HT.minTouch))
             HTSegmentedPicker(label: "Reading speed", options: ReadingSpeed.allCases, selection: $readingSpeed, title: \.title)

@@ -13,6 +13,7 @@ struct ReadPhotoControl: View {
     /// After a glasses problem, offer the iPhone camera instead.
     @State private var offerPhoneCamera = false
     @State private var showingPhoneCamera = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     static let noTextMessage = "I couldn't see any words. Try again, closer to the words."
 
@@ -85,7 +86,11 @@ struct ReadPhotoControl: View {
 
     private func progress(_ text: String) -> some View {
         HStack(spacing: HT.Spacing.inner) {
-            ProgressView().tint(HT.Palette.accent)
+            Image(systemName: reader?.usesGlasses == true ? "eyeglasses" : "camera.fill")
+                .font(.ht(22, .bold))
+                .foregroundStyle(HT.Palette.accent)
+                .symbolEffect(.pulse, isActive: !reduceMotion)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.ht(19, .semibold, relativeTo: .body))
                 .frame(maxWidth: .infinity, alignment: .leading)

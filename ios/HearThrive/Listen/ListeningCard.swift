@@ -6,6 +6,8 @@ struct ListeningCard: View {
     let level: Float
     let action: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private var isListening: Bool { state == .listening }
 
     var body: some View {
@@ -47,7 +49,8 @@ struct ListeningCard: View {
             WaveformBars(level: level, isActive: true)
         case .idle, .failed:
             Image(systemName: "mic.fill")
-                .font(.system(size: 28, weight: .semibold))
+                .font(.ht(28, .semibold))
+                .symbolEffect(.bounce, value: state == .idle && !reduceMotion)
                 .foregroundStyle(HT.Palette.onAccent)
                 .frame(width: 64, height: 64)
                 .background(HT.Palette.accent, in: Circle())
