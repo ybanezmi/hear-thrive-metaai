@@ -23,8 +23,9 @@ struct OnDeviceReader: Sendable {
     }
 
     /// The text in the photo, one recognised line per line, in Vision's reading order.
-    /// TODO(verify): which languages Vision supports on iOS 26. Cebuano likely isn't listed, but Latin-script
-    /// text usually still reads. Language correction stays off so it doesn't "fix" Cebuano words on signs.
+    /// Vision lists no Filipino, Tagalog or Cebuano (checked on macOS 26.7, 2026-10-29; iOS 26 shares the
+    /// framework but wasn't checked). Latin-script letters still read; language correction stays off so it
+    /// doesn't "fix" Cebuano words. Online, Muse Spark reads the photo instead.
     static func recognizeText(in jpeg: Data) async throws -> String {
         var request = RecognizeTextRequest()
         request.recognitionLevel = .accurate
