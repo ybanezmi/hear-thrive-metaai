@@ -11,8 +11,19 @@ struct ListenView: View {
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
     @Environment(DATGlassesCamera.self) private var glasses
 
+    @AppStorage(AppSettings.lensSimulatorKey) private var lensSimulator = false
+
     /// Glasses are switched on and connected; otherwise "Read this for me" uses the iPhone camera.
-    private var usesGlasses: Bool { glassesEnabled && glasses.status == .connected }
+    private var usesGlasses: Bool { glassesEnabled && glasses.status == .connected && !simulatingGlasses }
+
+    /// While MockDeviceKit's simulated display glasses are on, the SDK can't see real glasses.
+    private var simulatingGlasses: Bool {
+        #if DEBUG
+        lensSimulator
+        #else
+        false
+        #endif
+    }
 
     private var greeting: String {
         let name = preferredName.trimmingCharacters(in: .whitespaces)

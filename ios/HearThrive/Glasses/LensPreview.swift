@@ -12,7 +12,6 @@ final class LensSimulator {
     private(set) var isRunning = false
     private var glasses: (any MockGlasses)?
     private var lens: DATLensDisplay?
-    private var camera: DATGlassesCamera?
     private var speaker: Speaker?
     /// What the lens shows now.
     private var content: LensContent?
@@ -33,19 +32,15 @@ final class LensSimulator {
         glasses.powerOn()
         glasses.unfold()
         glasses.don()
-        // "Read this for me" must use real glasses, not these.
-        camera.excludedDevices = [glasses.deviceIdentifier]
         self.speaker = speaker
         let lens = DATLensDisplay { [weak self] spoken in self?.replyPicked(spoken) }
         guard await lens.start() else {
             Self.log.error("lens didn't start")
-            camera.excludedDevices = []
             await MockDeviceKit.shared.disable()
             return
         }
         self.glasses = glasses
         self.lens = lens
-        self.camera = camera
         isRunning = true
         Self.log.info("simulated display started")
     }
@@ -54,8 +49,6 @@ final class LensSimulator {
         lens?.stop()
         lens = nil
         glasses = nil
-        camera?.excludedDevices = []
-        camera = nil
         speaker = nil
         content = nil
         if MockDeviceKit.shared.isEnabled { await MockDeviceKit.shared.disable() }

@@ -151,7 +151,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Simulated display glasses")
                     .font(.ht(20, .bold, relativeTo: .title3))
-                Text("Debug only. Shows a preview of the glasses display on the Listen screen. Turn it off to use real glasses.")
+                Text("Debug only. Shows a preview of the glasses display on the Listen screen. Real glasses can’t be used while it’s on, so Read this for me uses the iPhone camera.")
                     .font(.ht(17, relativeTo: .body))
                     .foregroundStyle(HT.Palette.textMuted)
             }
