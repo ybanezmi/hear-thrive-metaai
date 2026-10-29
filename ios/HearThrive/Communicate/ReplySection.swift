@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// "Your reply": large buttons that say a reply out loud on the iPhone speaker, for the other person.
-/// The chosen reply also shows in large text, so they can read it in a noisy room.
+/// The last reply said stays highlighted.
 struct ReplySection: View {
     let suggested: [String]
     let speaker: Speaker
@@ -13,16 +13,6 @@ struct ReplySection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: HT.Spacing.inner) {
             HTSectionLabel(text: "Your reply", color: HT.Palette.accent)
-            if let chosen {
-                Text(chosen)
-                    .font(.ht(34, .extraBold, relativeTo: .largeTitle))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(20)
-                    .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-                    .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.accent, lineWidth: 2))
-                    .accessibilityLabel("Your reply: \(chosen)")
-                    .transition(.opacity)
-            }
             // Fixed replies first, in the same places every time.
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(ReplyOptions.fixed, id: \.self) { reply in
@@ -50,6 +40,7 @@ struct ReplySection: View {
         }
         .buttonStyle(ReplyButtonStyle(isChosen: chosen == reply))
         .accessibilityHint("Says it out loud")
+        .accessibilityAddTraits(chosen == reply ? .isSelected : [])
     }
 }
 
