@@ -69,7 +69,7 @@ final class RemoteTranscriber {
         receiveTask = receive(from: socket)
 
         do {
-            try LiveTranscriber.configureSession()
+            try await AudioSessionQueue.activateForListening()
             let input = engine.inputNode
             LiveTranscriber.logInput(input.outputFormat(forBus: 0), log: Self.log)
             let sender = try PCMSender(
@@ -154,7 +154,7 @@ final class RemoteTranscriber {
         socket = nil
         receiveTask?.cancel()
         receiveTask = nil
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        AudioSessionQueue.deactivate()
     }
 
     /// Waits for the Worker's {"type":"ready"}, which it sends once Meta accepted the session.

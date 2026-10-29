@@ -66,7 +66,7 @@ final class LiveTranscriber {
             let analyzer = SpeechAnalyzer(modules: [module])
             self.analyzer = analyzer
 
-            try Self.configureSession()
+            try await AudioSessionQueue.activateForListening()
             Self.logInput(engine.inputNode.outputFormat(forBus: 0), log: Self.log)
             let pipe = try AudioPipe(
                 from: engine.inputNode.outputFormat(forBus: 0),
@@ -111,7 +111,7 @@ final class LiveTranscriber {
         analyzer = nil
         resultsTask = nil
         level = 0
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        AudioSessionQueue.deactivate()
     }
 
     /// Forwards a module's results to `onResult` until the stream ends.
@@ -144,14 +144,6 @@ final class LiveTranscriber {
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
         }
         guard status == .authorized else { throw TranscriberError.speechDenied }
-    }
-
-    /// Shared with RemoteTranscriber.
-    nonisolated static func configureSession() throws {
-        let session = AVAudioSession.sharedInstance()
-        // Bluetooth HFP lets the Meta glasses mic act as input later.
-        try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
-        try session.setActive(true, options: .notifyOthersOnDeactivation)
     }
 
     /// Logs the mic format and route (no audio), e.g. to spot an 8 kHz Bluetooth mic. Shared with RemoteTranscriber.

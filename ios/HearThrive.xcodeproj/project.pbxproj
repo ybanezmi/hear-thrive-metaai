@@ -36,6 +36,7 @@
 		82443ED35BC6716E204BB644 /* BackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C97E4F69B9C8B31B66754A /* BackendClient.swift */; };
 		86C5E75F18D6BF25D9F3D50B /* ListenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D23B6A569805FE4449CBB0E /* ListenView.swift */; };
 		882BABCC9C942BCD683AEFF8 /* ReadingSpeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13EE6B6D0EAA1D9EC70534DE /* ReadingSpeedTests.swift */; };
+		9041001BE0B3EFDA9B0892D8 /* AudioSessionQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7343B8DCEA2CC12C1F7CB2 /* AudioSessionQueue.swift */; };
 		95236D72BDD34305637CDA49 /* ReadPhotoControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B539335861F9DE562FEE94D /* ReadPhotoControl.swift */; };
 		97699255CD17264EAD7F29BF /* OnDeviceReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27DBEE5B0D42A68CBEAD6826 /* OnDeviceReader.swift */; };
 		9C0E7C369E8178D9E10D18C0 /* ParaphraseCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2A50B7C76885A9B4A3BD609 /* ParaphraseCard.swift */; };
@@ -88,6 +89,7 @@
 		69A3C92F1CEB80AD1DADC7B3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6D62DE770468DC713D7C4044 /* ReplyOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyOptions.swift; sourceTree = "<group>"; };
 		7640B0645084A5371E89BD77 /* ListenModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenModelTests.swift; sourceTree = "<group>"; };
+		7E7343B8DCEA2CC12C1F7CB2 /* AudioSessionQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSessionQueue.swift; sourceTree = "<group>"; };
 		860FF392083E0BA27F4E83A9 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		88D35A009A69BE8080554A7F /* ParaphrasePresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParaphrasePresentation.swift; sourceTree = "<group>"; };
 		8F4F9764226EB9757FC72B9D /* GlassesCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassesCamera.swift; sourceTree = "<group>"; };
@@ -161,6 +163,7 @@
 		34A569A73718344CF8B754DD /* Speech */ = {
 			isa = PBXGroup;
 			children = (
+				7E7343B8DCEA2CC12C1F7CB2 /* AudioSessionQueue.swift */,
 				57A77A168FD5662A6D52CC9F /* LiveTranscriber.swift */,
 				94F287BE9851E97AA9748BE6 /* RemoteTranscriber.swift */,
 				C536A3F80CE3B88772BE1C67 /* Speaker.swift */,
@@ -412,6 +415,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6CF8B9238CD799BFD42108E1 /* AppSettings.swift in Sources */,
+				9041001BE0B3EFDA9B0892D8 /* AudioSessionQueue.swift in Sources */,
 				82443ED35BC6716E204BB644 /* BackendClient.swift in Sources */,
 				B80D51D9B14DBD2E8C83AE12 /* DesignSystem.swift in Sources */,
 				F2FBC36BAD6A48F90C359954 /* GlassesCamera.swift in Sources */,
