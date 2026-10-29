@@ -66,6 +66,16 @@ final class DATLensDisplay: GlassesDisplay {
         selector = nil
     }
 
+    /// The first reply is the primary action, so it has the focus when the content first shows.
+    private func replyButtons(_ onReply: @escaping @MainActor @Sendable (String) -> Void) -> [Button] {
+        LensContent.replies.enumerated().map { index, reply in
+            let button = Button(label: reply.label, style: .secondary) {
+                Task { @MainActor in onReply(reply.spoken) }
+            }
+            return index == 0 ? button.actionRole(.primary) : button
+        }
+    }
+
     private func view(for content: LensContent) -> FlexBox {
         let onReply = self.onReply
         return FlexBox(direction: .column, spacing: 12, padding: EdgeInsets(all: 16)) {
@@ -75,11 +85,7 @@ final class DATLensDisplay: GlassesDisplay {
             }
             if content.showsReplies {
                 ButtonGroup {
-                    for reply in LensContent.replies {
-                        Button(label: reply.label, style: .secondary) {
-                            Task { @MainActor in onReply(reply.spoken) }
-                        }
-                    }
+                    for button in replyButtons(onReply) { button }
                 }
             }
         }

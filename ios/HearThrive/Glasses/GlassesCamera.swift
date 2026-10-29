@@ -52,6 +52,8 @@ final class DATGlassesCamera: GlassesCamera {
     private var deviceTask: Task<Void, Never>?
     /// Whether the SDK can see glasses it could open a session with right now.
     private(set) var glassesFound = false
+    /// Glasses Read must never use: the simulated display glasses (DEBUG), whose camera isn't real.
+    var excludedDevices: Set<DeviceIdentifier> = []
 
     /// Starts the SDK once. Safe to call again.
     func activate() {
@@ -151,7 +153,11 @@ final class DATGlassesCamera: GlassesCamera {
         cameraAllowed = permission == .granted
         guard permission == .granted else { throw .noCameraPermission }
 
-        guard let selector else { throw .notConnected }
+        guard let longLived = selector else { throw .notConnected }
+        let excluded = excludedDevices
+        let selector: any DeviceSelector = excluded.isEmpty
+            ? longLived
+            : AutoDeviceSelector(wearables: Wearables.shared) { !excluded.contains($0.identifier) }
         // The SDK needs a moment to find the glasses after launch or after they wake up.
         if selector.activeDevice == nil {
             Self.logDevices()

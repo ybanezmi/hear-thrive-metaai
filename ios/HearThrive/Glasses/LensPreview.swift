@@ -12,6 +12,10 @@ final class LensSimulator {
     private(set) var isRunning = false
     private var glasses: (any MockGlasses)?
     private var lens: DATLensDisplay?
+    private var camera: DATGlassesCamera?
+    private var speaker: Speaker?
+    /// What the lens shows now.
+    private var content: LensContent?
     private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "LensSimulator")
 
     func start(camera: DATGlassesCamera, speaker: Speaker) async {
@@ -29,19 +33,19 @@ final class LensSimulator {
         glasses.powerOn()
         glasses.unfold()
         glasses.don()
-        // "Read this for me" may use these glasses too: their camera shows what the iPhone's back camera sees.
-        glasses.services.camera.setCameraFeed(cameraFacing: .back)
-        let lens = DATLensDisplay { spoken in
-            // A reply picked on the glasses is for the other person: the iPhone says it out loud.
-            speaker.speak(spoken, speed: .normal, output: .outLoud)
-        }
+        // "Read this for me" must use real glasses, not these.
+        camera.excludedDevices = [glasses.deviceIdentifier]
+        self.speaker = speaker
+        let lens = DATLensDisplay { [weak self] spoken in self?.replyPicked(spoken) }
         guard await lens.start() else {
             Self.log.error("lens didn't start")
+            camera.excludedDevices = []
             await MockDeviceKit.shared.disable()
             return
         }
         self.glasses = glasses
         self.lens = lens
+        self.camera = camera
         isRunning = true
         Self.log.info("simulated display started")
     }
@@ -50,11 +54,16 @@ final class LensSimulator {
         lens?.stop()
         lens = nil
         glasses = nil
+        camera?.excludedDevices = []
+        camera = nil
+        speaker = nil
+        content = nil
         if MockDeviceKit.shared.isEnabled { await MockDeviceKit.shared.disable() }
         isRunning = false
     }
 
     func show(_ content: LensContent) async {
+        self.content = content
         await lens?.show(content)
     }
 
@@ -62,10 +71,19 @@ final class LensSimulator {
         glasses?.services.display.createPreviewView() ?? UIView()
     }
 
-    /// Stands in for picking a button with the glasses' controls.
-    /// TODO(verify): that sendClick identifies a button by its label.
-    func tap(_ label: String) {
-        _ = glasses?.services.display.sendClick(identifier: label)
+    /// Stands in for picking a reply on the glasses.
+    /// TODO(verify): in SDK 1.0.1 MockDisplayKit's sendClick(identifier:) and MockInputKit's select() never reach
+    /// a button's onClick, and navLeft/navRight don't move the preview's focus. So this says the reply itself.
+    /// Real glasses call onClick.
+    func pick(_ spoken: String) {
+        guard content?.showsReplies == true else { return }
+        replyPicked(spoken)
+    }
+
+    private func replyPicked(_ spoken: String) {
+        // A reply picked on the glasses is for the other person: the iPhone says it out loud.
+        Self.log.info("reply picked")
+        speaker?.speak(spoken, speed: .normal, output: .outLoud)
     }
 }
 
@@ -90,13 +108,14 @@ struct LensPreviewSection: View {
                         .aspectRatio(1, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: HT.Radius.card))
                         .accessibilityLabel("Simulated glasses display: \(content.headline)")
-                    Text("Simulate a tap on the glasses:")
+                    Text("Simulate picking a reply on the glasses:")
                         .font(.ht(15, relativeTo: .footnote))
                         .foregroundStyle(HT.Palette.textMuted)
                     HStack(spacing: 8) {
                         ForEach(LensContent.replies, id: \.label) { reply in
-                            Button(reply.label) { simulator.tap(reply.label) }
+                            Button(reply.label) { simulator.pick(reply.spoken) }
                                 .buttonStyle(HTSecondaryButtonStyle())
+                                .disabled(!content.showsReplies)
                         }
                     }
                 }
