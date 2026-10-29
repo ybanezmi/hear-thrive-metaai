@@ -59,6 +59,7 @@ struct ListenView: View {
                     resultSection
                         .id(Self.resultID)
                 }
+                LensPreviewSection(listen: model)
             }
             .padding(.horizontal, HT.Spacing.screen)
             .padding(.vertical, 16)

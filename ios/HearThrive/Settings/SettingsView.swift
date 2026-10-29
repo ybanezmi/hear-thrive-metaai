@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     #if DEBUG
     @State private var budget: BudgetStatus?
+    @AppStorage(AppSettings.lensSimulatorKey) private var lensSimulator = false
     #endif
 
     var body: some View {
@@ -17,6 +18,7 @@ struct SettingsView: View {
                     glassesCard
                     howItWorks
                     #if DEBUG
+                    lensSimulatorCard
                     usageRow
                     #endif
                 }
@@ -143,6 +145,24 @@ struct SettingsView: View {
     ]
 
     #if DEBUG
+    /// Developer aid: in-lens display preview with simulated display glasses. Turn off before using real glasses.
+    private var lensSimulatorCard: some View {
+        Toggle(isOn: $lensSimulator) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Simulated display glasses")
+                    .font(.ht(20, .bold, relativeTo: .title3))
+                Text("Debug only. Shows a preview of the glasses display on the Listen screen. Turn it off to use real glasses.")
+                    .font(.ht(17, relativeTo: .body))
+                    .foregroundStyle(HT.Palette.textMuted)
+            }
+        }
+        .tint(HT.Palette.accent)
+        .frame(minHeight: HT.minTouch)
+        .padding(20)
+        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
+    }
+
     /// Developer aid: today's estimated Meta spend from the Worker's /budget.
     private var usageRow: some View {
         VStack(alignment: .leading, spacing: 6) {

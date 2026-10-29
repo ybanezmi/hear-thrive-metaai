@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0185C1A5F1575A49122767BF /* MWDATMockDevice in Frameworks */ = {isa = PBXBuildFile; productRef = 6F0B039FB161A4074A39DD31 /* MWDATMockDevice */; };
+		0974650ECD24358E762C4AA2 /* MWDATDisplay in Frameworks */ = {isa = PBXBuildFile; productRef = 845F16847FB874C10E62FA75 /* MWDATDisplay */; };
+		1057F385C1424C6139AF73F2 /* LensDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 277C2B1B74BF59BDE7C253DD /* LensDisplay.swift */; };
 		1075546B8A0D75170EDEB42E /* Simplification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9232AA77F130B4966D2A40F6 /* Simplification.swift */; };
 		1086ED97778D64D2B313C0BA /* ListeningCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB0C3B949BF3E3841D28908 /* ListeningCard.swift */; };
 		186A98D0C39DD78CA5D35CE7 /* BackendClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13167FDE9E369B71BFCF7996 /* BackendClientTests.swift */; };
@@ -22,6 +25,7 @@
 		3F070AB7FFFF969149E61A20 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 860FF392083E0BA27F4E83A9 /* SettingsView.swift */; };
 		40D05D318F70A2751108FAF9 /* ReplySection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C68BCA0602117C09D7F95BE /* ReplySection.swift */; };
 		4500CE7301BDC1E60CE127E9 /* ReplyOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D62DE770468DC713D7C4044 /* ReplyOptions.swift */; };
+		471EA3678DA9C166B9C87407 /* LensContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D93B0F49B60154B97934305 /* LensContent.swift */; };
 		4BD37C7BA42BD9D59766EA17 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 69A3C92F1CEB80AD1DADC7B3 /* Assets.xcassets */; };
 		59D60C098C368FC631028C33 /* OnDeviceSimplifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0FDCFDDDC97D87AB7C19B26 /* OnDeviceSimplifier.swift */; };
 		63BEF3B75E9AF8DA67D76671 /* AtkinsonHyperlegibleNext-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C73CCD6510DF215E1ABCF6F8 /* AtkinsonHyperlegibleNext-Regular.ttf */; };
@@ -40,6 +44,7 @@
 		B80D51D9B14DBD2E8C83AE12 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D537C08658EC624C9D2CF2A9 /* DesignSystem.swift */; };
 		BFBD545D6CB216B6AFE73F60 /* PhoneCameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B56B642D26E619074F88CBAE /* PhoneCameraPicker.swift */; };
 		C5144AC0285A13B969DC0B2B /* SimplificationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3C779A164143653E215CDD4 /* SimplificationTests.swift */; };
+		C95E73BC9C91DCC42B89470E /* LensPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53360718F7B21E088D3DB74C /* LensPreview.swift */; };
 		CA05697CFA903565B3AE28A5 /* ParaphrasePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88D35A009A69BE8080554A7F /* ParaphrasePresentation.swift */; };
 		CD46294C07D3BE2B3C15D349 /* ReadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1760384E540831C040AC8C2C /* ReadTests.swift */; };
 		D84A2F1DB8D6C245187DF6D1 /* TranscriptBufferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8C7C097B532B1EBA9A58D52 /* TranscriptBufferTests.swift */; };
@@ -68,12 +73,15 @@
 		13EE6B6D0EAA1D9EC70534DE /* ReadingSpeedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingSpeedTests.swift; sourceTree = "<group>"; };
 		1760384E540831C040AC8C2C /* ReadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadTests.swift; sourceTree = "<group>"; };
 		1C68BCA0602117C09D7F95BE /* ReplySection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplySection.swift; sourceTree = "<group>"; };
+		277C2B1B74BF59BDE7C253DD /* LensDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensDisplay.swift; sourceTree = "<group>"; };
 		27DBEE5B0D42A68CBEAD6826 /* OnDeviceReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceReader.swift; sourceTree = "<group>"; };
 		3CDA98BAEE1544D2D0AE9A35 /* ReadModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadModel.swift; sourceTree = "<group>"; };
 		48147463A0A63EEFD56BA741 /* HearThriveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearThriveApp.swift; sourceTree = "<group>"; };
 		4918CEBB74649CC51F01FB7F /* AtkinsonHyperlegibleNext-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-ExtraBold.ttf"; sourceTree = "<group>"; };
+		53360718F7B21E088D3DB74C /* LensPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensPreview.swift; sourceTree = "<group>"; };
 		57A77A168FD5662A6D52CC9F /* LiveTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTranscriber.swift; sourceTree = "<group>"; };
 		5D23B6A569805FE4449CBB0E /* ListenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenView.swift; sourceTree = "<group>"; };
+		5D93B0F49B60154B97934305 /* LensContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensContent.swift; sourceTree = "<group>"; };
 		639F8A18E693D7A159B4108A /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		660859AA23B6D1F420CE34ED /* HearThrive.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HearThrive.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		66D04E7723FF08E5208186E3 /* ReadResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadResult.swift; sourceTree = "<group>"; };
@@ -111,6 +119,8 @@
 			files = (
 				B47134E3185A6FCEBEFDB2A7 /* MWDATCore in Frameworks */,
 				77A21BBE3D435A64096848C6 /* MWDATCamera in Frameworks */,
+				0974650ECD24358E762C4AA2 /* MWDATDisplay in Frameworks */,
+				0185C1A5F1575A49122767BF /* MWDATMockDevice in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -252,6 +262,9 @@
 			isa = PBXGroup;
 			children = (
 				8F4F9764226EB9757FC72B9D /* GlassesCamera.swift */,
+				5D93B0F49B60154B97934305 /* LensContent.swift */,
+				277C2B1B74BF59BDE7C253DD /* LensDisplay.swift */,
+				53360718F7B21E088D3DB74C /* LensPreview.swift */,
 			);
 			path = Glasses;
 			sourceTree = "<group>";
@@ -330,6 +343,8 @@
 			packageProductDependencies = (
 				D56908BFB81E3DB210C92129 /* MWDATCore */,
 				1746EA2D38C3600C662BAFBE /* MWDATCamera */,
+				845F16847FB874C10E62FA75 /* MWDATDisplay */,
+				6F0B039FB161A4074A39DD31 /* MWDATMockDevice */,
 			);
 			productName = HearThrive;
 			productReference = 660859AA23B6D1F420CE34ED /* HearThrive.app */;
@@ -401,6 +416,9 @@
 				B80D51D9B14DBD2E8C83AE12 /* DesignSystem.swift in Sources */,
 				F2FBC36BAD6A48F90C359954 /* GlassesCamera.swift in Sources */,
 				2C81DE251B2CFB4D512DE53F /* HearThriveApp.swift in Sources */,
+				471EA3678DA9C166B9C87407 /* LensContent.swift in Sources */,
+				1057F385C1424C6139AF73F2 /* LensDisplay.swift in Sources */,
+				C95E73BC9C91DCC42B89470E /* LensPreview.swift in Sources */,
 				2A604F18FC41BC155CA87D5D /* ListenModel.swift in Sources */,
 				86C5E75F18D6BF25D9F3D50B /* ListenView.swift in Sources */,
 				1086ED97778D64D2B313C0BA /* ListeningCard.swift in Sources */,
@@ -692,6 +710,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7683353306739440994A9856 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
 			productName = MWDATCamera;
+		};
+		6F0B039FB161A4074A39DD31 /* MWDATMockDevice */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7683353306739440994A9856 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATMockDevice;
+		};
+		845F16847FB874C10E62FA75 /* MWDATDisplay */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7683353306739440994A9856 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATDisplay;
 		};
 		D56908BFB81E3DB210C92129 /* MWDATCore */ = {
 			isa = XCSwiftPackageProductDependency;

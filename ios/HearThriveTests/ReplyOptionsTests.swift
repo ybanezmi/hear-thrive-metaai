@@ -90,3 +90,32 @@ struct SpeakerOwnershipTests {
         #expect(!speaker.isSpeaking("Yes"))
     }
 }
+
+/// What the in-lens display shows: little text, from checked simpler words only.
+struct LensContentTests {
+    @Test func showsKeyWordsAndOneShortSentence() {
+        let result = Simplification(
+            simplified: "You see Dr. Santos on Tuesday at 3:30. Do not eat after midnight.",
+            keyPoints: [],
+            preservedTerms: ["Dr. Santos", "Tuesday", "3:30", "midnight"]
+        )
+        let lens = LensContent.from(result)
+        #expect(lens.headline == "Dr. Santos · Tuesday · 3:30")
+        #expect(lens.sentence == "You see Dr. Santos on Tuesday at 3:30.")
+        #expect(lens.showsReplies)
+    }
+
+    @Test func leavesOffALongSentence() {
+        let long = String(repeating: "word ", count: 30) + "end."
+        let lens = LensContent.from(Simplification(simplified: long, keyPoints: ["Lunch"], preservedTerms: []))
+        #expect(lens.headline == "Lunch")
+        #expect(lens.sentence == nil)
+    }
+
+    @Test func followsTheListenScreen() {
+        #expect(LensContent.forListen(.none, isListening: true) == .status("Listening…"))
+        #expect(LensContent.forListen(.loading, isListening: false) == .status("Simplifying…"))
+        #expect(LensContent.forListen(.unavailable("x"), isListening: false).showsReplies)
+        #expect(LensContent.replies.map(\.spoken) == ["Yes", "No", "Please say it again"])
+    }
+}
