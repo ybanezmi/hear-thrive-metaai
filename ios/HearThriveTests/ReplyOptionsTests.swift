@@ -76,3 +76,17 @@ struct OnDeviceCleaningTests {
             == "number missing from simplified, preserved term missing from simplified, source has a negation but simplified does not")
     }
 }
+
+/// Read aloud and each reply react only to their own speech.
+@MainActor
+struct SpeakerOwnershipTests {
+    @Test func knowsWhichTextIsBeingSaid() {
+        let speaker = Speaker()
+        speaker.speak("Yes", speed: .normal, output: .outLoud)
+        #expect(speaker.isSpeaking("Yes"))
+        #expect(!speaker.isSpeaking("No"))
+        #expect(!speaker.isSpeaking("You see Dr. Santos on Tuesday."))
+        speaker.stop()
+        #expect(!speaker.isSpeaking("Yes"))
+    }
+}

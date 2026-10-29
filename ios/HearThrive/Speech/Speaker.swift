@@ -41,6 +41,8 @@ enum ReadingSpeed: String, CaseIterable, Identifiable {
 @Observable
 final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     private(set) var isSpeaking = false
+    /// What is being said, so Read aloud and each reply button only react to their own speech.
+    private(set) var speakingText: String?
     private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "Speaker")
     private let synthesizer = AVSpeechSynthesizer()
     /// Sentences queued and not yet finished. Callbacks for older, cancelled ones don't match and are ignored.
@@ -51,7 +53,6 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         synthesizer.delegate = self
     }
 
-    /// Speaks one sentence at a time, with a pause after each, so the speed is easy to hear.
     /// Where speech plays. Read aloud is for the wearer; a reply is for the other person.
     enum Output {
         /// The current Bluetooth output when there is one, so Meta glasses say it in the wearer's ear.
@@ -60,6 +61,12 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         case outLoud
     }
 
+    /// Whether this exact text is being said right now.
+    func isSpeaking(_ text: String) -> Bool {
+        isSpeaking && speakingText == text
+    }
+
+    /// Speaks one sentence at a time, with a pause after each, so the speed is easy to hear.
     func speak(_ text: String, speed: ReadingSpeed, output: Output = .wearer) {
         stop()
         Self.configureSession(for: output)
@@ -71,6 +78,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
             synthesizer.speak(utterance)
         }
         isSpeaking = !pending.isEmpty
+        speakingText = isSpeaking ? text : nil
     }
 
     /// Spoken-audio playback goes to the current Bluetooth output, so Meta glasses speakers say it privately
@@ -96,6 +104,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         pending = []
         synthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
+        speakingText = nil
     }
 
     // Called off the main thread.
@@ -112,6 +121,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     private func finished(_ id: ObjectIdentifier) {
         guard pending.remove(id) != nil else { return }
         isSpeaking = !pending.isEmpty
+        if !isSpeaking { speakingText = nil }
         // Finished reading on its own: let other audio come back up. Not in stop(), which also runs
         // while listening, when the session must stay active for the mic.
         if pending.isEmpty {

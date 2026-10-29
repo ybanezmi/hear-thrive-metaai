@@ -108,7 +108,7 @@ struct ListenView: View {
         }
         // A new speed takes effect straight away: read again from the start.
         .onChange(of: readingSpeed) { _, speed in
-            if model.speaker.isSpeaking, case .simplified(let result, _) = model.paraphrase {
+            if case .simplified(let result, _) = model.paraphrase, model.speaker.isSpeaking(result.simplified) {
                 model.speaker.speak(result.simplified, speed: speed)
             }
         }
@@ -189,7 +189,7 @@ struct ListenView: View {
                 source: source,
                 level: helpLevel,
                 textScale: textScale,
-                isSpeaking: model.speaker.isSpeaking,
+                isSpeaking: model.speaker.isSpeaking(result.simplified),
                 readingSpeed: $readingSpeed,
                 onSpeak: { model.speaker.speak(result.simplified, speed: readingSpeed) },
                 onStopSpeaking: { model.speaker.stop() },

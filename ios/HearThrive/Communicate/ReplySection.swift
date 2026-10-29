@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// "Your reply": large buttons that say a reply out loud on the iPhone speaker, for the other person.
-/// The last reply said stays highlighted.
+/// Each button plays and stops its own reply; Read aloud above is separate. The last reply said stays highlighted.
 struct ReplySection: View {
     let suggested: [String]
     let speaker: Speaker
@@ -22,7 +22,7 @@ struct ReplySection: View {
             ForEach(suggested, id: \.self) { reply in
                 replyButton(reply)
             }
-            Text("Tap a reply to say it out loud on this iPhone.")
+            Text("Tap a reply to say it out loud on this iPhone. Tap it again to stop.")
                 .font(.ht(15, relativeTo: .footnote))
                 .foregroundStyle(HT.Palette.textMuted)
         }
@@ -30,16 +30,27 @@ struct ReplySection: View {
     }
 
     private func replyButton(_ reply: String) -> some View {
-        Button {
-            chosen = reply
-            // Normal speed: the listener is the other person.
-            speaker.speak(reply, speed: .normal, output: .outLoud)
+        let isPlaying = speaker.isSpeaking(reply)
+        return Button {
+            if isPlaying {
+                speaker.stop()
+            } else {
+                chosen = reply
+                // Normal speed: the listener is the other person.
+                speaker.speak(reply, speed: .normal, output: .outLoud)
+            }
         } label: {
-            Text(reply)
-                .multilineTextAlignment(.center)
+            HStack(spacing: 10) {
+                Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.2.fill")
+                    .contentTransition(.symbolEffect(.replace))
+                    .accessibilityHidden(true)
+                Text(reply)
+                    .multilineTextAlignment(.leading)
+            }
         }
         .buttonStyle(ReplyButtonStyle(isChosen: chosen == reply))
-        .accessibilityHint("Says it out loud")
+        .accessibilityLabel(isPlaying ? "Stop: \(reply)" : reply)
+        .accessibilityHint(isPlaying ? "Stops saying it" : "Says it out loud")
         .accessibilityAddTraits(chosen == reply ? .isSelected : [])
     }
 }
