@@ -5,7 +5,7 @@ import type { Env } from "./env";
 // - a daily budget in US dollars, shared by /simplify and /stt, kept in one Durable Object. Calls are charged
 //   their cost after the fact (tokens for Muse Spark, audio for Voice Transcribe), so the last call of a day can
 //   go over the budget by about one call's cost.
-// TODO(verify): Rate Limiting binding config shape and free-plan availability against Cloudflare docs.
+// The Rate Limiting binding and the SQLite Durable Object deploy and run on the Workers free plan (checked 2026-10-29).
 
 /** True if this client may make another request this minute. Keyed by client IP, never logged. */
 export async function withinRateLimit(request: Request, env: Env): Promise<boolean> {
