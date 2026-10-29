@@ -21,6 +21,24 @@ struct ListenModelTests {
         #expect(model.paraphrase == .none)
     }
 
+    @Test func wordsFromAPhotoBecomeTheExactWords() async {
+        let model = ListenModel(client: nil)
+        model.transcript = "Older words."
+        let read = ReadResult(seenText: "Exit", simplified: "This is the way out.", keyPoints: [], preservedTerms: [])
+
+        await model.showRead(.read(read), source: .onDeviceRead)
+        #expect(model.transcript == "Exit")
+        #expect(model.paraphrase == .simplified(read.simplification, source: .onDeviceRead))
+
+        await model.showRead(.copiedOnly("Wet floor"), source: .museSpark)
+        #expect(model.transcript == "Wet floor")
+        #expect(model.paraphrase == .unavailable(ListenMessages.keepExactWords))
+
+        // Nothing read: keep what was there.
+        await model.showRead(.noText, source: .museSpark)
+        #expect(model.transcript == "Wet floor")
+    }
+
     @Test func startOverClearsTheWordsAndTheResult() {
         let model = ListenModel(client: nil)
         model.transcript = "See you on Tuesday."

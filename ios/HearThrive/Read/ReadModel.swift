@@ -4,7 +4,8 @@ import os
 
 /// "Read this for me": one photo from the glasses → Muse Spark copies the text and writes simpler words.
 /// In Offline mode, Apple Vision and Apple Intelligence do both on this iPhone instead.
-/// Without glasses, the photo comes from the iPhone camera instead (the view takes it, then calls start(photo:)).
+/// Without glasses, the photo comes from the iPhone camera instead (ReadPhotoControl takes it, then calls start(photo:)).
+/// The result goes into the Listen screen's exact words and simpler words (ListenModel.showRead).
 /// The photo lives only in memory for this one request.
 @MainActor
 @Observable
@@ -132,4 +133,3 @@ final class ReadModel {
         }
     }
 }
-extension ReadModel: Identifiable {}

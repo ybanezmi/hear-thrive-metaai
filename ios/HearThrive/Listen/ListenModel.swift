@@ -141,6 +141,24 @@ final class ListenModel {
     }
 
     /// Ready for the next conversation: clears the exact words and the result.
+    /// "Read this for me": the words from a photo become the exact words, so they can be edited,
+    /// simplified again or read aloud like anything that was said.
+    func showRead(_ outcome: ReadOutcome, source: SimplificationSource) async {
+        if isListening { await stopListening() }
+        stopSimplifying()
+        speaker.stop()
+        switch outcome {
+        case .read(let result):
+            transcript = result.seenText
+            paraphrase = .simplified(result.simplification, source: source)
+        case .copiedOnly(let text):
+            transcript = text
+            paraphrase = .unavailable(ListenMessages.keepExactWords)
+        case .noText:
+            break
+        }
+    }
+
     func startOver() {
         stopSimplifying()
         speaker.stop()

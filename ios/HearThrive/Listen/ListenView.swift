@@ -10,7 +10,6 @@ struct ListenView: View {
     @State private var showingSettings = false
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
     @Environment(DATGlassesCamera.self) private var glasses
-    @State private var readModel: ReadModel?
 
     /// Glasses are switched on and connected; otherwise "Read this for me" uses the iPhone camera.
     private var usesGlasses: Bool { glassesEnabled && glasses.status == .connected }
@@ -43,14 +42,7 @@ struct ListenView: View {
                 }
                 // Listen stays the main flow; reading is one tap away, with the glasses or else the iPhone camera.
                 if usesGlasses || PhoneCameraPicker.isAvailable {
-                    Button {
-                        model.speaker.stop()
-                        readModel = ReadModel(camera: usesGlasses ? glasses : nil, speaker: model.speaker)
-                    } label: {
-                        Label("Read this for me", systemImage: usesGlasses ? "eyeglasses" : "camera.fill")
-                            .frame(minHeight: HT.minTouch)
-                    }
-                    .buttonStyle(HTSecondaryButtonStyle())
+                    ReadPhotoControl(listen: model, glasses: glasses, usesGlasses: usesGlasses)
                 }
                 TranscriptField(model: model, textScale: textScale, isFocused: $isTyping) {
                     isConfirmingClear = true
@@ -125,9 +117,6 @@ struct ListenView: View {
         }
         .sheet(isPresented: $showingSettings) {
             SettingsView()
-        }
-        .sheet(item: $readModel) { readModel in
-            ReadView(model: readModel)
         }
     }
 
