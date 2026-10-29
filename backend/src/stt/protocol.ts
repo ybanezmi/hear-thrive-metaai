@@ -10,12 +10,15 @@
 //     - The first text frame is the handshake, sent within 10 s. The key goes in authorization.accessToken.
 //     - The server acknowledges with {"sessionId"}, the only frame without "type". Audio may only follow that.
 //     - Events: transcript {transcript, final}, speechStart/speechEnd {turnId}, speechComplete {turnId, transcript},
-//       speaker, audioProgress, error {message}. Partial transcripts carry no turn id, so the mapper tracks it.
-//     - The client ends the stream with the text frame {"type":"endStream"}. This half-closes the audio input; Meta
-//       still sends the events in flight, then closes the socket. Per Meta's cookbook (meta-model-cookbook
+//       speaker, audioProgress, error {message}. Every event also carries audioProcessedMs.
+//     - The client ends the stream with the text frame {"type":"endStream"}. Per Meta's cookbook (meta-model-cookbook
 //       06_muse_voice/01_voice_api_fundamentals/utils.py), checked 2026-10-28.
-// TODO(verify): whether transcript events carry a turnId, and whether a turn's final can arrive after the next
-//   speechStart. The type-only event log (describeUpstream) is there to find out on a real session.
+//  Seen on real ENDPOINTING sessions through the deployed Worker (2026-10-29):
+//     - One turn is speechStart {turnId} → transcript final:false (cumulative, no turnId) … → speechEnd and
+//       speechComplete {turnId, transcript} together. speechComplete is the turn's only final, and it arrived before
+//       the next speechStart.
+//     - After endStream, Meta completes an open turn with speechComplete, then sends one transcript final:true with
+//       an empty transcript and closes with 1000. The mapper drops empty transcripts, so that never blanks a turn.
 
 export const CLIENT_SAMPLE_RATE = 16000;
 export const CLIENT_BYTES_PER_MS = (CLIENT_SAMPLE_RATE * 2) / 1000;
@@ -69,6 +72,8 @@ export function createUpstreamMapper(): (raw: string | ArrayBuffer) => UpstreamU
         turn = String(m.turnId ?? "");
         return none;
       case "transcript":
+        // Meta's closing transcript after endStream is empty; forwarding it would replace the last turn with "".
+        if (text.trim() === "") return none;
         return { ready: false, events: [{ type: "transcript", turn, text, final: m.final === true }] };
       case "speechComplete":
         return { ready: false, events: [{ type: "transcript", turn: String(m.turnId ?? turn), text, final: true }] };

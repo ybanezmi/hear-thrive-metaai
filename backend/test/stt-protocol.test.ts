@@ -44,6 +44,16 @@ describe("createUpstreamMapper", () => {
     ]);
   });
 
+  it("drops the empty final Meta sends after endStream, so the last turn keeps its text", () => {
+    const map = createUpstreamMapper();
+    map(msg({ type: "speechStart", turnId: 1, audioProcessedMs: 5000 }));
+    expect(map(msg({ type: "speechComplete", turnId: 1, transcript: "Pero dili pa karon." })).events).toEqual([
+      { type: "transcript", turn: "1", text: "Pero dili pa karon.", final: true },
+    ]);
+    expect(map(msg({ type: "transcript", transcript: "", final: true, audioProcessedMs: 9000 })).events).toEqual([]);
+    expect(map(msg({ type: "transcript", transcript: " ", final: false })).events).toEqual([]);
+  });
+
   it("hides upstream error details from the client", () => {
     const map = createUpstreamMapper();
     expect(map(msg({ type: "error", message: "internal detail", sessionId: "s1" })).events).toEqual([
