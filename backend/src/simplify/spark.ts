@@ -88,7 +88,8 @@ async function chat(
 /**
  * Cost of one call from the response's token usage. Reasoning tokens bill as output.
  * Without usage it assumes the worst case, so the budget never under-counts.
- * TODO(verify): completion_tokens includes reasoning tokens, as in the OpenAI format.
+ * completion_tokens includes reasoning tokens: a live call returned 281 with completion_tokens_details.reasoning_tokens
+ * 246 (2026-10-29), and dev.meta.ai/docs/reasoning bills them at the output rate.
  */
 export function sparkCostUsd(usage: SparkUsage | undefined, worstCaseUsd = WORST_CASE_USD): number {
   const prompt = usage?.prompt_tokens;
