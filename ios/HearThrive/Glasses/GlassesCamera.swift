@@ -52,6 +52,9 @@ final class DATGlassesCamera: GlassesCamera {
     private var deviceTask: Task<Void, Never>?
     /// Whether the SDK can see glasses it could open a session with right now.
     private(set) var glassesFound = false
+    /// The latest glasses camera frame while the glasses view is on. Never stored.
+    private(set) var liveFrame: UIImage?
+    private var live: (feed: GlassesFeed, camera: Camera, lease: GlassesSessions.Lease)?
 
     /// Starts the SDK once. Safe to call again.
     func activate() {
@@ -140,6 +143,55 @@ final class DATGlassesCamera: GlassesCamera {
     }
 
     func takePhoto() async throws(GlassesError) -> Data {
+        // The glasses view already streams the camera: take the photo from that stream.
+        if let live {
+            guard let jpeg = await live.feed.photo() else { throw .captureFailed }
+            Self.log.info("photo taken")
+            return jpeg
+        }
+        let open = try await openCamera()
+        let feed = GlassesFeed(stream: open.camera.stream, onFrame: nil)
+        feed.start()
+        let jpeg = await feed.photo()
+        await feed.stop()
+        open.camera.stop()
+        GlassesSessions.shared.close(open.lease)
+        guard let jpeg else { throw .captureFailed }
+        Self.log.info("photo taken")
+        return jpeg
+    }
+
+    /// Streams the glasses camera into `liveFrame` for the glasses view. False when the glasses can't be reached.
+    func startLiveView() async -> Bool {
+        guard live == nil else { return true }
+        let open: (lease: GlassesSessions.Lease, camera: Camera)
+        do {
+            open = try await openCamera()
+        } catch {
+            Self.log.error("live view failed: \(String(describing: error), privacy: .public)")
+            return false
+        }
+        let feed = GlassesFeed(stream: open.camera.stream) { [weak self] image in
+            Task { @MainActor in self?.liveFrame = image }
+        }
+        feed.start()
+        live = (feed, open.camera, open.lease)
+        Self.log.info("live view started")
+        return true
+    }
+
+    func stopLiveView() async {
+        guard let live else { return }
+        self.live = nil
+        await live.feed.stop()
+        live.camera.stop()
+        GlassesSessions.shared.close(live.lease)
+        liveFrame = nil
+    }
+
+    /// Checks the permission, waits for the glasses and adds a camera to their session.
+    /// The caller stops the camera and closes the lease.
+    private func openCamera() async throws(GlassesError) -> (lease: GlassesSessions.Lease, camera: Camera) {
         guard isConfigured, status == .connected else { throw .notConnected }
         let permission: PermissionStatus
         do {
@@ -162,26 +214,17 @@ final class DATGlassesCamera: GlassesCamera {
             }
         }
 
-        // Shared with the in-lens display when it is open on the same glasses.
         guard let lease = await GlassesSessions.shared.open(selector) else { throw .noGlasses }
-        defer { GlassesSessions.shared.close(lease) }
-        let session = lease.session
-
         // Low frame rate and medium size give the clearest frames over Bluetooth; text needs clarity more than size.
         let config = StreamConfiguration(videoCodec: .raw, resolution: .medium, frameRate: 15)
-        let camera: Camera
         do {
-            guard let added = try session.addCamera(config: config) else { throw GlassesError.captureFailed }
-            camera = added
+            guard let camera = try lease.session.addCamera(config: config) else { throw GlassesError.captureFailed }
+            return (lease, camera)
         } catch {
             Self.log.error("camera failed: \(String(describing: error), privacy: .public)")
+            GlassesSessions.shared.close(lease)
             throw .captureFailed
         }
-        defer { camera.stop() }
-
-        guard let jpeg = await PhotoCapture.take(from: camera.stream) else { throw .captureFailed }
-        Self.log.info("photo taken")
-        return jpeg
     }
 
     private static func needsUpdate() -> Bool {
@@ -213,81 +256,82 @@ final class DATGlassesCamera: GlassesCamera {
     }
 }
 
-/// Gets one still from a camera stream. SDK callbacks arrive on its own threads, so this holds no actor state:
-/// a lock guards a one-shot continuation.
-private final class PhotoCapture: @unchecked Sendable {
+/// A running glasses camera stream. It keeps the latest frame, for the glasses view and as a fallback photo.
+/// SDK callbacks arrive on its own threads, so this holds no actor state: a lock guards it.
+final class GlassesFeed: @unchecked Sendable {
+    private let stream: MWDATCamera.Stream
+    private let onFrame: (@Sendable (UIImage) -> Void)?
     private let lock = NSLock()
-    private var continuation: CheckedContinuation<Data?, Never>?
-    private var finished = false
-    private var askedForPhoto = false
-    /// Use the next video frame instead of a photo: the photo request failed or is taking too long.
-    private var wantsFrame = false
+    private var isStreaming = false
+    private var latestFrame: UIImage?
+    private var wantsPhoto = false
+    private var takenPhoto: Data?
     private var tokens: [any AnyListenerToken] = []
 
-    static func take(from stream: MWDATCamera.Stream, timeout: Duration = .seconds(15)) async -> Data? {
-        let capture = PhotoCapture()
-        let result = await withCheckedContinuation { continuation in
-            capture.begin(stream, continuation: continuation, timeout: timeout)
-        }
-        await capture.cancelListeners()
-        stream.stop()
-        return result
+    init(stream: MWDATCamera.Stream, onFrame: (@Sendable (UIImage) -> Void)?) {
+        self.stream = stream
+        self.onFrame = onFrame
     }
 
-    private func begin(_ stream: MWDATCamera.Stream, continuation: CheckedContinuation<Data?, Never>, timeout: Duration) {
-        lock.withLock { self.continuation = continuation }
+    func start() {
         let listeners: [any AnyListenerToken] = [
             stream.statePublisher.listen { [self] state in
-                guard state == .streaming else { return }
-                let first = lock.withLock { () -> Bool in
-                    defer { askedForPhoto = true }
-                    return !askedForPhoto
-                }
-                guard first else { return }
-                if !stream.capturePhoto(format: .jpeg) { lock.withLock { wantsFrame = true } }
-                // A photo should arrive within a few seconds; after that, any good frame will do.
-                Task { [self] in
-                    try? await Task.sleep(for: .seconds(4))
-                    lock.withLock { wantsFrame = true }
-                }
+                lock.withLock { isStreaming = state == .streaming }
             },
             stream.photoDataPublisher.listen { [self] photo in
-                finish(JPEG.fit(photo.data))
+                guard lock.withLock({ wantsPhoto }) else { return }
+                let jpeg = JPEG.fit(photo.data)
+                lock.withLock {
+                    takenPhoto = jpeg
+                    wantsPhoto = false
+                }
             },
             stream.videoFramePublisher.listen { [self] frame in
-                guard lock.withLock({ wantsFrame && !finished }) else { return }
                 guard let image = frame.makeUIImage() else { return }
-                finish(JPEG.fit(image))
-            },
-            stream.errorPublisher.listen { [self] _ in
-                finish(nil)
+                lock.withLock { latestFrame = image }
+                onFrame?(image)
             },
         ]
         lock.withLock { tokens = listeners }
-        Task { [self] in
-            try? await Task.sleep(for: timeout)
-            finish(nil)
-        }
         stream.start()
     }
 
-    /// Resumes once. Later callbacks are ignored.
-    private func finish(_ data: Data?) {
-        let continuation = lock.withLock { () -> CheckedContinuation<Data?, Never>? in
-            guard !finished else { return nil }
-            finished = true
-            defer { self.continuation = nil }
-            return self.continuation
-        }
-        continuation?.resume(returning: data)
-    }
-
-    private func cancelListeners() async {
+    func stop() async {
         let tokens = lock.withLock { () -> [any AnyListenerToken] in
             defer { self.tokens = [] }
             return self.tokens
         }
         for token in tokens { await token.cancel() }
+        stream.stop()
+    }
+
+    /// One JPEG: a photo when the glasses take one within a few seconds, otherwise the latest frame.
+    func photo(timeout: Duration = .seconds(15)) async -> Data? {
+        let clock = ContinuousClock()
+        let deadline = clock.now + timeout
+        guard await wait(until: deadline, for: { $0.isStreaming }) else { return nil }
+        lock.withLock {
+            takenPhoto = nil
+            wantsPhoto = true
+        }
+        if stream.capturePhoto(format: .jpeg) {
+            let photoDeadline = min(deadline, clock.now + .seconds(4))
+            if await wait(until: photoDeadline, for: { $0.takenPhoto != nil }) {
+                return lock.withLock { takenPhoto }
+            }
+        }
+        lock.withLock { wantsPhoto = false }
+        guard await wait(until: deadline, for: { $0.latestFrame != nil }) else { return nil }
+        return lock.withLock { latestFrame }.flatMap(JPEG.fit)
+    }
+
+    /// Checks every 0.1 s, so SDK callbacks never have to resume a continuation.
+    private func wait(until deadline: ContinuousClock.Instant, for condition: (GlassesFeed) -> Bool) async -> Bool {
+        while !lock.withLock({ condition(self) }) {
+            guard ContinuousClock.now < deadline, !Task.isCancelled else { return false }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return true
     }
 }
 

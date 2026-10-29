@@ -10,6 +10,6 @@ enum AppSettings {
     /// Meta glasses: off by default. When off, nothing about glasses shows and the SDK doesn't start.
     static let glassesEnabledKey = "glassesEnabled"
 
-    /// Debug only: simulated Meta Ray-Ban Display glasses with an in-lens preview on the Listen screen.
-    static let lensSimulatorKey = "lensSimulator"
+    /// Glasses view: a simulated concept of an in-lens display over a live camera view, on the Listen screen.
+    static let glassesViewKey = "glassesView"
 }

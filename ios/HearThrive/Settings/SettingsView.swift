@@ -5,9 +5,9 @@ struct SettingsView: View {
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
     @Environment(DATGlassesCamera.self) private var glasses
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(AppSettings.glassesViewKey) private var glassesView = false
     #if DEBUG
     @State private var budget: BudgetStatus?
-    @AppStorage(AppSettings.lensSimulatorKey) private var lensSimulator = false
     #endif
 
     var body: some View {
@@ -16,9 +16,9 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: HT.Spacing.section) {
                     offlineCard
                     glassesCard
+                    glassesViewCard
                     howItWorks
                     #if DEBUG
-                    lensSimulatorCard
                     usageRow
                     #endif
                 }
@@ -144,14 +144,13 @@ struct SettingsView: View {
         "Simpler words: Apple Intelligence on this iPhone.",
     ]
 
-    #if DEBUG
-    /// Developer aid: in-lens display preview with simulated display glasses. Turn off before using real glasses.
-    private var lensSimulatorCard: some View {
-        Toggle(isOn: $lensSimulator) {
+    /// A simulated concept of an in-lens display, on the Listen screen. Off by default; can always be switched off.
+    private var glassesViewCard: some View {
+        Toggle(isOn: $glassesView) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Simulated display glasses")
+                Text("Glasses view")
                     .font(.ht(20, .bold, relativeTo: .title3))
-                Text("Debug only. Shows a preview of the glasses display on the Listen screen. Real glasses can’t be used while it’s on, so Read this for me uses the iPhone camera.")
+                Text("Shows on the Listen screen what a glasses display could show, over the view from your glasses camera or this iPhone's camera. A simulated concept.")
                     .font(.ht(17, relativeTo: .body))
                     .foregroundStyle(HT.Palette.textMuted)
             }
@@ -163,6 +162,7 @@ struct SettingsView: View {
         .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
     }
 
+    #if DEBUG
     /// Developer aid: today's estimated Meta spend from the Worker's /budget.
     private var usageRow: some View {
         VStack(alignment: .leading, spacing: 6) {

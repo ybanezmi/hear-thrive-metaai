@@ -17,6 +17,12 @@ enum HT {
         static let actionFill = Color(light: 0xDDEFE3, dark: 0x173A26)
         static let paraphraseFill = Color(light: 0xE6F4EA, dark: 0x12301F)
         static let warningFill = Color(light: 0xFFF4D6, dark: 0x3A3114)
+        /// The simulated glasses view: light from the display over a camera scene. The same in light and dark mode,
+        /// because the scene behind it is the real world either way.
+        static let lensLight = Color(light: 0xE8FFF0, dark: 0xE8FFF0)
+        static let lensScrim = Color(light: 0x000000, dark: 0x000000).opacity(0.6)
+        static let lensScene = Color(light: 0x1B2620, dark: 0x1B2620)
+        static let lensButtonFill = Color(light: 0xE8FFF0, dark: 0xE8FFF0).opacity(0.18)
     }
 
     enum Radius {

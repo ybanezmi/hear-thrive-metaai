@@ -10,8 +10,8 @@ protocol GlassesDisplay: AnyObject {
     func stop()
 }
 
-/// Meta Ray-Ban Display through DAT's MWDATDisplay. Only tried against MockDeviceKit's simulated display
-/// glasses so far; real Display glasses are unverified.
+/// Meta Ray-Ban Display through DAT's MWDATDisplay. Not used yet: kept for real Display glasses, which are
+/// unverified. TODO(verify): whether button presses reach onClick (MockDeviceKit's never did).
 @MainActor
 final class DATLensDisplay: GlassesDisplay {
     /// Called with the full words of a reply picked on the glasses.

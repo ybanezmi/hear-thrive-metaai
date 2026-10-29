@@ -26,9 +26,6 @@ targets:
         product: MWDATCamera
       - package: MWDAT
         product: MWDATDisplay
-      # Debug-only simulated display glasses (LensPreview.swift); the code is behind #if DEBUG.
-      - package: MWDAT
-        product: MWDATMockDevice
     configFiles:
       Debug: Config/Config.xcconfig
       Release: Config/Config.xcconfig
