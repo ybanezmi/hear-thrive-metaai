@@ -1,9 +1,11 @@
 import SwiftUI
 
 /// Forest listening card: one large tap target. A mic when idle, a live waveform while listening.
+/// Once there are words, `compact` makes it a smaller "Listen more" row, so the next step stands out.
 struct ListeningCard: View {
     let state: LiveTranscriber.State
     let level: Float
+    var compact = false
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -12,6 +14,40 @@ struct ListeningCard: View {
 
     var body: some View {
         Button(action: action) {
+            if compact && !isBusy {
+                compactLabel
+            } else {
+                fullLabel
+            }
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(HT.Palette.textPrimary)
+        .disabled(isBusy)
+        .accessibilityLabel(title)
+        .accessibilityHint(isListening ? "Stops and keeps their words." : "Writes down what they say.")
+    }
+
+    private var isBusy: Bool { state == .preparing || state == .finishing }
+
+    private var compactLabel: some View {
+        HStack(spacing: HT.Spacing.inner) {
+            Image(systemName: "mic.fill")
+                .font(.ht(20, .semibold))
+                .foregroundStyle(HT.Palette.onAccent)
+                .frame(width: 44, height: 44)
+                .background(HT.Palette.accent, in: Circle())
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.ht(20, .bold, relativeTo: .title3))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, minHeight: HT.minTouch + 16)
+        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
+    }
+
+    private var fullLabel: some View {
             VStack(spacing: 10) {
                 indicator
                     .frame(height: 64)
@@ -32,12 +68,6 @@ struct ListeningCard: View {
                 RoundedRectangle(cornerRadius: HT.Radius.panel)
                     .stroke(isListening ? HT.Palette.accent : HT.Palette.surfaceBorder, lineWidth: isListening ? 3 : 1)
             )
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(HT.Palette.textPrimary)
-        .disabled(state == .preparing || state == .finishing)
-        .accessibilityLabel(title)
-        .accessibilityHint(isListening ? "Stops and keeps their words." : "Shows their words as text.")
     }
 
     @ViewBuilder
@@ -60,7 +90,7 @@ struct ListeningCard: View {
 
     private var title: String {
         switch state {
-        case .idle, .failed: "Start listening"
+        case .idle, .failed: compact ? "Listen more" : "Listen"
         case .preparing: "Getting ready…"
         case .listening: "Stop listening"
         case .finishing: "One moment…"
@@ -71,7 +101,7 @@ struct ListeningCard: View {
         switch state {
         case .idle: "Tap when someone talks to you"
         case .preparing: nil
-        case .listening: "I'm listening. Tap when they finish."
+        case .listening: "Listening. Tap when they finish."
         case .finishing: "Writing down the last words…"
         case .failed(let message): "\(message) Tap to try again."
         }

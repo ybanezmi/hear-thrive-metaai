@@ -8,23 +8,16 @@ struct ReplySection: View {
     @State private var chosen: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
-
     var body: some View {
-        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
-            HTSectionLabel(text: "Your reply", color: HT.Palette.accent)
+        // One column: one reply per row is easier to scan and to hit than a grid.
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Tap a reply to say it out loud on this iPhone. Tap it again to stop.")
+                .font(.ht(17, relativeTo: .body))
+                .foregroundStyle(HT.Palette.textMuted)
             // Fixed replies first, in the same places every time.
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(ReplyOptions.fixed, id: \.self) { reply in
-                    replyButton(reply)
-                }
-            }
-            ForEach(suggested, id: \.self) { reply in
+            ForEach(ReplyOptions.fixed + suggested, id: \.self) { reply in
                 replyButton(reply)
             }
-            Text("Tap a reply to say it out loud on this iPhone. Tap it again to stop.")
-                .font(.ht(15, relativeTo: .footnote))
-                .foregroundStyle(HT.Palette.textMuted)
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: chosen)
     }
@@ -47,6 +40,7 @@ struct ReplySection: View {
                     .accessibilityHidden(true)
                 Text(reply)
                     .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .buttonStyle(ReplyButtonStyle(isChosen: chosen == reply))
@@ -63,7 +57,7 @@ private struct ReplyButtonStyle: ButtonStyle {
         configuration.label
             .font(.ht(22, .bold, relativeTo: .title3))
             .foregroundStyle(isChosen ? HT.Palette.onAccent : HT.Palette.textPrimary)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, minHeight: HT.minTouch + 8)
             .background(isChosen ? HT.Palette.accent : HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.control))
             .overlay(RoundedRectangle(cornerRadius: HT.Radius.control).stroke(HT.Palette.accent, lineWidth: 2))

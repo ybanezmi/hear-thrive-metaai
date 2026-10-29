@@ -93,16 +93,24 @@ struct HTSecondaryButtonStyle: ButtonStyle {
     }
 }
 
-/// Small uppercase label above a section ("EXACT WORDS", "SIMPLIFIED · NOT EXACT WORDS").
+/// Label above a section, in sentence case ("Their exact words", "Simpler words"). Capitals and letter
+/// spacing are harder to read, so neither is used. An icon tells sections apart without relying on color.
 struct HTSectionLabel: View {
     let text: String
     var color: Color = HT.Palette.textMuted
+    var systemImage: String? = nil
 
     var body: some View {
-        Text(text.uppercased())
-            .font(.ht(14, .bold, relativeTo: .footnote))
-            .tracking(1.1)
-            .foregroundStyle(color)
+        HStack(spacing: 8) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .accessibilityHidden(true)
+            }
+            Text(text)
+        }
+        .font(.ht(17, .bold, relativeTo: .headline))
+        .foregroundStyle(color)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 

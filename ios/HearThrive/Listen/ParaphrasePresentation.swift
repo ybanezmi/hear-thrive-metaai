@@ -8,9 +8,18 @@ enum HelpLevel: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .off: "Off"
+        case .off: "Exact words only"
         case .keywords: "Key words"
-        case .simple: "Simple"
+        case .simple: "Simpler sentences"
+        }
+    }
+
+    /// One plain sentence, shown under the choice in Settings.
+    var explanation: String {
+        switch self {
+        case .off: "Show only what they said."
+        case .keywords: "Show the most important words, like names and times."
+        case .simple: "Say it again in short, simple sentences."
         }
     }
 }

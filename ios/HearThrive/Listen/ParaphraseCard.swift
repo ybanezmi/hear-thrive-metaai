@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// The paraphrase is always visually distinct from the verbatim transcript and labelled as such.
+/// The paraphrase is always distinct from the verbatim transcript: its own label, icon, layout and color,
+/// and a note that it isn't what they said word for word.
 struct ParaphraseCard: View {
     let result: Simplification
     let source: SimplificationSource
     let level: HelpLevel
     let textScale: Double
     let isSpeaking: Bool
-    @Binding var readingSpeed: ReadingSpeed
     let onSpeak: () -> Void
     let onStopSpeaking: () -> Void
     let onStartOver: () -> Void
@@ -15,11 +15,19 @@ struct ParaphraseCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: HT.Spacing.inner) {
+            VStack(alignment: .leading, spacing: 4) {
+                HTSectionLabel(
+                    text: level == .keywords ? "Key words" : "Simpler words",
+                    color: HT.Palette.accent,
+                    systemImage: level == .keywords ? "list.bullet" : "list.number"
+                )
+                Text("Not their exact words. If you're not sure, ask them.")
+                    .font(.ht(15, relativeTo: .footnote))
+                    .foregroundStyle(HT.Palette.textMuted)
+            }
             if level == .keywords {
-                HTSectionLabel(text: "Key words", color: HT.Palette.accent)
                 FlowChips(items: ParaphrasePresentation.keywords(result), textScale: textScale)
             } else {
-                HTSectionLabel(text: "Simplified · not exact words", color: HT.Palette.accent)
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(Array(ParaphrasePresentation.sentences(result.simplified).enumerated()), id: \.offset) { index, sentence in
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -48,7 +56,6 @@ struct ParaphraseCard: View {
                 }
             }
             .buttonStyle(HTPrimaryButtonStyle(height: HT.minTouch))
-            HTSegmentedPicker(label: "Reading speed", options: ReadingSpeed.allCases, selection: $readingSpeed, title: \.title)
             Button(startOverTitle, action: onStartOver)
                 .buttonStyle(HTSecondaryButtonStyle())
         }

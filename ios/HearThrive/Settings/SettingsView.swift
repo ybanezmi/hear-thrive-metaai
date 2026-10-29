@@ -5,7 +5,8 @@ struct SettingsView: View {
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
     @Environment(DATGlassesCamera.self) private var glasses
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(AppSettings.glassesViewKey) private var glassesView = false
+    @AppStorage(AppSettings.helpLevelKey) private var helpLevel: HelpLevel = .simple
+    @AppStorage(AppSettings.readingSpeedKey) private var readingSpeed: ReadingSpeed = .slow
     #if DEBUG
     @State private var budget: BudgetStatus?
     #endif
@@ -14,9 +15,10 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: HT.Spacing.section) {
+                    helpCard
+                    speedCard
                     offlineCard
                     glassesCard
-                    glassesViewCard
                     howItWorks
                     #if DEBUG
                     usageRow
@@ -144,19 +146,60 @@ struct SettingsView: View {
         "Simpler words: Apple Intelligence on this iPhone.",
     ]
 
-    /// A simulated concept of an in-lens display, on the Listen screen. Off by default; can always be switched off.
-    private var glassesViewCard: some View {
-        Toggle(isOn: $glassesView) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Glasses view")
-                    .font(.ht(20, .bold, relativeTo: .title3))
-                Text("Shows on the Listen screen what a glasses display could show, over the view from your glasses camera or this iPhone's camera. A simulated concept.")
-                    .font(.ht(17, relativeTo: .body))
-                    .foregroundStyle(HT.Palette.textMuted)
+    /// How much help Listen gives. Each choice says in one sentence what it does.
+    private var helpCard: some View {
+        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
+            Text("How much help")
+                .font(.ht(20, .bold, relativeTo: .title3))
+                .accessibilityAddTraits(.isHeader)
+            ForEach(HelpLevel.allCases) { level in
+                let selected = level == helpLevel
+                Button {
+                    helpLevel = level
+                } label: {
+                    HStack(spacing: HT.Spacing.inner) {
+                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                            .font(.ht(24, .semibold))
+                            .foregroundStyle(selected ? HT.Palette.accent : HT.Palette.textMuted)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(level.title)
+                                .font(.ht(19, .bold, relativeTo: .body))
+                            Text(level.explanation)
+                                .font(.ht(17, relativeTo: .body))
+                                .foregroundStyle(HT.Palette.textMuted)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(14)
+                    .frame(minHeight: HT.minTouch)
+                    .background(selected ? HT.Palette.paraphraseFill : HT.Palette.background, in: RoundedRectangle(cornerRadius: HT.Radius.control))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: HT.Radius.control)
+                            .stroke(selected ? HT.Palette.accent : HT.Palette.surfaceBorder, lineWidth: selected ? 2 : 1)
+                    )
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
-        .tint(HT.Palette.accent)
-        .frame(minHeight: HT.minTouch)
+        .padding(20)
+        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
+    }
+
+    private var speedCard: some View {
+        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
+            Text("Reading speed")
+                .font(.ht(20, .bold, relativeTo: .title3))
+                .accessibilityAddTraits(.isHeader)
+            Text("How fast Read aloud speaks.")
+                .font(.ht(17, relativeTo: .body))
+                .foregroundStyle(HT.Palette.textMuted)
+            HTSegmentedPicker(label: "Reading speed", options: ReadingSpeed.allCases, selection: $readingSpeed, title: \.title)
+        }
         .padding(20)
         .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
         .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
