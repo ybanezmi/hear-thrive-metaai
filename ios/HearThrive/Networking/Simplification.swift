@@ -92,8 +92,13 @@ enum SimplificationValidator {
         Set(s.matches(of: /\d+(?:[:.,]\d+)*/).map { String($0.output) })
     }
 
+    /// Which checks failed, without the text: the part of each problem before ":" is a fixed phrase.
+    static func failedChecks(_ problems: [String]) -> String {
+        Set(problems.map { $0.split(separator: ":").first.map(String.init) ?? $0 }).sorted().joined(separator: ", ")
+    }
+
     /// English, plus Cebuano (dili, di, wala, ayaw) and Tagalog (hindi, huwag) for mixed-language speech.
-    private static func hasNegation(_ s: String) -> Bool {
+    static func hasNegation(_ s: String) -> Bool {
         s.contains(/(?i)\b(not|no|never|cannot|none|nothing|nobody|neither|nor|dili|di|wala|ayaw|hindi|huwag)\b|n['’]t\b/)
     }
 }

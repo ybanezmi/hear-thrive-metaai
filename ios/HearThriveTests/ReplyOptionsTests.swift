@@ -41,3 +41,38 @@ struct ReplyOptionsTests {
         #expect(try JSONDecoder().decode(Simplification.self, from: Data(withReplies.utf8)).suggestedReplies == ["Hello"])
     }
 }
+
+/// The on-device model's term list is cleaned before the shared checks run.
+struct OnDeviceCleaningTests {
+    private let source = "Your appointment with Dr. Santos is on Tuesday at 3:30. Don't eat after midnight."
+
+    @Test func dropsTermsNotInTheSourceAndBareNegations() {
+        let raw = Simplification(
+            simplified: "You see Dr. Santos on Tuesday at 3:30. Do not eat after midnight.",
+            keyPoints: [],
+            preservedTerms: ["Dr Santos", "Tuesday", "3:30", "Don't", "3:30 PM"]
+        )
+        let cleaned = OnDeviceSimplifier.cleaned(raw, source: source)
+        #expect(cleaned.preservedTerms == ["Tuesday", "3:30"])
+        #expect(SimplificationValidator.problems(source: source, output: cleaned).isEmpty)
+    }
+
+    @Test func stillCatchesASourceTermMissingFromTheSimplerWords() {
+        let raw = Simplification(
+            simplified: "You see the doctor on Tuesday at 3:30. Do not eat after midnight.",
+            keyPoints: [],
+            preservedTerms: ["Dr. Santos", "Tuesday", "3:30"]
+        )
+        let cleaned = OnDeviceSimplifier.cleaned(raw, source: source)
+        #expect(!SimplificationValidator.problems(source: source, output: cleaned).isEmpty)
+    }
+
+    @Test func namesFailedChecksWithoutTheirText() {
+        let problems = SimplificationValidator.problems(
+            source: source,
+            output: Simplification(simplified: "Eat any time.", keyPoints: [], preservedTerms: ["Tuesday"])
+        )
+        #expect(SimplificationValidator.failedChecks(problems)
+            == "number missing from simplified, preserved term missing from simplified, source has a negation but simplified does not")
+    }
+}
