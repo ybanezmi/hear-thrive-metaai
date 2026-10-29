@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildHandshake,
+  createAudioMeter,
   createUpstreamMapper,
   describeUpstream,
   END_STREAM_FRAME,
@@ -66,6 +67,15 @@ describe("createUpstreamMapper", () => {
     for (const raw of [msg({ type: "speaker", label: "A" }), msg({ type: "audioProgress" }), "not json", "null", "5", new ArrayBuffer(4)]) {
       expect(map(raw)).toEqual({ ready: false, events: [] });
     }
+  });
+});
+
+describe("createAudioMeter", () => {
+  it("reports level, peak and clipping as numbers only", () => {
+    const meter = createAudioMeter();
+    expect(meter.describe()).toBe("no audio");
+    meter.add(new Int16Array([16384, -16384, 32767, 0]).buffer);
+    expect(meter.describe()).toBe("rms=-4.3dBFS peak=-0.0dBFS clipped=25.00%");
   });
 });
 

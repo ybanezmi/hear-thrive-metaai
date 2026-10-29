@@ -5,6 +5,7 @@ import {
   buildHandshake,
   CLIENT_BYTES_PER_MS,
   type ClientEvent,
+  createAudioMeter,
   createUpstreamMapper,
   describeUpstream,
   END_STREAM_FRAME,
@@ -45,10 +46,10 @@ export async function handleStt(request: Request, env: Env, ctx: ExecutionContex
   const mapUpstream = createUpstreamMapper();
   const startedAt = Date.now();
   // Debug log of event types and timing only (see describeUpstream). Never transcripts or audio.
-  const log =
-    env.LOG_STT_EVENTS === "true"
-      ? (line: string) => console.log(`stt +${Date.now() - startedAt}ms ${line}`)
-      : () => {};
+  const logging = env.LOG_STT_EVENTS === "true";
+  const log = logging ? (line: string) => console.log(`stt +${Date.now() - startedAt}ms ${line}`) : () => {};
+  const meter = logging ? createAudioMeter() : null;
+  let firstAudioAt = 0;
   let ready = false;
   let pending: ArrayBuffer[] = [];
   let pendingBytes = 0;
@@ -103,7 +104,9 @@ export async function handleStt(request: Request, env: Env, ctx: ExecutionContex
     if (typeof e.data === "string") {
       if (parseClientControl(e.data) === "end" && !ending) {
         ending = true;
-        log(`app end, sentMs=${Math.round(sentMs)}`);
+        // Audio should arrive in real time: sentMs close to the wall-clock time since the first chunk.
+        const wallMs = firstAudioAt ? Date.now() - firstAudioAt : 0;
+        log(`app end, sentMs=${Math.round(sentMs)} wallMs=${wallMs} ${meter?.describe() ?? ""}`);
         if (!ready) return close(1000, "client finished");
         // Meta finishes the last turn, sends it, then closes; its close closes the app's socket too.
         try {
@@ -119,6 +122,8 @@ export async function handleStt(request: Request, env: Env, ctx: ExecutionContex
       return;
     }
     if (ending || closed) return;
+    if (!firstAudioAt) firstAudioAt = Date.now();
+    meter?.add(e.data);
     if (ready) return sendUpstream(e.data);
     pendingBytes += e.data.byteLength;
     if (pendingBytes > MAX_PENDING_MS * CLIENT_BYTES_PER_MS) {

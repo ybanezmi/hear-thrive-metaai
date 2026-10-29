@@ -110,6 +110,33 @@ export function describeUpstream(raw: string | ArrayBuffer): string {
   return parts.join(" ");
 }
 
+/** Running level of the app's PCM for the debug log: numbers only, never the audio itself. */
+export function createAudioMeter() {
+  let samples = 0;
+  let sumSquares = 0;
+  let peak = 0;
+  let clipped = 0;
+  return {
+    add(chunk: ArrayBuffer) {
+      const pcm = new Int16Array(chunk, 0, Math.floor(chunk.byteLength / 2));
+      for (const s of pcm) {
+        const a = Math.abs(s);
+        sumSquares += s * s;
+        if (a > peak) peak = a;
+        if (a >= 32767) clipped++;
+      }
+      samples += pcm.length;
+    },
+    /** For example "rms=-24.1dBFS peak=-3.2dBFS clipped=0.00%". */
+    describe(): string {
+      if (samples === 0) return "no audio";
+      const db = (v: number) => (v > 0 ? (20 * Math.log10(v / 32768)).toFixed(1) : "-inf");
+      const pct = ((clipped / samples) * 100).toFixed(2);
+      return `rms=${db(Math.sqrt(sumSquares / samples))}dBFS peak=${db(peak)}dBFS clipped=${pct}%`;
+    },
+  };
+}
+
 /** Text frames from the app are control messages; only "end" exists. */
 export function parseClientControl(raw: string): "end" | null {
   try {
