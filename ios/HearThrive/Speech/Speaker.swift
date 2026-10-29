@@ -47,6 +47,8 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     private let synthesizer = AVSpeechSynthesizer()
     /// Sentences queued and not yet finished. Callbacks for older, cancelled ones don't match and are ignored.
     private var pending: Set<ObjectIdentifier> = []
+    /// Bumped by every speak and stop, so speech whose audio session is still being set up doesn't start late.
+    private var generation = 0
 
     override init() {
         super.init()
@@ -67,40 +69,30 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     /// Speaks one sentence at a time, with a pause after each, so the speed is easy to hear.
+    /// The buttons show Stop straight away; the sentences start once the audio session is ready.
     func speak(_ text: String, speed: ReadingSpeed, output: Output = .wearer) {
         stop()
-        Self.configureSession(for: output)
-        for sentence in ParaphrasePresentation.sentences(text) {
-            let utterance = AVSpeechUtterance(string: sentence)
-            utterance.rate = speed.rate
-            utterance.postUtteranceDelay = speed.pauseAfterSentence
-            pending.insert(ObjectIdentifier(utterance))
-            synthesizer.speak(utterance)
-        }
-        isSpeaking = !pending.isEmpty
-        speakingText = isSpeaking ? text : nil
-    }
-
-    /// Spoken-audio playback goes to the current Bluetooth output, so Meta glasses speakers say it privately
-    /// in the wearer's ear. Listening sets its own record session when it starts.
-    private static func configureSession(for output: Output) {
-        do {
-            let session = AVAudioSession.sharedInstance()
-            switch output {
-            case .wearer:
-                try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-            case .outLoud:
-                // Play-and-record without Bluetooth options keeps audio on the iPhone; defaultToSpeaker
-                // picks the loudspeaker over the earpiece. Nothing is recorded.
-                try session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .duckOthers])
+        let sentences = ParaphrasePresentation.sentences(text)
+        guard !sentences.isEmpty else { return }
+        let current = generation
+        isSpeaking = true
+        speakingText = text
+        Task {
+            await AudioSessionQueue.configure(for: output)
+            // Stopped, or something else started, while the session was being set up.
+            guard current == generation else { return }
+            for sentence in sentences {
+                let utterance = AVSpeechUtterance(string: sentence)
+                utterance.rate = speed.rate
+                utterance.postUtteranceDelay = speed.pauseAfterSentence
+                pending.insert(ObjectIdentifier(utterance))
+                synthesizer.speak(utterance)
             }
-            try session.setActive(true)
-        } catch {
-            log.error("Speech output session failed: \(String(describing: error), privacy: .public)")
         }
     }
 
     func stop() {
+        generation += 1
         pending = []
         synthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
@@ -125,6 +117,44 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         // Finished reading on its own: let other audio come back up. Not in stop(), which also runs
         // while listening, when the session must stay active for the mic.
         if pending.isEmpty {
+            AudioSessionQueue.deactivate()
+        }
+    }
+}
+
+/// Changing and activating the shared audio session can block, so it never happens on the main thread.
+/// One serial queue keeps activate and deactivate in order. Holds no actor state.
+private enum AudioSessionQueue {
+    private static let queue = DispatchQueue(label: "com.ginjikoibito.hearthrive.audio-session")
+    private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "Speaker")
+
+    /// Spoken-audio playback goes to the current Bluetooth output, so Meta glasses speakers say it privately
+    /// in the wearer's ear. Listening sets its own record session when it starts.
+    static func configure(for output: Speaker.Output) async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            queue.async {
+                do {
+                    let session = AVAudioSession.sharedInstance()
+                    switch output {
+                    case .wearer:
+                        try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+                    case .outLoud:
+                        // Play-and-record without Bluetooth options keeps audio on the iPhone; defaultToSpeaker
+                        // picks the loudspeaker over the earpiece. Nothing is recorded.
+                        try session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .duckOthers])
+                    }
+                    try session.setActive(true)
+                } catch {
+                    log.error("Speech output session failed: \(String(describing: error), privacy: .public)")
+                }
+                done.resume()
+            }
+        }
+    }
+
+    /// Lets other audio come back up after reading finished on its own.
+    static func deactivate() {
+        queue.async {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
