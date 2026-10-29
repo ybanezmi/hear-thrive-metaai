@@ -53,6 +53,7 @@
 		EE8B30E3D7DD162B231C2A8E /* ReadModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CDA98BAEE1544D2D0AE9A35 /* ReadModel.swift */; };
 		F2FBC36BAD6A48F90C359954 /* GlassesCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4F9764226EB9757FC72B9D /* GlassesCamera.swift */; };
 		F45E3548346FF2A5873D5E09 /* ReplyOptionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6630B298B3CC5D8833D9D55 /* ReplyOptionsTests.swift */; };
+		F6491C885BEAF4AA6182984E /* GlassesSessions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89B6DBA81E2639816D133FE6 /* GlassesSessions.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -92,6 +93,7 @@
 		7E7343B8DCEA2CC12C1F7CB2 /* AudioSessionQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSessionQueue.swift; sourceTree = "<group>"; };
 		860FF392083E0BA27F4E83A9 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		88D35A009A69BE8080554A7F /* ParaphrasePresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParaphrasePresentation.swift; sourceTree = "<group>"; };
+		89B6DBA81E2639816D133FE6 /* GlassesSessions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassesSessions.swift; sourceTree = "<group>"; };
 		8F4F9764226EB9757FC72B9D /* GlassesCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassesCamera.swift; sourceTree = "<group>"; };
 		9232AA77F130B4966D2A40F6 /* Simplification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Simplification.swift; sourceTree = "<group>"; };
 		94F287BE9851E97AA9748BE6 /* RemoteTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteTranscriber.swift; sourceTree = "<group>"; };
@@ -265,6 +267,7 @@
 			isa = PBXGroup;
 			children = (
 				8F4F9764226EB9757FC72B9D /* GlassesCamera.swift */,
+				89B6DBA81E2639816D133FE6 /* GlassesSessions.swift */,
 				5D93B0F49B60154B97934305 /* LensContent.swift */,
 				277C2B1B74BF59BDE7C253DD /* LensDisplay.swift */,
 				53360718F7B21E088D3DB74C /* LensPreview.swift */,
@@ -419,6 +422,7 @@
 				82443ED35BC6716E204BB644 /* BackendClient.swift in Sources */,
 				B80D51D9B14DBD2E8C83AE12 /* DesignSystem.swift in Sources */,
 				F2FBC36BAD6A48F90C359954 /* GlassesCamera.swift in Sources */,
+				F6491C885BEAF4AA6182984E /* GlassesSessions.swift in Sources */,
 				2C81DE251B2CFB4D512DE53F /* HearThriveApp.swift in Sources */,
 				471EA3678DA9C166B9C87407 /* LensContent.swift in Sources */,
 				1057F385C1424C6139AF73F2 /* LensDisplay.swift in Sources */,

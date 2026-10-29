@@ -156,29 +156,16 @@ final class DATGlassesCamera: GlassesCamera {
         if selector.activeDevice == nil {
             Self.logDevices()
             if Self.needsUpdate() { throw .updateRequired }
-            guard await Self.waitForDevice(selector.activeDeviceStream(), timeout: .seconds(10)) else {
+            guard await GlassesSessions.device(from: selector, timeout: .seconds(10)) != nil else {
                 Self.logDevices()
                 throw Self.needsUpdate() ? .updateRequired : .noGlasses
             }
         }
 
-        let session: DeviceSession
-        do {
-            session = try Wearables.shared.createSession(deviceSelector: selector)
-        } catch {
-            Self.log.error("session failed: \(String(describing: error), privacy: .public)")
-            throw .noGlasses
-        }
-        defer { session.stop() }
-        // Subscribe before start() so the first transition isn't missed.
-        let states = session.stateStream()
-        do {
-            try session.start()
-        } catch {
-            Self.log.error("session start failed: \(String(describing: error), privacy: .public)")
-            throw .noGlasses
-        }
-        guard await Self.waitUntilStarted(states, timeout: .seconds(15)) else { throw .noGlasses }
+        // Shared with the in-lens display when it is open on the same glasses.
+        guard let lease = await GlassesSessions.shared.open(selector) else { throw .noGlasses }
+        defer { GlassesSessions.shared.close(lease) }
+        let session = lease.session
 
         // Low frame rate and medium size give the clearest frames over Bluetooth; text needs clarity more than size.
         let config = StreamConfiguration(videoCodec: .raw, resolution: .medium, frameRate: 15)
@@ -197,22 +184,6 @@ final class DATGlassesCamera: GlassesCamera {
         return jpeg
     }
 
-    private static func waitForDevice(_ devices: AnyAsyncSequence<DeviceIdentifier?>, timeout: Duration) async -> Bool {
-        await withTaskGroup(of: Bool.self) { group in
-            group.addTask {
-                for await device in devices where device != nil { return true }
-                return false
-            }
-            group.addTask {
-                try? await Task.sleep(for: timeout)
-                return false
-            }
-            let found = await group.next() ?? false
-            group.cancelAll()
-            return found
-        }
-    }
-
     private static func needsUpdate() -> Bool {
         Wearables.shared.devices.contains { Wearables.shared.deviceForIdentifier($0)?.compatibility() == .deviceUpdateRequired }
     }
@@ -228,25 +199,6 @@ final class DATGlassesCamera: GlassesCamera {
                 hinge=\(String(describing: device.hingeState), privacy: .public) \
                 worn=\(String(describing: device.donState), privacy: .public)
                 """)
-        }
-    }
-
-    private static func waitUntilStarted(_ states: AsyncStream<DeviceSessionState>, timeout: Duration) async -> Bool {
-        await withTaskGroup(of: Bool.self) { group in
-            group.addTask {
-                for await state in states {
-                    if state == .started { return true }
-                    if state == .stopped { return false }
-                }
-                return false
-            }
-            group.addTask {
-                try? await Task.sleep(for: timeout)
-                return false
-            }
-            let started = await group.next() ?? false
-            group.cancelAll()
-            return started
         }
     }
 

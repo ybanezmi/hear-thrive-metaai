@@ -16,7 +16,9 @@ protocol GlassesDisplay: AnyObject {
 final class DATLensDisplay: GlassesDisplay {
     /// Called with the full words of a reply picked on the glasses.
     private let onReply: @MainActor @Sendable (String) -> Void
-    private var session: DeviceSession?
+    private var lease: GlassesSessions.Lease?
+    /// Kept while the display is open, in case the session relies on it.
+    private var selector: AutoDeviceSelector?
     private var display: Display?
     private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "Lens")
 
@@ -24,32 +26,25 @@ final class DATLensDisplay: GlassesDisplay {
         self.onReply = onReply
     }
 
-    /// Opens a session with display glasses. False when none is available.
+    /// Opens the display on glasses that have one, sharing their session with the camera.
+    /// False when there are none or the display doesn't start.
     func start() async -> Bool {
+        // Never glasses without a display, such as Ray-Ban Meta worn alongside the simulated Display glasses.
+        let selector = AutoDeviceSelector(wearables: Wearables.shared) { $0.supportsDisplay() }
+        guard let lease = await GlassesSessions.shared.open(selector) else {
+            Self.log.error("no display glasses found")
+            return false
+        }
         do {
-            // The selector needs a moment to find the glasses, as with the camera.
-            let selector = AutoDeviceSelector(wearables: Wearables.shared)
-            if selector.activeDevice == nil {
-                guard await Self.waitForDevice(selector.activeDeviceStream()) else {
-                    Self.log.error("no display glasses found")
-                    return false
-                }
-            }
-            let session = try Wearables.shared.createSession(deviceSelector: selector)
-            let states = session.stateStream()
-            try session.start()
-            guard await Self.waitUntilStarted(states) else {
-                Self.log.error("lens session didn't start")
-                session.stop()
-                return false
-            }
-            let display = try session.addDisplay()
+            let display = try lease.session.addDisplay()
             display.start()
-            self.session = session
+            self.lease = lease
+            self.selector = selector
             self.display = display
             return true
         } catch {
             Self.log.error("lens start failed: \(String(describing: error), privacy: .public)")
+            GlassesSessions.shared.close(lease)
             return false
         }
     }
@@ -65,9 +60,10 @@ final class DATLensDisplay: GlassesDisplay {
 
     func stop() {
         display?.stop()
-        session?.stop()
         display = nil
-        session = nil
+        if let lease { GlassesSessions.shared.close(lease) }
+        lease = nil
+        selector = nil
     }
 
     private func view(for content: LensContent) -> FlexBox {
@@ -86,41 +82,6 @@ final class DATLensDisplay: GlassesDisplay {
                     }
                 }
             }
-        }
-    }
-
-    private static func waitForDevice(_ devices: AnyAsyncSequence<DeviceIdentifier?>) async -> Bool {
-        await withTaskGroup(of: Bool.self) { group in
-            group.addTask {
-                for await device in devices where device != nil { return true }
-                return false
-            }
-            group.addTask {
-                try? await Task.sleep(for: .seconds(10))
-                return false
-            }
-            let found = await group.next() ?? false
-            group.cancelAll()
-            return found
-        }
-    }
-
-    private static func waitUntilStarted(_ states: AsyncStream<DeviceSessionState>) async -> Bool {
-        await withTaskGroup(of: Bool.self) { group in
-            group.addTask {
-                for await state in states {
-                    if state == .started { return true }
-                    if state == .stopped { return false }
-                }
-                return false
-            }
-            group.addTask {
-                try? await Task.sleep(for: .seconds(10))
-                return false
-            }
-            let started = await group.next() ?? false
-            group.cancelAll()
-            return started
         }
     }
 }

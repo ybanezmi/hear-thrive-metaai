@@ -29,6 +29,8 @@ final class LensSimulator {
         glasses.powerOn()
         glasses.unfold()
         glasses.don()
+        // "Read this for me" may use these glasses too: their camera shows what the iPhone's back camera sees.
+        glasses.services.camera.setCameraFeed(cameraFacing: .back)
         let lens = DATLensDisplay { spoken in
             // A reply picked on the glasses is for the other person: the iPhone says it out loud.
             speaker.speak(spoken, speed: .normal, output: .outLoud)
