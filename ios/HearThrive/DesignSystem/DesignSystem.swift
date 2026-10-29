@@ -20,9 +20,13 @@ enum HT {
         /// The simulated glasses view: light from the display over a camera scene. The same in light and dark mode,
         /// because the scene behind it is the real world either way.
         static let lensLight = Color(light: 0xE8FFF0, dark: 0xE8FFF0)
-        static let lensScrim = Color(light: 0x000000, dark: 0x000000).opacity(0.6)
+        /// Darkens the edges of the camera view, as if looking through a lens.
+        static let lensScrim = Color(light: 0x000000, dark: 0x000000).opacity(0.5)
         static let lensScene = Color(light: 0x1B2620, dark: 0x1B2620)
         static let lensButtonFill = Color(light: 0xE8FFF0, dark: 0xE8FFF0).opacity(0.18)
+        static let lensPanel = Color(light: 0x000000, dark: 0x000000).opacity(0.4)
+        static let lensEdge = Color(light: 0xE8FFF0, dark: 0xE8FFF0).opacity(0.35)
+        static let lensGlow = Color(light: 0xE8FFF0, dark: 0xE8FFF0).opacity(0.25)
     }
 
     enum Radius {

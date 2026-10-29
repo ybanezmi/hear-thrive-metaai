@@ -59,7 +59,7 @@ struct ListenView: View {
                     resultSection
                         .id(Self.resultID)
                 }
-                GlassesViewSection(listen: model, usesGlasses: usesGlasses)
+                GlassesViewSection(listen: model)
             }
             .padding(.horizontal, HT.Spacing.screen)
             .padding(.vertical, 16)

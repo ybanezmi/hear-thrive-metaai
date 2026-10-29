@@ -161,15 +161,15 @@ final class DATGlassesCamera: GlassesCamera {
         return jpeg
     }
 
-    /// Streams the glasses camera into `liveFrame` for the glasses view. False when the glasses can't be reached.
-    func startLiveView() async -> Bool {
-        guard live == nil else { return true }
+    /// Streams the glasses camera into `liveFrame` for the glasses view. Returns why it couldn't, or nil once streaming.
+    func startLiveView() async -> GlassesError? {
+        guard live == nil else { return nil }
         let open: (lease: GlassesSessions.Lease, camera: Camera)
         do {
             open = try await openCamera()
         } catch {
             Self.log.error("live view failed: \(String(describing: error), privacy: .public)")
-            return false
+            return error
         }
         let feed = GlassesFeed(stream: open.camera.stream) { [weak self] image in
             Task { @MainActor in self?.liveFrame = image }
@@ -177,7 +177,7 @@ final class DATGlassesCamera: GlassesCamera {
         feed.start()
         live = (feed, open.camera, open.lease)
         Self.log.info("live view started")
-        return true
+        return nil
     }
 
     func stopLiveView() async {

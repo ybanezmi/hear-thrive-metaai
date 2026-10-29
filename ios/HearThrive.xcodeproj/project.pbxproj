@@ -11,6 +11,7 @@
 		1057F385C1424C6139AF73F2 /* LensDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 277C2B1B74BF59BDE7C253DD /* LensDisplay.swift */; };
 		1075546B8A0D75170EDEB42E /* Simplification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9232AA77F130B4966D2A40F6 /* Simplification.swift */; };
 		1086ED97778D64D2B313C0BA /* ListeningCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB0C3B949BF3E3841D28908 /* ListeningCard.swift */; };
+		15D9ACDBEEA13907A24CBF13 /* GlassesViewFeedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40E9E87F91E4542DFDE70AA9 /* GlassesViewFeedTests.swift */; };
 		186A98D0C39DD78CA5D35CE7 /* BackendClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13167FDE9E369B71BFCF7996 /* BackendClientTests.swift */; };
 		18DECD8F68098AE5C569665A /* RemoteTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94F287BE9851E97AA9748BE6 /* RemoteTranscriber.swift */; };
 		1B866762F1D22FCFAB527D2F /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = CAAC6E308C08D6EB7ECFEBAB /* OFL.txt */; };
@@ -78,6 +79,7 @@
 		277C2B1B74BF59BDE7C253DD /* LensDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensDisplay.swift; sourceTree = "<group>"; };
 		27DBEE5B0D42A68CBEAD6826 /* OnDeviceReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceReader.swift; sourceTree = "<group>"; };
 		3CDA98BAEE1544D2D0AE9A35 /* ReadModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadModel.swift; sourceTree = "<group>"; };
+		40E9E87F91E4542DFDE70AA9 /* GlassesViewFeedTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassesViewFeedTests.swift; sourceTree = "<group>"; };
 		48147463A0A63EEFD56BA741 /* HearThriveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearThriveApp.swift; sourceTree = "<group>"; };
 		4918CEBB74649CC51F01FB7F /* AtkinsonHyperlegibleNext-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AtkinsonHyperlegibleNext-ExtraBold.ttf"; sourceTree = "<group>"; };
 		4DABB79695817D4087453FCB /* GlassesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassesView.swift; sourceTree = "<group>"; };
@@ -234,6 +236,7 @@
 			isa = PBXGroup;
 			children = (
 				13167FDE9E369B71BFCF7996 /* BackendClientTests.swift */,
+				40E9E87F91E4542DFDE70AA9 /* GlassesViewFeedTests.swift */,
 				DC374C97A7DF38D32BB7CD7B /* HelpLevelTests.swift */,
 				7640B0645084A5371E89BD77 /* ListenModelTests.swift */,
 				13EE6B6D0EAA1D9EC70534DE /* ReadingSpeedTests.swift */,
@@ -455,6 +458,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				186A98D0C39DD78CA5D35CE7 /* BackendClientTests.swift in Sources */,
+				15D9ACDBEEA13907A24CBF13 /* GlassesViewFeedTests.swift in Sources */,
 				1D48A43EF6538099F050666A /* HelpLevelTests.swift in Sources */,
 				2E013D5522BAE7307DED1C38 /* ListenModelTests.swift in Sources */,
 				CD46294C07D3BE2B3C15D349 /* ReadTests.swift in Sources */,
