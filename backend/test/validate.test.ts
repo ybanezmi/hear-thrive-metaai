@@ -9,6 +9,36 @@ const good = {
   preservedTerms: ["Dr. Santos", "Tuesday", "3:30"],
 };
 
+// Same cases as ios/HearThriveTests/ReplyOptionsTests.swift.
+describe("suggested replies", () => {
+  const replySource = "Can you come on Tuesday at 3:30?";
+  const output = { simplified: "Come Tuesday at 3:30?", keyPoints: [], preservedTerms: ["Tuesday", "3:30"] };
+  const checked = (suggestedReplies: unknown) => {
+    const result = validateSimplification(replySource, { ...output, suggestedReplies });
+    expect(result.ok).toBe(true);
+    return result.ok ? result.value.suggestedReplies : undefined;
+  };
+
+  it("keeps replies that pass the checks, trimmed", () => {
+    expect(checked(["Tuesday at 3:30 is fine", " Another day, please "])).toEqual(["Tuesday at 3:30 is fine", "Another day, please"]);
+  });
+
+  it("drops every reply when any fails, and still returns the simpler words", () => {
+    expect(checked(["Yes, at 4:00", "Another day"])).toBeUndefined(); // a time that wasn't said
+    expect(checked(["a".repeat(61)])).toBeUndefined(); // too long
+    expect(checked(["A", "B", "C", "D"])).toBeUndefined(); // too many
+    expect(checked(["yes"])).toBeUndefined(); // repeats a fixed reply
+    expect(checked(["Fine", "fine"])).toBeUndefined(); // repeats each other
+    expect(checked([" "])).toBeUndefined();
+    expect(checked(["Fine", 3])).toBeUndefined();
+    expect(checked("Fine")).toBeUndefined();
+  });
+
+  it("leaves the field out when there are none", () => {
+    expect(validateSimplification(replySource, { ...output, suggestedReplies: [] })).toEqual({ ok: true, value: output });
+  });
+});
+
 describe("validateSimplification", () => {
   it("accepts output that preserves terms, numbers and negation", () => {
     const result = validateSimplification(source, good);

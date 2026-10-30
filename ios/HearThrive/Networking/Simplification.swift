@@ -5,8 +5,8 @@ struct Simplification: Codable, Hashable, Sendable {
     var simplified: String
     var keyPoints: [String]
     var preservedTerms: [String]
-    /// Communicate: short replies the user might want to say. Only Muse Spark sends them, and the Worker
-    /// may not yet; checked by ReplyOptions before they're shown.
+    /// Communicate: short replies the user might want to say. Only Muse Spark's `/simplify` sends them;
+    /// checked by ReplyOptions before they're shown.
     var suggestedReplies: [String]? = nil
 }
 

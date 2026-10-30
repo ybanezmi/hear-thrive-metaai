@@ -5,6 +5,8 @@ export interface Simplification {
   simplified: string;
   keyPoints: string[];
   preservedTerms: string[];
+  /** Present only when every suggested reply passed its checks. */
+  suggestedReplies?: string[];
 }
 
 export type ValidationResult =
@@ -16,7 +18,12 @@ export const LIMITS = {
   keyPointsMax: 5,
   preservedTermsMax: 15,
   itemMaxChars: 120,
+  suggestedRepliesMax: 3,
+  replyMaxChars: 60,
 };
+
+/** Always shown by the app (iOS ReplyOptions.fixed), so a suggestion may not repeat one. */
+export const FIXED_REPLIES = ["Yes", "No", "I don't know", "Please say it again"];
 
 // English, plus Cebuano (dili, di, wala, ayaw) and Tagalog (hindi, huwag) for mixed-language speech.
 const NEGATION = /\b(not|no|never|cannot|none|nothing|nobody|neither|nor|dili|di|wala|ayaw|hindi|huwag)\b|n['’]t\b/i;
@@ -44,6 +51,23 @@ function checkShape(raw: unknown): string[] {
   return reasons;
 }
 
+/** Mirrors iOS ReplyOptions.suggested. If any reply fails, none are kept: the simpler words are still fine to show. */
+function checkedReplies(source: string, raw: unknown): string[] {
+  if (!Array.isArray(raw) || raw.length > LIMITS.suggestedRepliesMax) return [];
+  if (!raw.every((r) => typeof r === "string")) return [];
+  const replies = raw.map((r: string) => r.trim());
+  const sourceNumbers = numbers(source);
+  const seen = new Set(FIXED_REPLIES.map((r) => r.toLowerCase()));
+  for (const reply of replies) {
+    const key = reply.toLowerCase();
+    if (reply === "" || reply.length > LIMITS.replyMaxChars || seen.has(key)) return [];
+    // A reply may not bring in a number or time that wasn't said.
+    if ([...numbers(reply)].some((n) => !sourceNumbers.has(n))) return [];
+    seen.add(key);
+  }
+  return replies;
+}
+
 export function validateSimplification(source: string, raw: unknown): ValidationResult {
   const shapeReasons = checkShape(raw);
   if (shapeReasons.length > 0) return { ok: false, reasons: shapeReasons };
@@ -68,5 +92,9 @@ export function validateSimplification(source: string, raw: unknown): Validation
     reasons.push("source has a negation but simplified does not");
   }
 
-  return reasons.length > 0 ? { ok: false, reasons } : { ok: true, value };
+  if (reasons.length > 0) return { ok: false, reasons };
+
+  const { suggestedReplies, ...checked } = value;
+  const replies = checkedReplies(source, suggestedReplies);
+  return { ok: true, value: replies.length > 0 ? { ...checked, suggestedReplies: replies } : checked };
 }

@@ -38,6 +38,7 @@ for (const { name, path, body } of cases) {
     const json = await res.json();
     outcome = res.ok ? json.status : `HTTP ${res.status} ${json.error ?? ""}`.trim();
     if (json.status === "ok") ok++;
+    if (json.status === "ok" && path === "/simplify") outcome += `, ${json.result.suggestedReplies?.length ?? 0} replies`;
     if (json.status === "unsafe") outcome += ` (${json.reasons.join("; ")})`;
   } catch (e) {
     outcome = `failed: ${e.message}`;
