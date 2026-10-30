@@ -1,0 +1,43 @@
+format_version: "13"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: ios
+
+meta:
+  bitrise.io:
+    stack: osx-xcode-27.2.x
+
+# No trigger_map: builds start only by hand, so they don't spend credits on every push.
+workflows:
+  adhoc-install:
+    summary: Build an Ad Hoc HearThrive and publish a private install link.
+    envs:
+    - BITRISE_PROJECT_PATH: ios/HearThrive.xcodeproj
+    - BITRISE_SCHEME: HearThrive
+    steps:
+    - activate-ssh-key@4:
+        run_if: '{{getenv "SSH_RSA_PRIVATE_KEY" | ne ""}}'
+    - git-clone@8: {}
+    - script@1:
+        title: Write Secrets.xcconfig from Bitrise secrets
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            : "${HT_BACKEND_BASE_URL:?Add the HT_BACKEND_BASE_URL secret}"
+            : "${HT_APP_TOKEN:?Add the HT_APP_TOKEN secret}"
+            : "${HT_DEVELOPMENT_TEAM:?Add the HT_DEVELOPMENT_TEAM secret}"
+            # xcconfig reads // as a comment, so the URL needs the $() trick.
+            url="$(printf '%s' "$HT_BACKEND_BASE_URL" | sed 's#://#:/$()/#')"
+            {
+              printf 'BACKEND_BASE_URL = %s\n' "$url"
+              printf 'APP_TOKEN = %s\n' "$HT_APP_TOKEN"
+              printf 'DEVELOPMENT_TEAM = %s\n' "$HT_DEVELOPMENT_TEAM"
+            } > ios/Config/Secrets.xcconfig
+    - xcode-archive@6:
+        inputs:
+        - project_path: $BITRISE_PROJECT_PATH
+        - scheme: $BITRISE_SCHEME
+        - configuration: Release
+        - distribution_method: ad-hoc
+        - automatic_code_signing: api-key
+    - deploy-to-bitrise-io@2: {}
