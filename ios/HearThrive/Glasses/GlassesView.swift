@@ -62,12 +62,12 @@ enum GlassesViewFeed: Equatable {
 /// Meta Ray-Ban Display. The conversation carries on here with one next-step button at the bottom.
 struct GlassesModeView: View {
     let listen: ListenModel
+    let onClose: () -> Void
 
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
     @AppStorage(AppSettings.helpLevelKey) private var helpLevel: HelpLevel = .simple
     @Environment(DATGlassesCamera.self) private var camera
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var display = PhoneGlassesDisplay()
     @State private var feed = GlassesViewFeed.starting
@@ -158,7 +158,7 @@ struct GlassesModeView: View {
                 .background(HT.Palette.lensPanel, in: Capsule())
             Spacer()
             Button {
-                dismiss()
+                onClose()
             } label: {
                 Label("Phone view", systemImage: "iphone")
                     .font(.ht(17, .bold, relativeTo: .body))

@@ -5,6 +5,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
     @Environment(DATGlassesCamera.self) private var glasses
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(AppSettings.glassesViewKey) private var glassesView = false
     @AppStorage(AppSettings.helpLevelKey) private var helpLevel: HelpLevel = .simple
     @AppStorage(AppSettings.readingSpeedKey) private var readingSpeed: ReadingSpeed = .slow
     #if DEBUG
@@ -19,6 +20,7 @@ struct SettingsView: View {
                     speedCard
                     offlineCard
                     glassesCard
+                    glassesViewCard
                     howItWorks
                     #if DEBUG
                     usageRow
@@ -145,6 +147,24 @@ struct SettingsView: View {
         "Speech to text: Apple speech recognition on this iPhone.",
         "Simpler words: Apple Intelligence on this iPhone.",
     ]
+
+    /// The simulated glasses view. Off means no button for it on Listen.
+    private var glassesViewCard: some View {
+        Toggle(isOn: $glassesView) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Glasses view")
+                    .font(.ht(20, .bold, relativeTo: .title3))
+                Text("Adds a button under More on Listen. It shows what a glasses display could show. A simulated concept.")
+                    .font(.ht(17, relativeTo: .body))
+                    .foregroundStyle(HT.Palette.textMuted)
+            }
+        }
+        .tint(HT.Palette.accent)
+        .frame(minHeight: HT.minTouch)
+        .padding(20)
+        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
+    }
 
     /// How much help Listen gives. Each choice says in one sentence what it does.
     private var helpCard: some View {

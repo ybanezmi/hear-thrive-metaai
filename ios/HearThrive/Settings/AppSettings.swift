@@ -10,6 +10,9 @@ enum AppSettings {
     /// Meta glasses: off by default. When off, nothing about glasses shows and the SDK doesn't start.
     static let glassesEnabledKey = "glassesEnabled"
 
+    /// Glasses view: a simulated concept of a glasses display. Off by default; adds a button under More on Listen.
+    static let glassesViewKey = "glassesView"
+
     /// How much help: exact words only, key words, or simpler sentences (`HelpLevel`).
     static let helpLevelKey = "helpLevel"
 

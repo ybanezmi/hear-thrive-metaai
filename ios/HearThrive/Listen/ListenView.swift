@@ -10,7 +10,12 @@ struct ListenView: View {
     /// Set later by the personal profile; the greeting works without it.
     @AppStorage("preferredName") private var preferredName = ""
     @State private var showingSettings = false
+    @AppStorage(AppSettings.glassesViewKey) private var glassesViewEnabled = false
     @State private var showingGlassesView = false
+    /// The whole screen turns like a card, so the glasses view reads as a separate simulation, not part of the app.
+    @State private var flipAngle = 0.0
+    /// Visible scroll height, so More can sit at the bottom of the screen.
+    @State private var visibleHeight: CGFloat = 0
     /// "Type their words instead" opens the exact-words box before anything is heard.
     @State private var showingTyping = false
     @State private var showingReplies = false
@@ -37,6 +42,42 @@ struct ListenView: View {
     }
 
     var body: some View {
+        ZStack {
+            phoneSide
+                .opacity(showingGlassesView ? 0 : 1)
+                .allowsHitTesting(!showingGlassesView)
+                .accessibilityHidden(showingGlassesView)
+            if showingGlassesView {
+                GlassesModeView(listen: model) { flip(toGlasses: false) }
+            }
+        }
+        .rotation3DEffect(.degrees(flipAngle), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
+        .background(HT.Palette.lensScene.ignoresSafeArea())
+    }
+
+    /// Turns to edge-on, swaps sides out of sight, then turns the new side in. Reduce Motion gets a plain fade.
+    private func flip(toGlasses: Bool) {
+        let announcement = toGlasses ? "Glasses view, simulated." : "Phone view."
+        guard !reduceMotion else {
+            withAnimation(.easeInOut(duration: 0.2)) { showingGlassesView = toGlasses }
+            AccessibilityNotification.Announcement(announcement).post()
+            return
+        }
+        withAnimation(.easeIn(duration: 0.25), completionCriteria: .logicallyComplete) {
+            flipAngle = 90
+        } completion: {
+            showingGlassesView = toGlasses
+            flipAngle = -90
+            Task {
+                // One frame edge-on, so the jump to the far side isn't merged into the turn back.
+                try? await Task.sleep(for: .milliseconds(16))
+                withAnimation(.easeOut(duration: 0.3)) { flipAngle = 0 }
+                AccessibilityNotification.Announcement(announcement).post()
+            }
+        }
+    }
+
+    private var phoneSide: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: HT.Spacing.section) {
                 header
@@ -72,12 +113,14 @@ struct ListenView: View {
                     replyStep
                 }
                 // Only when nothing else is going on, so it never competes with the conversation.
-                if stage == .ready || stage == .done {
+                if (stage == .ready || stage == .done) && hasMore {
+                    Spacer(minLength: 0)
                     moreSection
                 }
             }
             .padding(.horizontal, HT.Spacing.screen)
             .padding(.vertical, 16)
+            .frame(minHeight: visibleHeight, alignment: .top)
             // Tapping anywhere outside the field closes the keyboard. Buttons and the field still get their own taps.
             .contentShape(Rectangle())
             .onTapGesture { isTyping = false }
@@ -85,6 +128,8 @@ struct ListenView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: showingReplies)
         }
         .scrollPosition($scrollPosition)
+        // The scroll view's height already excludes the safe areas, the bottom bar and the keyboard.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
         // The next step stays within thumb reach and doesn't move when the text grows.
         .safeAreaInset(edge: .bottom) {
             bottomBar
@@ -141,9 +186,6 @@ struct ListenView: View {
         }
         .sheet(isPresented: $showingSettings) {
             SettingsView()
-        }
-        .fullScreenCover(isPresented: $showingGlassesView) {
-            GlassesModeView(listen: model)
         }
     }
 
@@ -266,21 +308,27 @@ struct ListenView: View {
         currentResult.map { ReplyOptions.suggested($0, source: model.transcript) } ?? []
     }
 
+    private var canRead: Bool { usesGlasses || PhoneCameraPicker.isAvailable }
+
+    private var hasMore: Bool { canRead || glassesViewEnabled }
+
     private var moreSection: some View {
         VStack(alignment: .leading, spacing: HT.Spacing.inner) {
             HTSectionLabel(text: "More")
             // Reading uses the glasses, or else the iPhone camera.
-            if usesGlasses || PhoneCameraPicker.isAvailable {
+            if canRead {
                 ReadPhotoControl(listen: model, glasses: glasses, usesGlasses: usesGlasses)
             }
-            Button {
-                showingGlassesView = true
-            } label: {
-                Label("Glasses view", systemImage: "eyeglasses")
-                    .frame(minHeight: HT.minTouch)
+            if glassesViewEnabled {
+                Button {
+                    flip(toGlasses: true)
+                } label: {
+                    Label("Glasses view", systemImage: "eyeglasses")
+                        .frame(minHeight: HT.minTouch)
+                }
+                .buttonStyle(HTSecondaryButtonStyle())
+                .accessibilityHint("Shows what a glasses display could show. A simulated concept.")
             }
-            .buttonStyle(HTSecondaryButtonStyle())
-            .accessibilityHint("Shows what a glasses display could show. A simulated concept.")
         }
         .padding(.top, 8)
     }
