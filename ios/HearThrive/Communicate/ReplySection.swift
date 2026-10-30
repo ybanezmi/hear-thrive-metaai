@@ -6,6 +6,8 @@ struct ReplySection: View {
     let suggested: [String]
     let speaker: Speaker
     @AppStorage(AppSettings.replyLanguageKey) private var language: ReplyLanguage = .english
+    @AppStorage(AppSettings.quickResponsesOpenKey) private var quickOpen = true
+    @AppStorage(AppSettings.suggestedResponsesOpenKey) private var suggestedOpen = true
     @State private var typed = ""
     @State private var showingTyping = false
 
@@ -28,28 +30,76 @@ struct ReplySection: View {
             if !typedResponse.isEmpty {
                 ReplyButton(reply: typedResponse, speaker: speaker)
             }
-            HTSectionLabel(text: "Quick responses", systemImage: "hand.tap.fill")
-                .padding(.top, 12)
             // Always the same replies, in the same places, so they're found by habit.
-            ForEach(ReplyOptions.quick(in: language), id: \.self) { reply in
-                ReplyButton(reply: reply, speaker: speaker)
-            }
+            ResponseGroup(
+                title: "Quick responses",
+                systemImage: "hand.tap.fill",
+                replies: ReplyOptions.capped(ReplyOptions.quick(in: language)),
+                isOpen: $quickOpen,
+                speaker: speaker
+            )
             if !suggested.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    HTSectionLabel(text: "Suggested responses", systemImage: "text.bubble.fill")
-                    Text("Ideas from this conversation.")
-                        .font(.ht(15, relativeTo: .footnote))
-                        .foregroundStyle(HT.Palette.textMuted)
-                }
-                .padding(.top, 12)
-                ForEach(suggested, id: \.self) { reply in
-                    ReplyButton(reply: reply, speaker: speaker)
-                }
+                ResponseGroup(
+                    title: "Suggested responses",
+                    note: "Ideas from this conversation.",
+                    systemImage: "text.bubble.fill",
+                    replies: ReplyOptions.capped(suggested),
+                    isOpen: $suggestedOpen,
+                    speaker: speaker
+                )
             }
         }
         .sheet(isPresented: $showingTyping) {
             TypeResponseSheet(text: $typed, speaker: speaker)
         }
+    }
+}
+
+/// A titled section of responses that opens and closes. The whole header is the button.
+private struct ResponseGroup: View {
+    let title: String
+    var note: String? = nil
+    let systemImage: String
+    let replies: [String]
+    @Binding var isOpen: Bool
+    let speaker: Speaker
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button {
+                // Its Stop button is about to be hidden, so don't leave its response playing.
+                if isOpen, replies.contains(where: speaker.isSpeaking) { speaker.stop() }
+                isOpen.toggle()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: systemImage)
+                    Text(title)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(isOpen ? "Hide" : "Show")
+                    Image(systemName: isOpen ? "chevron.up" : "chevron.down")
+                }
+                .font(.ht(19, .bold, relativeTo: .headline))
+                .foregroundStyle(HT.Palette.textPrimary)
+                .frame(minHeight: HT.minTouch)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(title)
+            .accessibilityValue(isOpen ? "Open" : "Closed")
+            .accessibilityHint(isOpen ? "Hides these responses." : "Shows these responses.")
+            .accessibilityAddTraits(.isHeader)
+            if isOpen {
+                if let note {
+                    Text(note)
+                        .font(.ht(15, relativeTo: .footnote))
+                        .foregroundStyle(HT.Palette.textMuted)
+                }
+                ForEach(replies, id: \.self) { reply in
+                    ReplyButton(reply: reply, speaker: speaker)
+                }
+            }
+        }
+        .padding(.top, 4)
     }
 }
 

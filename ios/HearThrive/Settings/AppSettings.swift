@@ -23,6 +23,10 @@ enum AppSettings {
         UserDefaults.standard.string(forKey: replyLanguageKey).flatMap(ReplyLanguage.init) ?? .english
     }
 
+    /// Whether each response section is open. Both start open, and the choice is remembered.
+    static let quickResponsesOpenKey = "quickResponsesOpen"
+    static let suggestedResponsesOpenKey = "suggestedResponsesOpen"
+
     /// How fast Read aloud speaks (`ReadingSpeed`).
     static let readingSpeedKey = "readingSpeed"
 }

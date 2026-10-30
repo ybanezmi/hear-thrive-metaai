@@ -15,6 +15,11 @@ struct ReplyOptionsTests {
         #expect(ReplyOptions.suggested(result(["Kaon ta later"]), source: source) == ["Kaon ta later"])
     }
 
+    @Test func aSectionShowsAtMostFive() {
+        #expect(ReplyOptions.capped(["1", "2", "3", "4", "5", "6"]) == ["1", "2", "3", "4", "5"])
+        #expect(ReplyOptions.capped(["1"]) == ["1"])
+    }
+
     @Test func readAloudSaysWhatIsShown() {
         let read = ReadResult(seenText: "Closed on Sunday.", simplified: "It is closed.", keyPoints: [], preservedTerms: [])
         #expect(ReadOutcome.read(read).spokenText(helpLevel: .simple) == "It is closed.")

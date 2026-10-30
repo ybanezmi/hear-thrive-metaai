@@ -24,8 +24,14 @@ enum ReplyOptions {
         }
     }
 
+    /// The most responses one section shows, so a section stays quick to scan.
+    static let sectionMax = 5
     static let suggestedMax = 3
     static let replyMaxChars = 60
+
+    static func capped(_ replies: [String]) -> [String] {
+        Array(replies.prefix(sectionMax))
+    }
 
     /// Muse Spark's suggested replies, if every one passes the checks; otherwise none, so only the fixed
     /// replies show. Mirrors the reply checks in the Worker.
