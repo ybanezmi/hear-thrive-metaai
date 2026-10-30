@@ -13,7 +13,7 @@ struct Simplification: Codable, Hashable, Sendable {
 /// Which model wrote a simplification. Shown on the card, so it's always clear where the words came from.
 enum SimplificationSource: Equatable, Sendable {
     case museSpark, onDevice
-    /// Offline "Read this for me": Apple Vision copied the text and Apple Intelligence simplified it.
+    /// Offline "Read text aloud": Apple Vision copied the text and Apple Intelligence simplified it.
     case onDeviceRead
 
     var label: String {

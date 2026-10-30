@@ -1,6 +1,6 @@
 import Foundation
 
-/// Muse Spark's output for "Read this for me": the text it copied from the photo, plus simpler words.
+/// Muse Spark's output for "Read text aloud": the text it copied from the photo, plus simpler words.
 struct ReadResult: Codable, Equatable, Sendable {
     var seenText: String
     var simplified: String
@@ -9,6 +9,18 @@ struct ReadResult: Codable, Equatable, Sendable {
 
     var simplification: Simplification {
         Simplification(simplified: simplified, keyPoints: keyPoints, preservedTerms: preservedTerms)
+    }
+}
+
+extension ReadOutcome {
+    /// What "Read text aloud" says on its own: the simpler words, or the copied words when those are all
+    /// there is or help is off. nil when no words were found.
+    func spokenText(helpLevel: HelpLevel) -> String? {
+        switch self {
+        case .read(let result): helpLevel == .off ? result.seenText : result.simplified
+        case .copiedOnly(let text): text
+        case .noText: nil
+        }
     }
 }
 

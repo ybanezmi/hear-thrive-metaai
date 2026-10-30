@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.glassesViewKey) private var glassesView = false
     @AppStorage(AppSettings.helpLevelKey) private var helpLevel: HelpLevel = .simple
     @AppStorage(AppSettings.readingSpeedKey) private var readingSpeed: ReadingSpeed = .slow
+    @AppStorage(AppSettings.replyLanguageKey) private var replyLanguage: ReplyLanguage = .english
     #if DEBUG
     @State private var budget: BudgetStatus?
     #endif
@@ -18,6 +19,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: HT.Spacing.section) {
                     helpCard
                     speedCard
+                    replyLanguageCard
                     offlineCard
                     glassesCard
                     glassesViewCard
@@ -69,7 +71,7 @@ struct SettingsView: View {
         .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
     }
 
-    /// Connect Meta glasses for "Read this for me". The switch hides every glasses prompt.
+    /// Connect Meta glasses for "Read text aloud". The switch hides every glasses prompt.
     private var glassesCard: some View {
         VStack(alignment: .leading, spacing: HT.Spacing.inner) {
             Toggle(isOn: $glassesEnabled) {
@@ -204,6 +206,21 @@ struct SettingsView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
+        }
+        .padding(20)
+        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
+    }
+
+    private var replyLanguageCard: some View {
+        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
+            Text("Response language")
+                .font(.ht(20, .bold, relativeTo: .title3))
+                .accessibilityAddTraits(.isHeader)
+            Text("The language of the responses HearThrive offers. You can always type your own.")
+                .font(.ht(17, relativeTo: .body))
+                .foregroundStyle(HT.Palette.textMuted)
+            HTSegmentedPicker(label: "Response language", options: ReplyLanguage.allCases, selection: $replyLanguage, title: \.title)
         }
         .padding(20)
         .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))

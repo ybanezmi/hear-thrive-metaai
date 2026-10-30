@@ -1,7 +1,7 @@
 import Foundation
 import Vision
 
-/// Offline "Read this for me": copies the text with Apple Vision and simplifies it with Apple Intelligence,
+/// Offline "Read text aloud": copies the text with Apple Vision and simplifies it with Apple Intelligence,
 /// all on this iPhone. Its answer goes through the same ReadValidator as the Worker's /read.
 struct OnDeviceReader: Sendable {
     func read(_ jpeg: Data) async throws -> ReadResponse {

@@ -14,6 +14,14 @@ struct LensContent: Equatable, Sendable {
         ("Say it again", "Please say it again"),
     ]
 
+    /// The same three replies in the chosen language. Cebuano labels are short enough to use as they are.
+    static func replies(in language: ReplyLanguage) -> [(label: String, spoken: String)] {
+        switch language {
+        case .english: replies
+        case .cebuano: ["Oo", "Dili", "Pwede usbon?"].map { ($0, $0) }
+        }
+    }
+
     static let keywordsMax = 3
     /// Longer sentences are left off: the key words are enough at a glance.
     static let sentenceMaxChars = 80

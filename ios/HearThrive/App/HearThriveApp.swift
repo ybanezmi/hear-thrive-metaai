@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct HearThriveApp: App {
-    /// One glasses connection for the whole app: Settings sets it up, "Read this for me" uses it.
+    /// One glasses connection for the whole app: Settings sets it up, "Read text aloud" uses it.
     @State private var glasses = DATGlassesCamera()
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
 

@@ -22,7 +22,7 @@ struct ListenView: View {
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
     @Environment(DATGlassesCamera.self) private var glasses
 
-    /// Glasses are switched on and connected; otherwise "Read this for me" uses the iPhone camera.
+    /// Glasses are switched on and connected; otherwise "Read text aloud" uses the iPhone camera.
     private var usesGlasses: Bool { glassesEnabled && glasses.status == .connected }
 
     private var greeting: String {
@@ -34,6 +34,7 @@ struct ListenView: View {
     @State private var isConfirmingClear = false
     @State private var scrollPosition = ScrollPosition(idType: String.self)
     private static let resultID = "result"
+    private static let responsesID = "responses"
 
     private var hasWords: Bool { !model.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -111,6 +112,7 @@ struct ListenView: View {
                 }
                 if stage == .done {
                     replyStep
+                        .id(Self.responsesID)
                 }
                 // Only when nothing else is going on, so it never competes with the conversation.
                 if (stage == .ready || stage == .done) && hasMore {
@@ -161,6 +163,16 @@ struct ListenView: View {
                 }
             case .none, .loading:
                 break
+            }
+        }
+        // Otherwise the responses would open below the screen, as if nothing had happened.
+        .onChange(of: showingReplies) { _, showing in
+            guard showing else { return }
+            Task {
+                await Task.yield()
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
+                    scrollPosition.scrollTo(id: Self.responsesID, anchor: .top)
+                }
             }
         }
         // Clear and Start over both lose the exact words for good, so ask first, in plain words.
@@ -286,14 +298,14 @@ struct ListenView: View {
             Button {
                 showingReplies.toggle()
             } label: {
-                Label(showingReplies ? "Hide replies" : "Reply", systemImage: "bubble.left.fill")
+                Label(showingReplies ? "Hide responses" : "Respond", systemImage: "bubble.left.fill")
                     .frame(minHeight: HT.minTouch)
             }
             .buttonStyle(HTSecondaryButtonStyle())
-            .accessibilityHint(showingReplies ? "" : "Shows replies the iPhone can say for you.")
+            .accessibilityHint(showingReplies ? "" : "Shows responses the iPhone can say for you.")
             if showingReplies {
                 ReplySection(suggested: suggestedReplies, speaker: model.speaker)
-                    // A new result starts with no reply chosen.
+                    // A new result starts fresh: nothing typed is kept from the last conversation.
                     .id(currentResult)
                     .transition(.opacity.combined(with: .offset(y: 12)))
             }

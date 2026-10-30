@@ -76,7 +76,8 @@ final class ListenModel {
             paraphrase = .simplified(Simplification(
                 simplified: "See Dr. Santos on Tuesday at 3:30. Do not eat after 8 the night before.",
                 keyPoints: ["No food after 8"],
-                preservedTerms: ["Dr. Santos", "Tuesday", "3:30"]
+                preservedTerms: ["Dr. Santos", "Tuesday", "3:30"],
+                suggestedReplies: ["I will be there", "Can we change the day?", "Thank you for telling me"]
             ), source: .museSpark)
         }
         #endif
@@ -144,7 +145,7 @@ final class ListenModel {
     }
 
     /// Ready for the next conversation: clears the exact words and the result.
-    /// "Read this for me": the words from a photo become the exact words, so they can be edited,
+    /// "Read text aloud": the words from a photo become the exact words, so they can be edited,
     /// simplified again or read aloud like anything that was said.
     func showRead(_ outcome: ReadOutcome, source: SimplificationSource) async {
         if isListening { await stopListening() }
@@ -187,7 +188,7 @@ final class ListenModel {
         }
         let response: SimplifyResponse
         do {
-            response = try await client.simplify(transcript: source)
+            response = try await client.simplify(transcript: source, replyLanguage: AppSettings.replyLanguage)
         } catch {
             guard !Task.isCancelled else { return }
             // Muse Spark is out of reach or paused: use the on-device model if this iPhone has one.

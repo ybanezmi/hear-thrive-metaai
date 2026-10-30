@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The system camera, for "Read this for me" without glasses. The photo is handed over in memory only:
+/// The system camera, for "Read text aloud" without glasses. The photo is handed over in memory only:
 /// it is never saved to the photo library.
 struct PhoneCameraPicker: UIViewControllerRepresentable {
     /// A JPEG small enough for /read, or nil when the user cancels or the photo can't be used.

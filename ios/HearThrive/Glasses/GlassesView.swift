@@ -66,6 +66,7 @@ struct GlassesModeView: View {
 
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
     @AppStorage(AppSettings.helpLevelKey) private var helpLevel: HelpLevel = .simple
+    @AppStorage(AppSettings.replyLanguageKey) private var replyLanguage: ReplyLanguage = .english
     @Environment(DATGlassesCamera.self) private var camera
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -271,7 +272,7 @@ struct GlassesModeView: View {
             }
             if content.showsReplies {
                 HStack(spacing: 6) {
-                    ForEach(LensContent.replies, id: \.label) { reply in
+                    ForEach(LensContent.replies(in: replyLanguage), id: \.label) { reply in
                         Button(reply.label) {
                             // A reply is for the other person: the iPhone says it out loud.
                             listen.speaker.speak(reply.spoken, speed: .normal, output: .outLoud)

@@ -26,7 +26,7 @@ enum GlassesError: Error, Equatable {
     case captureFailed
 }
 
-/// Takes one photo with the glasses camera. Behind a protocol so "Read this for me" (and later Communicate)
+/// Takes one photo with the glasses camera. Behind a protocol so "Read text aloud" (and later Communicate)
 /// can be tested with a fake, and so a different camera can replace it.
 @MainActor
 protocol GlassesCamera: AnyObject {

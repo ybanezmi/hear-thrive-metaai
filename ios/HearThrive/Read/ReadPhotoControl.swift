@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Read this for me" on the Listen screen: takes a photo with the glasses, or else the iPhone camera,
+/// "Read text aloud" on the Listen screen: takes a photo with the glasses, or else the iPhone camera,
 /// and puts the words it reads into the exact words, with their simpler words below as usual.
 struct ReadPhotoControl: View {
     let listen: ListenModel
@@ -8,6 +8,8 @@ struct ReadPhotoControl: View {
     /// Glasses are switched on and connected; otherwise the iPhone camera is used.
     let usesGlasses: Bool
 
+    @AppStorage(AppSettings.helpLevelKey) private var helpLevel: HelpLevel = .simple
+    @AppStorage(AppSettings.readingSpeedKey) private var readingSpeed: ReadingSpeed = .slow
     @State private var reader: ReadModel?
     @State private var message: String?
     /// After a glasses problem, offer the iPhone camera instead.
@@ -23,7 +25,7 @@ struct ReadPhotoControl: View {
                 progress(reader.state == .looking ? "Looking through your glasses…" : "Reading the words…")
             } else {
                 Button { start(withGlasses: usesGlasses) } label: {
-                    Label("Read this for me", systemImage: usesGlasses ? "eyeglasses" : "camera.fill")
+                    Label("Read text aloud", systemImage: usesGlasses ? "eyeglasses" : "camera.fill")
                         .frame(minHeight: HT.minTouch)
                 }
                 .buttonStyle(HTSecondaryButtonStyle())
@@ -76,7 +78,12 @@ struct ReadPhotoControl: View {
         case .done(.noText, _):
             message = Self.noTextMessage
         case .done(let outcome, let source):
-            Task { await listen.showRead(outcome, source: source) }
+            Task {
+                await listen.showRead(outcome, source: source)
+                if let spoken = outcome.spokenText(helpLevel: helpLevel) {
+                    listen.speaker.speak(spoken, speed: readingSpeed)
+                }
+            }
         case .failed(let failure):
             message = failure
         }
