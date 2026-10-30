@@ -18,5 +18,13 @@
   {
     "name": "therapy-session",
     "transcript": "Next week your speech therapy moves from Thursday to Friday the 7th, same time, 10 o'clock, in room B12 on the second floor. Bring the workbook from last time."
+  },
+  {
+    "name": "curly-negation",
+    "transcript": "Don’t forget your medicine at 8. I can’t come on Friday."
+  },
+  {
+    "name": "cebuano",
+    "transcript": "Kumusta ka? Dili ko makaadto ugma kay naa koy trabaho."
   }
 ]

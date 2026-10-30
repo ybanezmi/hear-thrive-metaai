@@ -4,9 +4,10 @@ export const SYSTEM_PROMPT = `You help a person with aphasia understand what som
 Rewrite the transcript in short, plain sentences (one idea per sentence, common words).
 Keep the meaning exactly. Never add advice, facts or opinions that are not in the transcript.
 Keep every name, number, time, date, place and negation from the transcript.
-List those exact strings, copied verbatim from the transcript, in preservedTerms.
-keyPoints: at most 5 very short points.
-Write simplified and keyPoints in English.`;
+Write simplified and keyPoints in English.
+preservedTerms: only names, numbers, times, dates and places that appear unchanged in both the transcript and simplified, copied verbatim.
+Never list negation words in preservedTerms. Never list a word you translated or rewrote in simplified.
+keyPoints: at most 5 very short points.`;
 
 /** JSON schema sent as response_format. Limits match the deterministic checks in validate.ts. */
 export const SIMPLIFICATION_SCHEMA = {

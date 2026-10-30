@@ -85,7 +85,7 @@ enum SimplificationValidator {
     }
 
     private static func normalize(_ s: String) -> String {
-        s.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        s.lowercased().replacing("’", with: "'").split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
     static func numbers(in s: String) -> Set<String> {

@@ -20,6 +20,16 @@ struct SimplificationValidatorTests {
         #expect(SimplificationValidator.problems(source: source, output: output).contains { $0.contains("Dr. Reyes") })
     }
 
+    /// Mirrors the apostrophe case in backend/test/validate.test.ts.
+    @Test func treatsCurlyAndStraightApostrophesAsTheSameInPreservedTerms() {
+        func output(_ simplified: String, _ term: String) -> Simplification {
+            Simplification(simplified: simplified, keyPoints: [], preservedTerms: [term])
+        }
+        #expect(SimplificationValidator.problems(source: "We meet at Lola’s place.", output: output("We meet at Lola's place.", "Lola’s")).isEmpty)
+        #expect(SimplificationValidator.problems(source: "We meet at Lola's place.", output: output("We meet at Lola’s place.", "Lola's")).isEmpty)
+        #expect(!SimplificationValidator.problems(source: "We meet at Lola’s place.", output: output("We meet at home.", "Lola's")).isEmpty)
+    }
+
     @Test func rejectsDroppedNumber() {
         var output = good
         output.simplified = "You see Dr. Santos on Tuesday at 3:30. Do not eat late."

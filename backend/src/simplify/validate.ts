@@ -22,7 +22,7 @@ export const LIMITS = {
 const NEGATION = /\b(not|no|never|cannot|none|nothing|nobody|neither|nor|dili|di|wala|ayaw|hindi|huwag)\b|n['’]t\b/i;
 const NUMBER = /\d+(?:[:.,]\d+)*/g;
 
-const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+const normalize = (s: string) => s.toLowerCase().replace(/’/g, "'").replace(/\s+/g, " ").trim();
 const numbers = (s: string) => new Set(s.match(NUMBER) ?? []);
 
 function isStringArray(v: unknown, max: number): v is string[] {

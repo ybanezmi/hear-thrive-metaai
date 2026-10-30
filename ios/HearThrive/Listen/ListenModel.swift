@@ -1,10 +1,13 @@
 import AVFoundation
 import Foundation
 import Observation
+import os
 
 @MainActor
 @Observable
 final class ListenModel {
+    private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "Listen")
+
     enum Paraphrase: Equatable {
         case none
         case loading
@@ -192,13 +195,20 @@ final class ListenModel {
             return
         }
         guard !Task.isCancelled else { return }
+        // Muse Spark's answer failed the meaning checks. Don't ask another model: keep the exact words.
+        // Problems contain transcript words, so only the check names are logged.
         switch response {
-        case .ok(let result) where SimplificationValidator.problems(source: source, output: result).isEmpty:
-            paraphrase = .simplified(result, source: .museSpark)
-        case .ok, .unsafe:
-            // Muse Spark's answer failed the meaning checks. Don't ask another model: keep the exact words.
-            paraphrase = .unavailable(ListenMessages.keepExactWords)
+        case .ok(let result):
+            let problems = SimplificationValidator.problems(source: source, output: result)
+            if problems.isEmpty {
+                paraphrase = .simplified(result, source: .museSpark)
+                return
+            }
+            Self.log.info("app checks failed: \(SimplificationValidator.failedChecks(problems), privacy: .public)")
+        case .unsafe(let reasons):
+            Self.log.info("worker checks failed: \(SimplificationValidator.failedChecks(reasons), privacy: .public)")
         }
+        paraphrase = .unavailable(ListenMessages.keepExactWords)
     }
 
     /// Shows a result unless the user stopped simplifying meanwhile.

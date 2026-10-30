@@ -33,6 +33,13 @@ describe("validateSimplification", () => {
     expect(result).toMatchObject({ ok: false, reasons: [expect.stringContaining("Dr. Santos")] });
   });
 
+  it("treats curly and straight apostrophes as the same in preserved terms", () => {
+    const output = (simplified: string, term: string) => ({ simplified, keyPoints: [], preservedTerms: [term] });
+    expect(validateSimplification("We meet at Lola’s place.", output("We meet at Lola's place.", "Lola’s")).ok).toBe(true);
+    expect(validateSimplification("We meet at Lola's place.", output("We meet at Lola’s place.", "Lola's")).ok).toBe(true);
+    expect(validateSimplification("We meet at Lola’s place.", output("We meet at home.", "Lola's")).ok).toBe(false);
+  });
+
   it("rejects dropped numbers", () => {
     const result = validateSimplification(source, {
       ...good,
