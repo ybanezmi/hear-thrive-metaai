@@ -22,8 +22,8 @@ export const LIMITS = {
   replyMaxChars: 60,
 };
 
-/** Always shown by the app (iOS ReplyOptions.quick, both languages), so a suggestion may not repeat one. */
-export const FIXED_REPLIES = ["Yes", "No", "I don't know", "Please say it again", "Oo", "Dili", "Ambot", "Pwede usbon?"];
+/** Always shown by the app (iOS ReplyOptions.quick), so a suggestion may not repeat one. */
+export const FIXED_REPLIES = ["Yes", "No", "I don't know", "Please say it again"];
 
 // English, plus Cebuano (dili, di, wala, ayaw) and Tagalog (hindi, huwag) for mixed-language speech.
 const NEGATION = /\b(not|no|never|cannot|none|nothing|nobody|neither|nor|dili|di|wala|ayaw|hindi|huwag)\b|n['’]t\b/i;

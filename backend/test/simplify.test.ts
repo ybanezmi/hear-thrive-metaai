@@ -28,7 +28,7 @@ function post(body: unknown, token = env.APP_TOKEN) {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("POST /simplify replyLanguage", () => {
+describe("POST /simplify reply language", () => {
   const output = JSON.stringify({ simplified: "You see Dr. Santos on Tuesday at 3:30.", keyPoints: [], preservedTerms: [] });
 
   async function systemPromptFor(body: object) {
@@ -38,17 +38,15 @@ describe("POST /simplify replyLanguage", () => {
     return JSON.parse(init.body as string).messages[0].content as string;
   }
 
-  it("asks for Cebuano replies only for cebuano, and keeps the simpler words in English", async () => {
-    const cebuano = await systemPromptFor({ replyLanguage: "cebuano" });
-    expect(cebuano).toContain("natural Cebuano");
-    expect(cebuano).toContain("Write simplified and keyPoints in English.");
+  it("asks for replies in English", async () => {
+    const prompt = await systemPromptFor({});
+    expect(prompt).toContain("might say back, in English,");
+    expect(prompt).not.toContain("Cebuano");
   });
 
-  it("defaults to English when the language is missing or unknown", async () => {
-    const english = await systemPromptFor({ replyLanguage: "english" });
-    expect(english).not.toContain("natural Cebuano");
-    expect(await systemPromptFor({})).toBe(english);
-    expect(await systemPromptFor({ replyLanguage: "klingon" })).toBe(english);
+  it("ignores a replyLanguage from an older app build", async () => {
+    const english = await systemPromptFor({});
+    expect(await systemPromptFor({ replyLanguage: "cebuano" })).toBe(english);
     expect(await systemPromptFor({ replyLanguage: 7 })).toBe(english);
   });
 });

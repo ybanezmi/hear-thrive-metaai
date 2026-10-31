@@ -28,8 +28,6 @@ describe("suggested replies", () => {
     expect(checked(["a".repeat(61)])).toBeUndefined(); // too long
     expect(checked(["A", "B", "C", "D"])).toBeUndefined(); // too many
     expect(checked(["yes"])).toBeUndefined(); // repeats a fixed reply
-    expect(checked(["oo"])).toBeUndefined(); // in either language
-    expect(checked(["Pwede usbon?"])).toBeUndefined();
     expect(checked(["Fine", "fine"])).toBeUndefined(); // repeats each other
     expect(checked([" "])).toBeUndefined();
     expect(checked(["Fine", 3])).toBeUndefined();
