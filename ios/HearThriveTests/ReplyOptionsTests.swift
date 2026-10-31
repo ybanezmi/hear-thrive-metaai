@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import HearThrive
 
@@ -61,6 +62,14 @@ struct ReplyOptionsTests {
         #expect(decoded.suggestedReplies == nil)
         let withReplies = #"{"simplified":"Hi.","keyPoints":[],"preservedTerms":[],"suggestedReplies":["Hello"]}"#
         #expect(try JSONDecoder().decode(Simplification.self, from: Data(withReplies.utf8)).suggestedReplies == ["Hello"])
+    }
+}
+
+struct AppAppearanceTests {
+    @Test func onlySystemFollowsTheIPhone() {
+        #expect(AppAppearance.system.interfaceStyle == .unspecified)
+        #expect(AppAppearance.light.interfaceStyle == .light)
+        #expect(AppAppearance.dark.interfaceStyle == .dark)
     }
 }
 

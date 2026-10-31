@@ -1,7 +1,34 @@
-import Foundation
+import SwiftUI
+
+/// Light, dark, or whatever the iPhone is set to.
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .system: "Automatic"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+
+    /// Set on the window: `preferredColorScheme(nil)` leaves an open sheet stuck on the last choice.
+    var interfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: .unspecified
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
 
 /// User settings shared by views (@AppStorage) and models (read at the moment they're needed).
 enum AppSettings {
+    /// Light or dark look (`AppAppearance`).
+    static let appearanceKey = "appearance"
+
     /// Offline mode: speech to text and simpler words run only on this iPhone, with no Meta models.
     static let offlineModeKey = "offlineMode"
 

@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.glassesViewKey) private var glassesView = false
     @AppStorage(AppSettings.helpLevelKey) private var helpLevel: HelpLevel = .simple
     @AppStorage(AppSettings.readingSpeedKey) private var readingSpeed: ReadingSpeed = .slow
+    @AppStorage(AppSettings.appearanceKey) private var appearance: AppAppearance = .system
     #if DEBUG
     @State private var budget: BudgetStatus?
     #endif
@@ -18,6 +19,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: HT.Spacing.section) {
                     helpCard
                     speedCard
+                    appearanceCard
                     offlineCard
                     glassesCard
                     glassesViewCard
@@ -204,6 +206,21 @@ struct SettingsView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
+        }
+        .padding(20)
+        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
+    }
+
+    private var appearanceCard: some View {
+        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
+            Text("Appearance")
+                .font(.ht(20, .bold, relativeTo: .title3))
+                .accessibilityAddTraits(.isHeader)
+            Text("Choose what is easiest to read. Automatic follows your iPhone.")
+                .font(.ht(17, relativeTo: .body))
+                .foregroundStyle(HT.Palette.textMuted)
+            HTSegmentedPicker(label: "Appearance", options: AppAppearance.allCases, selection: $appearance, title: \.title)
         }
         .padding(20)
         .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
