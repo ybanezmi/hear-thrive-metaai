@@ -5,7 +5,6 @@ import SwiftUI
 struct ReplySection: View {
     let suggested: [String]
     let speaker: Speaker
-    @AppStorage(AppSettings.replyLanguageKey) private var language: ReplyLanguage = .english
     @AppStorage(AppSettings.quickResponsesOpenKey) private var quickOpen = true
     @AppStorage(AppSettings.suggestedResponsesOpenKey) private var suggestedOpen = true
     @State private var typed = ""
@@ -34,7 +33,7 @@ struct ReplySection: View {
             ResponseGroup(
                 title: "Quick responses",
                 systemImage: "hand.tap.fill",
-                replies: ReplyOptions.capped(ReplyOptions.quick(in: language)),
+                replies: ReplyOptions.capped(ReplyOptions.quick),
                 isOpen: $quickOpen,
                 speaker: speaker
             )

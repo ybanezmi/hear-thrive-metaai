@@ -1,28 +1,9 @@
 import Foundation
 
-/// The language replies are offered in. A preference, not a rule: people word things differently.
-enum ReplyLanguage: String, CaseIterable, Identifiable {
-    case english, cebuano
-
-    var id: Self { self }
-
-    var title: String {
-        switch self {
-        case .english: "English"
-        case .cebuano: "Cebuano"
-        }
-    }
-}
-
 /// Communicate: the replies offered under the simpler words. Pure logic, so it can be tested.
 enum ReplyOptions {
     /// Always shown, always in this order, so they're found by habit.
-    static func quick(in language: ReplyLanguage) -> [String] {
-        switch language {
-        case .english: ["Yes", "No", "I don't know", "Please say it again"]
-        case .cebuano: ["Oo", "Dili", "Ambot", "Pwede usbon?"]
-        }
-    }
+    static let quick = ["Yes", "No", "I don't know", "Please say it again"]
 
     /// The most responses one section shows, so a section stays quick to scan.
     static let sectionMax = 5
@@ -39,7 +20,7 @@ enum ReplyOptions {
         let replies = (result.suggestedReplies ?? []).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         guard !replies.isEmpty, replies.count <= suggestedMax else { return [] }
         let sourceNumbers = SimplificationValidator.numbers(in: source)
-        let fixedKeys = Set(ReplyLanguage.allCases.flatMap(quick).map { $0.lowercased() })
+        let fixedKeys = Set(quick.map { $0.lowercased() })
         var seen = Set<String>()
         for reply in replies {
             let key = reply.lowercased()

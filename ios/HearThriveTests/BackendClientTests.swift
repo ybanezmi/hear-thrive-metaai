@@ -23,7 +23,7 @@ struct BackendClientTests {
     @Test func sendsTheTranscriptWithTheAppToken() throws {
         let request = try client.simplifyRequest(transcript: "Kaon ta.")
         let body = try JSONDecoder().decode([String: String].self, from: try #require(request.httpBody))
-        #expect(body == ["transcript": "Kaon ta.", "replyLanguage": "english"])
+        #expect(body == ["transcript": "Kaon ta."])
         #expect(request.value(forHTTPHeaderField: "X-App-Token") == "t")
     }
 

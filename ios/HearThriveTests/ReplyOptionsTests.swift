@@ -10,9 +10,9 @@ struct ReplyOptionsTests {
         Simplification(simplified: "Come Tuesday at 3:30?", keyPoints: [], preservedTerms: ["Tuesday", "3:30"], suggestedReplies: replies)
     }
 
-    @Test func suggestedRepliesCantRepeatAQuickReplyInEitherLanguage() {
-        #expect(ReplyOptions.suggested(result(["Kaon ta later", "oo"]), source: source).isEmpty)
-        #expect(ReplyOptions.suggested(result(["Kaon ta later"]), source: source) == ["Kaon ta later"])
+    @Test func suggestedRepliesCantRepeatAQuickReply() {
+        #expect(ReplyOptions.suggested(result(["Maybe later", "no"]), source: source).isEmpty)
+        #expect(ReplyOptions.suggested(result(["Maybe later"]), source: source) == ["Maybe later"])
     }
 
     @Test func aSectionShowsAtMostFive() {
@@ -28,14 +28,12 @@ struct ReplyOptionsTests {
         #expect(ReadOutcome.noText.spokenText(helpLevel: .simple) == nil)
     }
 
-    @Test func lensRepliesFollowTheLanguage() {
-        #expect(LensContent.replies(in: .cebuano).map(\.spoken) == ["Oo", "Dili", "Pwede usbon?"])
-        #expect(LensContent.replies(in: .english).map(\.label) == ["Yes", "No", "Say it again"])
+    @Test func lensRepliesHaveShortLabels() {
+        #expect(LensContent.replies.map(\.label) == ["Yes", "No", "Say it again"])
     }
 
     @Test func fixedRepliesStayInTheSameOrder() {
-        #expect(ReplyOptions.quick(in: .english) == ["Yes", "No", "I don't know", "Please say it again"])
-        #expect(ReplyOptions.quick(in: .cebuano) == ["Oo", "Dili", "Ambot", "Pwede usbon?"])
+        #expect(ReplyOptions.quick == ["Yes", "No", "I don't know", "Please say it again"])
     }
 
     @Test func keepsSuggestedRepliesThatPassTheChecks() {

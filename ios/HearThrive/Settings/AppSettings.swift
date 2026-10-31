@@ -16,13 +16,6 @@ enum AppSettings {
     /// How much help: exact words only, key words, or simpler sentences (`HelpLevel`).
     static let helpLevelKey = "helpLevel"
 
-    /// Which language replies are offered in (`ReplyLanguage`).
-    static let replyLanguageKey = "replyLanguage"
-
-    static var replyLanguage: ReplyLanguage {
-        UserDefaults.standard.string(forKey: replyLanguageKey).flatMap(ReplyLanguage.init) ?? .english
-    }
-
     /// Whether each response section is open. Both start open, and the choice is remembered.
     static let quickResponsesOpenKey = "quickResponsesOpen"
     static let suggestedResponsesOpenKey = "suggestedResponsesOpen"
