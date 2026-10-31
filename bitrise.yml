@@ -1,43 +1,157 @@
-format_version: "13"
-default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
-project_type: ios
-
-meta:
-  bitrise.io:
-    stack: osx-xcode-27.2.x
-
-# No trigger_map: builds start only by hand, so they don't spend credits on every push.
-workflows:
-  adhoc-install:
-    summary: Build an Ad Hoc HearThrive and publish a private install link.
+# A copy of the config stored on Bitrise, which is the one builds use. Change both together.
+# Every workflow starts by hand: there are no triggers, so pushes and pull requests spend no credits.
+app:
     envs:
-    - BITRISE_PROJECT_PATH: ios/HearThrive.xcodeproj
-    - BITRISE_SCHEME: HearThrive
-    steps:
-    - activate-ssh-key@4:
-        run_if: '{{getenv "SSH_RSA_PRIVATE_KEY" | ne ""}}'
-    - git-clone@8: {}
-    - script@1:
-        title: Write Secrets.xcconfig from Bitrise secrets
-        inputs:
-        - content: |-
-            #!/usr/bin/env bash
-            set -euo pipefail
-            : "${HT_BACKEND_BASE_URL:?Add the HT_BACKEND_BASE_URL secret}"
-            : "${HT_APP_TOKEN:?Add the HT_APP_TOKEN secret}"
-            : "${HT_DEVELOPMENT_TEAM:?Add the HT_DEVELOPMENT_TEAM secret}"
-            # xcconfig reads // as a comment, so the URL needs the $() trick.
-            url="$(printf '%s' "$HT_BACKEND_BASE_URL" | sed 's#://#:/$()/#')"
-            {
-              printf 'BACKEND_BASE_URL = %s\n' "$url"
-              printf 'APP_TOKEN = %s\n' "$HT_APP_TOKEN"
-              printf 'DEVELOPMENT_TEAM = %s\n' "$HT_DEVELOPMENT_TEAM"
-            } > ios/Config/Secrets.xcconfig
-    - xcode-archive@6:
-        inputs:
-        - project_path: $BITRISE_PROJECT_PATH
-        - scheme: $BITRISE_SCHEME
-        - configuration: Release
-        - distribution_method: ad-hoc
-        - automatic_code_signing: api-key
-    - deploy-to-bitrise-io@2: {}
+        - TEST_SHARD_COUNT: 2
+        - BITRISE_PROJECT_PATH: ios/HearThrive.xcodeproj
+          opts:
+            is_expand: false
+        - BITRISE_SCHEME: HearThrive
+          opts:
+            is_expand: false
+        - BITRISE_DISTRIBUTION_METHOD: ad-hoc
+          opts:
+            is_expand: false
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+format_version: "26"
+meta:
+    bitrise.io:
+        machine_type_id: g2.mac.medium
+        stack: osx-xcode-27.2.x
+pipelines:
+    run_tests:
+        workflows:
+            build_for_testing: {}
+            test_without_building:
+                depends_on:
+                    - build_for_testing
+                parallel: $TEST_SHARD_COUNT
+project_type: ios
+workflows:
+    adhoc-install:
+        steps:
+            - activate-ssh-key@4:
+                run_if: '{{getenv "SSH_RSA_PRIVATE_KEY" | ne ""}}'
+            - git-clone@8: {}
+            - script@1:
+                inputs:
+                    - content: |-
+                        #!/usr/bin/env bash
+                        set -euo pipefail
+                        : "${HT_BACKEND_BASE_URL:?Add the HT_BACKEND_BASE_URL secret}"
+                        : "${HT_APP_TOKEN:?Add the HT_APP_TOKEN secret}"
+                        : "${HT_DEVELOPMENT_TEAM:?Add the HT_DEVELOPMENT_TEAM secret}"
+                        # xcconfig reads // as a comment, so the URL needs the $() trick.
+                        url="$(printf '%s' "$HT_BACKEND_BASE_URL" | sed 's#://#:/$()/#')"
+                        {
+                          printf 'BACKEND_BASE_URL = %s\n' "$url"
+                          printf 'APP_TOKEN = %s\n' "$HT_APP_TOKEN"
+                          printf 'DEVELOPMENT_TEAM = %s\n' "$HT_DEVELOPMENT_TEAM"
+                        } > ios/Config/Secrets.xcconfig
+                title: Write Secrets.xcconfig from Bitrise secrets
+            - xcode-archive@6:
+                inputs:
+                    - project_path: $BITRISE_PROJECT_PATH
+                    - scheme: $BITRISE_SCHEME
+                    - configuration: Release
+                    - distribution_method: ad-hoc
+                    - automatic_code_signing: api-key
+            - deploy-to-bitrise-io@2: {}
+        summary: Build an Ad Hoc HearThrive and publish a private install link.
+    archive_and_export_app:
+        description: The workflow will first clone your Git repository, cache and install your project's dependencies if any, run your Xcode tests, export an IPA file from the project and save it.
+        steps:
+            - git-clone@8: {}
+            - xcode-test@6:
+                inputs:
+                    - project_path: $BITRISE_PROJECT_PATH
+                    - scheme: $BITRISE_SCHEME
+                    - test_repetition_mode: retry_on_failure
+                    - cache_level: none
+            - xcode-archive@6:
+                inputs:
+                    - project_path: $BITRISE_PROJECT_PATH
+                    - scheme: $BITRISE_SCHEME
+                    - distribution_method: $BITRISE_DISTRIBUTION_METHOD
+                    - automatic_code_signing: api-key
+            - deploy-to-bitrise-io@2: {}
+        summary: Run your Xcode tests and create an IPA file to install your app on a device or share it with your team.
+    build_for_testing:
+        steps:
+            - git-clone@8: {}
+            - restore-spm-cache@3: {}
+            - xcode-build-for-test@3:
+                inputs:
+                    - project_path: $BITRISE_PROJECT_PATH
+                    - scheme: $BITRISE_SCHEME
+                    - destination: generic/platform=iOS Simulator
+                    - cache_level: none
+            - save-spm-cache@1: {}
+            - xcode-test-shard-calculation@0:
+                inputs:
+                    - shard_count: $TEST_SHARD_COUNT
+                    - product_path: $BITRISE_XCTESTRUN_FILE_PATH
+            - deploy-to-bitrise-io@2:
+                inputs:
+                    - pipeline_intermediate_files: |-
+                        BITRISE_TEST_SHARDS_PATH
+                        BITRISE_TEST_BUNDLE_PATH
+    run_tests:
+        description: The workflow will first clone your Git repository, cache and install your project's dependencies if any, run your Xcode tests and save the test results.
+        steps:
+            - git-clone@8: {}
+            - restore-spm-cache@3: {}
+            - xcode-test@6:
+                inputs:
+                    - project_path: $BITRISE_PROJECT_PATH
+                    - scheme: $BITRISE_SCHEME
+                    - test_repetition_mode: retry_on_failure
+                    - cache_level: none
+            - save-spm-cache@1: {}
+            - deploy-to-bitrise-io@2: {}
+        summary: Run your Xcode tests and get the test report. Starts by hand.
+    test_without_building:
+        steps:
+            - pull-intermediate-files@1: {}
+            - xcode-test-without-building@0:
+                inputs:
+                    - only_testing: $BITRISE_TEST_SHARDS_PATH/$BITRISE_IO_PARALLEL_INDEX
+                    - xctestrun: $BITRISE_TEST_BUNDLE_PATH/all_tests.xctestrun
+    testflight-internal:
+        steps:
+            - activate-ssh-key@4:
+                run_if: '{{getenv "SSH_RSA_PRIVATE_KEY" | ne ""}}'
+            - git-clone@8: {}
+            - script@1:
+                inputs:
+                    - content: |-
+                        #!/usr/bin/env bash
+                        set -euo pipefail
+                        : "${HT_BACKEND_BASE_URL:?Add the HT_BACKEND_BASE_URL secret}"
+                        : "${HT_APP_TOKEN:?Add the HT_APP_TOKEN secret}"
+                        : "${HT_DEVELOPMENT_TEAM:?Add the HT_DEVELOPMENT_TEAM secret}"
+                        # xcconfig reads // as a comment, so the URL needs the $() trick.
+                        url="$(printf '%s' "$HT_BACKEND_BASE_URL" | sed 's#://#:/$()/#')"
+                        {
+                          printf 'BACKEND_BASE_URL = %s\n' "$url"
+                          printf 'APP_TOKEN = %s\n' "$HT_APP_TOKEN"
+                          printf 'DEVELOPMENT_TEAM = %s\n' "$HT_DEVELOPMENT_TEAM"
+                        } > ios/Config/Secrets.xcconfig
+                title: Write Secrets.xcconfig from Bitrise secrets
+            - xcode-archive@6:
+                inputs:
+                    - project_path: $BITRISE_PROJECT_PATH
+                    - scheme: $BITRISE_SCHEME
+                    - configuration: Release
+                    - distribution_method: app-store
+                    - automatic_code_signing: api-key
+                    - testflight_internal_testing_only: "yes"
+                    - xcconfig_content: |-
+                        COMPILER_INDEX_STORE_ENABLE = NO
+                        CURRENT_PROJECT_VERSION = $BITRISE_BUILD_NUMBER
+                        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
+            - deploy-to-bitrise-io@2:
+                inputs:
+                    - is_enable_public_page: "false"
+            - deploy-to-itunesconnect-application-loader@2: {}
+        summary: Build HearThrive and upload it to TestFlight for internal testers only. Starts by hand.
