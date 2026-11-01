@@ -1,20 +1,19 @@
 import SwiftUI
 import UIKit
 
-/// HearThrive "Forest" design system: one set of tokens, light and dark.
+/// HearThrive design system: iOS system colors, type and controls, with a green accent. One set of tokens,
+/// light and dark.
 enum HT {
     enum Palette {
-        static let background = Color(light: 0xF4F8F5, dark: 0x0E1A13)
-        static let surface = Color(light: 0xFFFFFF, dark: 0x16261C)
-        static let surfaceBorder = Color(light: 0xC9D8CE, dark: 0x2F4A3A)
-        static let textPrimary = Color(light: 0x0E1A13, dark: 0xE8F3EC)
+        static let background = Color(uiColor: .systemGroupedBackground)
+        static let surface = Color(uiColor: .secondarySystemGroupedBackground)
+        static let textPrimary = Color(uiColor: .label)
         /// Verbatim transcript text: slightly softer than primary so the paraphrase stands out.
-        static let textVerbatim = Color(light: 0x2B3A31, dark: 0xD3E2D8)
-        static let textMuted = Color(light: 0x4A5E52, dark: 0x9DB5A6)
+        static let textVerbatim = Color(light: 0x2C2C2E, dark: 0xD1D1D6)
+        /// Darker than the system's secondary label, which is below 4.5:1 contrast.
+        static let textMuted = Color(light: 0x5C5C61, dark: 0xAEAEB2)
         static let accent = Color(light: 0x1F6B3A, dark: 0x6EE7A0)
         static let onAccent = Color(light: 0xFFFFFF, dark: 0x0E1A13)
-        /// Tinted fill for the main action card, so it reads as tappable.
-        static let actionFill = Color(light: 0xDDEFE3, dark: 0x173A26)
         static let paraphraseFill = Color(light: 0xE6F4EA, dark: 0x12301F)
         static let warningFill = Color(light: 0xFFF4D6, dark: 0x3A3114)
         /// The simulated glasses view: light from the display over a camera scene. The same in light and dark mode,
@@ -30,9 +29,9 @@ enum HT {
     }
 
     enum Radius {
-        static let control: CGFloat = 16
-        static let card: CGFloat = 24
-        static let panel: CGFloat = 28
+        static let control: CGFloat = 14
+        /// Matches the iOS grouped list.
+        static let card: CGFloat = 26
     }
 
     enum Spacing {
@@ -50,46 +49,84 @@ enum HT {
 
 // MARK: - Typography
 
-/// Atkinson Hyperlegible Next, bundled as static instances (SIL OFL, see Resources/Fonts/OFL.txt).
-enum HTWeight: String {
-    case regular = "Regular", semibold = "SemiBold", bold = "Bold", extraBold = "ExtraBold"
+/// The system font (San Francisco), at sizes a little larger than the iOS defaults.
+enum HTWeight {
+    case regular, semibold, bold, extraBold
 
-    var postScriptName: String { "AtkinsonHyperlegibleNext-\(rawValue)" }
+    var fontWeight: Font.Weight {
+        switch self {
+        case .regular: .regular
+        case .semibold: .medium
+        case .bold: .semibold
+        case .extraBold: .bold
+        }
+    }
 }
 
 extension Font {
-    /// Custom font that still scales with Dynamic Type via `relativeTo`.
+    /// System font that still scales with Dynamic Type via `relativeTo`.
     static func ht(_ size: CGFloat, _ weight: HTWeight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom(weight.postScriptName, size: size, relativeTo: style)
+        .system(size: UIFontMetrics(forTextStyle: style.uiKitStyle).scaledValue(for: size), weight: weight.fontWeight)
+    }
+}
+
+private extension Font.TextStyle {
+    var uiKitStyle: UIFont.TextStyle {
+        switch self {
+        case .largeTitle: .largeTitle
+        case .title: .title1
+        case .title2: .title2
+        case .title3: .title3
+        case .headline: .headline
+        case .subheadline: .subheadline
+        case .callout: .callout
+        case .footnote: .footnote
+        case .caption: .caption1
+        case .caption2: .caption2
+        default: .body
+        }
     }
 }
 
 // MARK: - Components
 
-struct HTPrimaryButtonStyle: ButtonStyle {
-    var height: CGFloat = 64
+/// The system's filled capsule button, full width and taller than the default.
+struct HTPrimaryButtonStyle: PrimitiveButtonStyle {
+    var height: CGFloat = 60
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.ht(21, .extraBold, relativeTo: .title3))
-            .foregroundStyle(HT.Palette.onAccent)
-            .frame(maxWidth: .infinity, minHeight: height)
-            .background(HT.Palette.accent, in: RoundedRectangle(cornerRadius: 20))
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+        Button(action: configuration.trigger) {
+            configuration.label
+                .font(.ht(19, .bold, relativeTo: .title3))
+                .foregroundStyle(HT.Palette.onAccent)
+                .frame(maxWidth: .infinity, minHeight: height)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .tint(HT.Palette.accent)
     }
 }
 
-struct HTSecondaryButtonStyle: ButtonStyle {
+/// The system's tinted capsule button, full width.
+struct HTSecondaryButtonStyle: PrimitiveButtonStyle {
+    var height: CGFloat = 48
+
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.ht(17, .semibold, relativeTo: .body))
-            .foregroundStyle(HT.Palette.textPrimary)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(HT.Palette.surfaceBorder))
-            .opacity(configuration.isPressed ? 0.8 : 1)
+        Button(action: configuration.trigger) {
+            configuration.label
+                .font(.ht(17, .bold, relativeTo: .body))
+                .frame(maxWidth: .infinity, minHeight: height)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .tint(HT.Palette.accent)
+    }
+}
+
+extension View {
+    /// A card with the same shape and fill as a section of an iOS grouped list. No border.
+    func htCard(_ fill: Color = HT.Palette.surface) -> some View {
+        background(fill, in: RoundedRectangle(cornerRadius: HT.Radius.card, style: .continuous))
     }
 }
 
@@ -133,33 +170,5 @@ private extension UIColor {
             blue: CGFloat(hex & 0xFF) / 255,
             alpha: 1
         )
-    }
-}
-
-/// A row of large choice buttons. Used for help level and reading speed.
-struct HTSegmentedPicker<Option: Identifiable & Hashable>: View {
-    let label: String
-    let options: [Option]
-    @Binding var selection: Option
-    let title: (Option) -> String
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(options) { option in
-                let selected = option == selection
-                Button(title(option)) { selection = option }
-                    .font(.ht(17, .bold, relativeTo: .body))
-                    .foregroundStyle(selected ? HT.Palette.onAccent : HT.Palette.textPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(selected ? HT.Palette.accent : .clear, in: RoundedRectangle(cornerRadius: 12))
-                    .contentShape(Rectangle())
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-        .padding(6)
-        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.control))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.control).stroke(HT.Palette.surfaceBorder))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(label)
     }
 }

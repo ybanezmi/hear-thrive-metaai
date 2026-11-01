@@ -22,7 +22,7 @@ SwiftUI app. Project-wide brief and shared rules are in `../CLAUDE.md`.
 - **Concurrency:** Code that runs on audio or system threads (taps, callbacks) lives in `nonisolated` helpers or `@unchecked Sendable` types that hold no actor state.
 - **Pure logic:** Keep validation and presentation logic in plain structs or enums, out of views, so it can be unit-tested (`SimplificationValidator`, `ParaphrasePresentation`, `TranscriptBuffer`).
 - **Design system:**
-  - Use the `HT` tokens and `Font.ht(_:_:relativeTo:)`. No raw colors, system fonts or magic numbers in views.
+  - Look native: system controls, a navigation bar, and `Form` for settings. Use the `HT` tokens, `Font.ht(_:_:relativeTo:)` (the system font) and `htCard()`. No raw colors or magic numbers in views.
   - Every new color needs a light and a dark value.
 - **Accessibility is required:**
   - Primary actions are at least `HT.minTouch` (56pt) tall.

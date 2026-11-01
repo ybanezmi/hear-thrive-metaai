@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// A standard iOS grouped list, in the system's own type and controls.
 struct SettingsView: View {
     @AppStorage(AppSettings.offlineModeKey) private var offlineMode = false
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
@@ -15,108 +16,120 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: HT.Spacing.section) {
-                    helpCard
-                    speedCard
-                    appearanceCard
-                    offlineCard
-                    glassesCard
-                    glassesViewCard
-                    howItWorks
-                    #if DEBUG
-                    usageRow
-                    #endif
-                }
-                .padding(.horizontal, HT.Spacing.screen)
-                .padding(.vertical, 16)
-                .frame(maxWidth: 700)
-                .frame(maxWidth: .infinity)
+            Form {
+                helpSection
+                speedSection
+                appearanceSection
+                offlineSection
+                glassesSection
+                glassesViewSection
+                howItWorks
+                #if DEBUG
+                usageSection
+                #endif
             }
-            .background(HT.Palette.background.ignoresSafeArea())
-            .foregroundStyle(HT.Palette.textPrimary)
             .navigationTitle("Settings")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
-                        .font(.ht(17, .bold, relativeTo: .body))
                 }
             }
         }
     }
 
-    private var offlineCard: some View {
-        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
-            Toggle(isOn: $offlineMode) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Offline mode")
-                        .font(.ht(20, .bold, relativeTo: .title3))
-                    Text("Uses only this iPhone. Works without internet.")
-                        .font(.ht(17, relativeTo: .body))
-                        .foregroundStyle(HT.Palette.textMuted)
+    /// How much help Listen gives. Each choice says in one sentence what it does.
+    private var helpSection: some View {
+        Section("How much help") {
+            Picker("How much help", selection: $helpLevel) {
+                ForEach(HelpLevel.allCases) { level in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(level.title)
+                        Text(level.explanation)
+                            .font(.subheadline)
+                            .foregroundStyle(HT.Palette.textMuted)
+                    }
+                    .tag(level)
                 }
             }
-            .tint(HT.Palette.accent)
-            .frame(minHeight: HT.minTouch)
+            .pickerStyle(.inline)
+            .labelsHidden()
+        }
+    }
 
+    private var speedSection: some View {
+        Section {
+            Picker("Reading speed", selection: $readingSpeed) {
+                ForEach(ReadingSpeed.allCases) { speed in
+                    Text(speed.title).tag(speed)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } header: {
+            Text("Reading speed")
+        } footer: {
+            Text("How fast Read aloud speaks.")
+        }
+    }
+
+    private var appearanceSection: some View {
+        Section {
+            Picker("Appearance", selection: $appearance) {
+                ForEach(AppAppearance.allCases) { option in
+                    Text(option.title).tag(option)
+                }
+            }
+        } footer: {
+            Text("Choose what is easiest to read. Automatic follows your iPhone.")
+        }
+    }
+
+    private var offlineSection: some View {
+        Section {
+            Toggle("Offline mode", isOn: $offlineMode)
             if offlineMode && !OnDeviceSimplifier.isAvailable {
                 Text("Simpler words offline need Apple Intelligence. You can turn it on in the Settings app. Until then, you'll see the exact words.")
-                    .font(.ht(17, relativeTo: .body))
-                    .padding(14)
-                    .background(HT.Palette.warningFill, in: RoundedRectangle(cornerRadius: HT.Radius.control))
+                    .listRowBackground(HT.Palette.warningFill)
             }
+        } footer: {
+            Text("Uses only this iPhone. Works without internet.")
         }
-        .padding(20)
-        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
     }
 
     /// Connect Meta glasses for "Read text aloud". The switch hides every glasses prompt.
-    private var glassesCard: some View {
-        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
-            Toggle(isOn: $glassesEnabled) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Meta glasses")
-                        .font(.ht(20, .bold, relativeTo: .title3))
-                    Text("Read signs, menus and letters through your glasses.")
-                        .font(.ht(17, relativeTo: .body))
-                        .foregroundStyle(HT.Palette.textMuted)
-                }
-            }
-            .tint(HT.Palette.accent)
-            .frame(minHeight: HT.minTouch)
-
+    private var glassesSection: some View {
+        Section {
+            Toggle("Meta glasses", isOn: $glassesEnabled)
             if glassesEnabled {
                 Text(glassesStatusText)
-                    .font(.ht(17, .semibold, relativeTo: .body))
                 switch glasses.status {
                 case .notConnected:
                     Button("Connect glasses") { Task { await glasses.connect() } }
-                        .buttonStyle(HTPrimaryButtonStyle(height: HT.minTouch))
-                    Text("The Meta AI app will open so you can approve HearThrive.")
-                        .font(.ht(17, relativeTo: .body))
-                        .foregroundStyle(HT.Palette.textMuted)
                 case .connected where glasses.cameraAllowed != true:
                     Button("Allow the camera") { Task { await glasses.allowCamera() } }
-                        .buttonStyle(HTPrimaryButtonStyle(height: HT.minTouch))
-                    Text("The Meta AI app will open so you can allow the glasses camera.")
-                        .font(.ht(17, relativeTo: .body))
-                        .foregroundStyle(HT.Palette.textMuted)
                 case .connected:
                     Button("Disconnect glasses") { Task { await glasses.disconnect() } }
-                        .buttonStyle(HTSecondaryButtonStyle())
                 case .off, .unavailable, .connecting:
                     EmptyView()
                 }
-                Text("Photos are sent to Meta Muse Spark to read, and never saved.")
-                    .font(.ht(17, relativeTo: .body))
-                    .foregroundStyle(HT.Palette.textMuted)
             }
+        } footer: {
+            Text(glassesFooter)
         }
-        .padding(20)
-        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
         .task(id: glasses.status) { await glasses.refreshCameraPermission() }
+    }
+
+    private var glassesFooter: String {
+        guard glassesEnabled else { return "Read signs, menus and letters through your glasses." }
+        let privacy = "Photos are sent to Meta Muse Spark to read, and never saved."
+        switch glasses.status {
+        case .notConnected:
+            return "The Meta AI app will open so you can approve HearThrive. \(privacy)"
+        case .connected where glasses.cameraAllowed != true:
+            return "The Meta AI app will open so you can allow the glasses camera. \(privacy)"
+        default:
+            return privacy
+        }
     }
 
     private var glassesStatusText: String {
@@ -130,12 +143,20 @@ struct SettingsView: View {
         }
     }
 
+    /// The simulated glasses view. Off means no button for it on Listen.
+    private var glassesViewSection: some View {
+        Section {
+            Toggle("Glasses view", isOn: $glassesView)
+        } footer: {
+            Text("Adds a button under More on Listen. It shows what a glasses display could show. A simulated concept.")
+        }
+    }
+
     /// Says plainly which models do the work in each mode.
     private var howItWorks: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HTSectionLabel(text: offlineMode ? "Offline: on this iPhone" : "Online: Meta models")
+        Section(offlineMode ? "Offline: on this iPhone" : "Online: Meta models") {
             ForEach(offlineMode ? Self.offlineSteps : Self.onlineSteps, id: \.self) { step in
-                Text(step).font(.ht(17, relativeTo: .body))
+                Text(step)
             }
         }
     }
@@ -150,109 +171,14 @@ struct SettingsView: View {
         "Simpler words: Apple Intelligence on this iPhone.",
     ]
 
-    /// The simulated glasses view. Off means no button for it on Listen.
-    private var glassesViewCard: some View {
-        Toggle(isOn: $glassesView) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Glasses view")
-                    .font(.ht(20, .bold, relativeTo: .title3))
-                Text("Adds a button under More on Listen. It shows what a glasses display could show. A simulated concept.")
-                    .font(.ht(17, relativeTo: .body))
-                    .foregroundStyle(HT.Palette.textMuted)
-            }
-        }
-        .tint(HT.Palette.accent)
-        .frame(minHeight: HT.minTouch)
-        .padding(20)
-        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
-    }
-
-    /// How much help Listen gives. Each choice says in one sentence what it does.
-    private var helpCard: some View {
-        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
-            Text("How much help")
-                .font(.ht(20, .bold, relativeTo: .title3))
-                .accessibilityAddTraits(.isHeader)
-            ForEach(HelpLevel.allCases) { level in
-                let selected = level == helpLevel
-                Button {
-                    helpLevel = level
-                } label: {
-                    HStack(spacing: HT.Spacing.inner) {
-                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                            .font(.ht(24, .semibold))
-                            .foregroundStyle(selected ? HT.Palette.accent : HT.Palette.textMuted)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(level.title)
-                                .font(.ht(19, .bold, relativeTo: .body))
-                            Text(level.explanation)
-                                .font(.ht(17, relativeTo: .body))
-                                .foregroundStyle(HT.Palette.textMuted)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .padding(14)
-                    .frame(minHeight: HT.minTouch)
-                    .background(selected ? HT.Palette.paraphraseFill : HT.Palette.background, in: RoundedRectangle(cornerRadius: HT.Radius.control))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: HT.Radius.control)
-                            .stroke(selected ? HT.Palette.accent : HT.Palette.surfaceBorder, lineWidth: selected ? 2 : 1)
-                    )
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-        .padding(20)
-        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
-    }
-
-    private var appearanceCard: some View {
-        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
-            Text("Appearance")
-                .font(.ht(20, .bold, relativeTo: .title3))
-                .accessibilityAddTraits(.isHeader)
-            Text("Choose what is easiest to read. Automatic follows your iPhone.")
-                .font(.ht(17, relativeTo: .body))
-                .foregroundStyle(HT.Palette.textMuted)
-            HTSegmentedPicker(label: "Appearance", options: AppAppearance.allCases, selection: $appearance, title: \.title)
-        }
-        .padding(20)
-        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
-    }
-
-    private var speedCard: some View {
-        VStack(alignment: .leading, spacing: HT.Spacing.inner) {
-            Text("Reading speed")
-                .font(.ht(20, .bold, relativeTo: .title3))
-                .accessibilityAddTraits(.isHeader)
-            Text("How fast Read aloud speaks.")
-                .font(.ht(17, relativeTo: .body))
-                .foregroundStyle(HT.Palette.textMuted)
-            HTSegmentedPicker(label: "Reading speed", options: ReadingSpeed.allCases, selection: $readingSpeed, title: \.title)
-        }
-        .padding(20)
-        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
-    }
-
     #if DEBUG
     /// Developer aid: today's estimated Meta spend from the Worker's /budget.
-    private var usageRow: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HTSectionLabel(text: "Meta spend today (debug)")
+    private var usageSection: some View {
+        Section("Meta spend today (debug)") {
             if let budget {
                 Text("\(budget.spentUsd.formatted(.currency(code: "USD"))) of \(budget.budgetUsd.formatted(.currency(code: "USD")))")
-                    .font(.ht(17, .semibold, relativeTo: .body))
             } else {
                 Text("Not available.")
-                    .font(.ht(17, relativeTo: .body))
                     .foregroundStyle(HT.Palette.textMuted)
             }
         }

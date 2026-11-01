@@ -11,6 +11,7 @@ struct HearThriveApp: App {
         WindowGroup {
             ListenView()
                 .environment(glasses)
+                .tint(HT.Palette.accent)
                 .task(id: appearance) {
                     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
                     for window in scenes.flatMap(\.windows) {

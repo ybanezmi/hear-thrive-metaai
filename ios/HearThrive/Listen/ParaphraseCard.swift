@@ -60,8 +60,7 @@ struct ParaphraseCard: View {
                 .buttonStyle(HTSecondaryButtonStyle())
         }
         .padding(20)
-        .background(HT.Palette.paraphraseFill, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.accent, lineWidth: 2))
+        .htCard(HT.Palette.paraphraseFill)
     }
 }
 
@@ -77,7 +76,7 @@ private struct FlowChips: View {
                     .font(.ht(22 * textScale, .extraBold, relativeTo: .title3))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: 14))
+                    .background(HT.Palette.surface, in: Capsule())
             }
         }
     }

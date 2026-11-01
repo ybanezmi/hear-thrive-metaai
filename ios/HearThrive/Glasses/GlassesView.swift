@@ -187,7 +187,9 @@ struct GlassesModeView: View {
             nextStep
         }
         .padding(16)
-        .background(HT.Palette.lensPanel, in: RoundedRectangle(cornerRadius: HT.Radius.panel))
+        .background(HT.Palette.lensPanel, in: RoundedRectangle(cornerRadius: HT.Radius.card, style: .continuous))
+        // Over a camera scene, so the buttons use their dark colors even in light mode.
+        .environment(\.colorScheme, .dark)
         .padding(.horizontal, HT.Spacing.screen)
         .padding(.bottom, 8)
     }

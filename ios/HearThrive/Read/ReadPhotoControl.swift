@@ -35,7 +35,7 @@ struct ReadPhotoControl: View {
                     .font(.ht(19, .semibold, relativeTo: .body))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(20)
-                    .background(HT.Palette.warningFill, in: RoundedRectangle(cornerRadius: HT.Radius.card))
+                    .htCard(HT.Palette.warningFill)
                 if offerPhoneCamera && PhoneCameraPicker.isAvailable {
                     Button { start(withGlasses: false) } label: {
                         Label("Use the iPhone camera", systemImage: "camera.fill")
@@ -110,6 +110,6 @@ struct ReadPhotoControl: View {
         }
         .padding(.horizontal, 20)
         .frame(minHeight: HT.minTouch + 8)
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(HT.Palette.accent, lineWidth: 2))
+        .htCard()
     }
 }

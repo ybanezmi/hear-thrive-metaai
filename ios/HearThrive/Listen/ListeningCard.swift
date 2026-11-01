@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Forest listening card: one large tap target. A mic when idle, a live waveform while listening.
+/// Listening card: one large tap target. A mic when idle, a live waveform while listening.
 /// Once there are words, `compact` makes it a smaller "Listen more" row, so the next step stands out.
 struct ListeningCard: View {
     let state: LiveTranscriber.State
@@ -43,8 +43,7 @@ struct ListeningCard: View {
         }
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, minHeight: HT.minTouch + 16)
-        .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
+        .htCard()
     }
 
     private var fullLabel: some View {
@@ -63,11 +62,7 @@ struct ListeningCard: View {
             .frame(maxWidth: .infinity, minHeight: 150)
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
-            .background(HT.Palette.actionFill, in: RoundedRectangle(cornerRadius: HT.Radius.panel))
-            .overlay(
-                RoundedRectangle(cornerRadius: HT.Radius.panel)
-                    .stroke(isListening ? HT.Palette.accent : HT.Palette.surfaceBorder, lineWidth: isListening ? 3 : 1)
-            )
+            .htCard(isListening ? HT.Palette.paraphraseFill : HT.Palette.surface)
     }
 
     @ViewBuilder

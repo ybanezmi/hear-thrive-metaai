@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Responses: large buttons that say a response out loud on the iPhone speaker, for the other person.
+/// Responses: large rows that say a response out loud on the iPhone speaker, for the other person.
 /// Tap to play, tap again to stop; starting another stops the one before (`Speaker.speak` does that).
 struct ReplySection: View {
     let suggested: [String]
@@ -23,11 +23,11 @@ struct ReplySection: View {
                 showingTyping = true
             } label: {
                 Label("Type your own response", systemImage: "keyboard")
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(TypeResponseButtonStyle())
+            .buttonStyle(HTSecondaryButtonStyle(height: HT.minTouch))
             if !typedResponse.isEmpty {
                 ReplyButton(reply: typedResponse, speaker: speaker)
+                    .htRows()
             }
             // Always the same replies, in the same places, so they're found by habit.
             ResponseGroup(
@@ -74,8 +74,10 @@ private struct ResponseGroup: View {
                     Image(systemName: systemImage)
                     Text(title)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(isOpen ? "Hide" : "Show")
-                    Image(systemName: isOpen ? "chevron.up" : "chevron.down")
+                    Image(systemName: "chevron.right")
+                        .font(.ht(15, .bold, relativeTo: .footnote))
+                        .foregroundStyle(HT.Palette.textMuted)
+                        .rotationEffect(.degrees(isOpen ? 90 : 0))
                 }
                 .font(.ht(19, .bold, relativeTo: .headline))
                 .foregroundStyle(HT.Palette.textPrimary)
@@ -93,9 +95,15 @@ private struct ResponseGroup: View {
                         .font(.ht(15, relativeTo: .footnote))
                         .foregroundStyle(HT.Palette.textMuted)
                 }
-                ForEach(replies, id: \.self) { reply in
-                    ReplyButton(reply: reply, speaker: speaker)
+                VStack(spacing: 0) {
+                    ForEach(replies, id: \.self) { reply in
+                        ReplyButton(reply: reply, speaker: speaker)
+                        if reply != replies.last {
+                            Divider().padding(.leading, 52)
+                        }
+                    }
                 }
+                .htRows()
             }
         }
         .padding(.top, 4)
@@ -120,6 +128,8 @@ private struct ReplyButton: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.2.fill")
+                    .foregroundStyle(isPlaying ? HT.Palette.onAccent : HT.Palette.accent)
+                    .frame(width: 24)
                     .accessibilityHidden(true)
                 Text(reply)
                     .multilineTextAlignment(.leading)
@@ -163,8 +173,7 @@ private struct TypeResponseSheet: View {
                 // English autocorrect would "fix" Cebuano words.
                 .autocorrectionDisabled()
                 .padding(16)
-                .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-                .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.accent, lineWidth: 2))
+                .htCard()
                 Button {
                     if isPlaying {
                         speaker.stop()
@@ -176,7 +185,6 @@ private struct TypeResponseSheet: View {
                 }
                 .buttonStyle(HTPrimaryButtonStyle())
                 .disabled(trimmed.isEmpty)
-                .opacity(trimmed.isEmpty ? 0.5 : 1)
                 Spacer(minLength: 0)
             }
             .padding(HT.Spacing.screen)
@@ -191,12 +199,10 @@ private struct TypeResponseSheet: View {
                         text = ""
                         isFocused = true
                     }
-                    .font(.ht(17, .bold, relativeTo: .body))
                     .disabled(text.isEmpty)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
-                        .font(.ht(17, .bold, relativeTo: .body))
                 }
             }
         }
@@ -208,33 +214,26 @@ private struct TypeResponseSheet: View {
     }
 }
 
+/// A row in a grouped list. It highlights when pressed, and fills while it plays.
 private struct ReplyButtonStyle: ButtonStyle {
     let isPlaying: Bool
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.ht(22, .bold, relativeTo: .title3))
+            .font(.ht(20, .semibold, relativeTo: .title3))
             .foregroundStyle(isPlaying ? HT.Palette.onAccent : HT.Palette.textPrimary)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: HT.minTouch + 8)
-            .background(isPlaying ? HT.Palette.accent : HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.control))
-            .overlay(RoundedRectangle(cornerRadius: HT.Radius.control).stroke(HT.Palette.accent, lineWidth: 2))
-            .opacity(configuration.isPressed ? 0.85 : 1)
+            .frame(maxWidth: .infinity, minHeight: HT.minTouch + 4)
+            .background(isPlaying ? HT.Palette.accent : .clear)
+            .overlay(configuration.isPressed ? Color(uiColor: .systemFill) : .clear)
+            .contentShape(Rectangle())
     }
 }
 
-/// Stands out from the responses, because it's a different kind of action: it opens a place to type.
-private struct TypeResponseButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.ht(22, .extraBold, relativeTo: .title3))
-            .foregroundStyle(HT.Palette.textPrimary)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: HT.minTouch + 8)
-            .background(HT.Palette.actionFill, in: RoundedRectangle(cornerRadius: HT.Radius.control))
-            .overlay(RoundedRectangle(cornerRadius: HT.Radius.control).stroke(HT.Palette.accent, lineWidth: 3))
-            .opacity(configuration.isPressed ? 0.85 : 1)
+private extension View {
+    /// Rows share one card, as in an iOS grouped list.
+    func htRows() -> some View {
+        htCard().clipShape(RoundedRectangle(cornerRadius: HT.Radius.card, style: .continuous))
     }
 }

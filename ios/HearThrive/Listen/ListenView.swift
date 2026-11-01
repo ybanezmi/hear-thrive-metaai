@@ -19,6 +19,7 @@ struct ListenView: View {
     /// "Type their words instead" opens the exact-words box before anything is heard.
     @State private var showingTyping = false
     @State private var showingReplies = false
+    @State private var hasAppeared = false
     @AppStorage(AppSettings.glassesEnabledKey) private var glassesEnabled = false
     @Environment(DATGlassesCamera.self) private var glasses
 
@@ -79,9 +80,17 @@ struct ListenView: View {
     }
 
     private var phoneSide: some View {
+        NavigationStack {
+            listenScreen
+                .navigationTitle("HearThrive")
+                .navigationSubtitle(greeting)
+                .toolbar { toolbarButtons }
+        }
+    }
+
+    private var listenScreen: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: HT.Spacing.section) {
-                header
                 VStack(spacing: 8) {
                     ListeningCard(state: model.listeningState, level: model.level, compact: stage.listenIsSecondary) {
                         Task { await model.toggleListening() }
@@ -133,7 +142,7 @@ struct ListenView: View {
         // The scroll view's height already excludes the safe areas, the bottom bar and the keyboard.
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { visibleHeight = $0 }
         // The next step stays within thumb reach and doesn't move when the text grows.
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             bottomBar
         }
         .background(HT.Palette.background.ignoresSafeArea())
@@ -201,31 +210,34 @@ struct ListenView: View {
         }
     }
 
-    private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(greeting)
-                    .font(.ht(19, .semibold, relativeTo: .title3))
-                    .foregroundStyle(HT.Palette.textMuted)
-                Label {
-                    Text("Listen")
-                } icon: {
-                    Image(systemName: "ear")
-                        .foregroundStyle(HT.Palette.accent)
-                }
-                .font(.ht(34, .extraBold, relativeTo: .largeTitle))
-                .accessibilityAddTraits(.isHeader)
+    @ToolbarContentBuilder
+    private var toolbarButtons: some ToolbarContent {
+        ToolbarItem(placement: .largeTitle) {
+            HStack(spacing: 10) {
+                // Moves only for a reason: once on opening, and while it's listening.
+                Image(systemName: "ear.badge.waveform")
+                    .foregroundStyle(HT.Palette.accent)
+                    .symbolEffect(.bounce, value: reduceMotion ? false : hasAppeared)
+                    .symbolEffect(.variableColor.iterative, isActive: model.isListening && !reduceMotion)
+                    .accessibilityHidden(true)
+                Text("HearThrive")
             }
-            Spacer()
-            TextSizeButton(label: "A", size: 16, accessibility: "Smaller text") {
+            .font(.largeTitle.bold())
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+            .onAppear { hasAppeared = true }
+        }
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button("Smaller text", systemImage: "textformat.size.smaller") {
                 textScale = max(HT.textScaleRange.lowerBound, textScale - 0.15)
             }
-            TextSizeButton(label: "A", size: 24, accessibility: "Larger text") {
+            Button("Larger text", systemImage: "textformat.size.larger") {
                 textScale = min(HT.textScaleRange.upperBound, textScale + 0.15)
             }
-            HeaderIconButton(systemImage: "gearshape.fill", accessibility: "Settings") {
-                showingSettings = true
-            }
+        }
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        ToolbarItem(placement: .topBarTrailing) {
+            Button("Settings", systemImage: "gearshape") { showingSettings = true }
         }
     }
 
@@ -237,7 +249,6 @@ struct ListenView: View {
             SimplifyButton(model: model)
                 .padding(.horizontal, HT.Spacing.screen)
                 .padding(.vertical, 12)
-                .background(HT.Palette.background)
         case .simplifying:
             HStack(spacing: HT.Spacing.inner) {
                 Image(systemName: "list.number")
@@ -254,10 +265,9 @@ struct ListenView: View {
             }
             .padding(.horizontal, 20)
             .frame(minHeight: 64)
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(HT.Palette.accent, lineWidth: 2))
+            .htCard()
             .padding(.horizontal, HT.Spacing.screen)
             .padding(.vertical, 12)
-            .background(HT.Palette.background)
         case .ready, .listening, .done:
             EmptyView()
         }
@@ -288,7 +298,7 @@ struct ListenView: View {
                     .buttonStyle(HTSecondaryButtonStyle())
             }
             .padding(20)
-            .background(HT.Palette.warningFill, in: RoundedRectangle(cornerRadius: HT.Radius.card))
+            .htCard(HT.Palette.warningFill)
         }
     }
 
@@ -389,8 +399,7 @@ private struct TranscriptField: View {
                 // English autocorrect would "fix" Cebuano words, and predictions add keyboard load time.
                 .autocorrectionDisabled()
                 .padding(16)
-                .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: HT.Radius.card))
-                .overlay(RoundedRectangle(cornerRadius: HT.Radius.card).stroke(HT.Palette.surfaceBorder))
+                .htCard()
                 // The box is taller than the text, so a tap anywhere in it starts typing.
                 .contentShape(RoundedRectangle(cornerRadius: HT.Radius.card))
                 .onTapGesture { isFocused.wrappedValue = true }
@@ -411,44 +420,6 @@ private struct SimplifyButton: View {
         }
         .buttonStyle(HTPrimaryButtonStyle())
         .disabled(model.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-    }
-}
-
-private struct TextSizeButton: View {
-    let label: String
-    let size: CGFloat
-    let accessibility: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(label)
-                .font(.ht(size, .bold))
-                .frame(width: 48, height: 48)
-                .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(HT.Palette.surfaceBorder))
-        }
-        .foregroundStyle(HT.Palette.textPrimary)
-        .accessibilityLabel(accessibility)
-    }
-}
-
-/// Same size and style as the text-size buttons, with an icon.
-private struct HeaderIconButton: View {
-    let systemImage: String
-    let accessibility: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.ht(20, .bold))
-                .frame(width: 48, height: 48)
-                .background(HT.Palette.surface, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(HT.Palette.surfaceBorder))
-        }
-        .foregroundStyle(HT.Palette.textPrimary)
-        .accessibilityLabel(accessibility)
     }
 }
 
