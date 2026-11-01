@@ -9,6 +9,16 @@ packages:
   MWDAT:
     url: https://github.com/facebook/meta-wearables-dat-ios
     exactVersion: 1.0.1
+  # Kokoro-82M text-to-speech, on the device.
+  KokoroSwift:
+    url: https://github.com/mlalma/kokoro-ios
+    exactVersion: 1.0.11
+  MLXSwift:
+    url: https://github.com/ml-explore/mlx-swift
+    exactVersion: 0.30.2
+  MLXUtilsLibrary:
+    url: https://github.com/mlalma/MLXUtilsLibrary.git
+    exactVersion: 0.0.6
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -26,6 +36,11 @@ targets:
         product: MWDATCamera
       - package: MWDAT
         product: MWDATDisplay
+      - package: KokoroSwift
+        embed: true
+      - package: MLXSwift
+        product: MLX
+      - package: MLXUtilsLibrary
     configFiles:
       Debug: Config/Config.xcconfig
       Release: Config/Config.xcconfig

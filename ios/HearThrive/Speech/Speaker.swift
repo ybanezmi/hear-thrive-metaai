@@ -26,6 +26,15 @@ enum ReadingSpeed: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Kokoro's speed multiplier (1 is its natural pace).
+    var voiceSpeed: Float {
+        switch self {
+        case .slower: 0.7
+        case .slow: 0.85
+        case .normal: 1
+        }
+    }
+
     /// Silence after each sentence, in seconds. Time to take in one idea before the next.
     var pauseAfterSentence: TimeInterval {
         switch self {
@@ -36,7 +45,8 @@ enum ReadingSpeed: String, CaseIterable, Identifiable {
     }
 }
 
-/// On-device text-to-speech that reports when it's speaking, so the UI can offer Stop.
+/// On-device text-to-speech that reports when it's speaking, so the UI can offer Stop. Speaks with Kokoro,
+/// or the system voice when Kokoro can't, so speech never goes silent.
 @MainActor
 @Observable
 final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
@@ -49,10 +59,14 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     private var pending: Set<ObjectIdentifier> = []
     /// Bumped by every speak and stop, so speech whose audio session is still being set up doesn't start late.
     private var generation = 0
+    private let voice = KokoroVoice.shared
+    private var audioEngine: AVAudioEngine?
+    private var player: AVAudioPlayerNode?
 
     override init() {
         super.init()
         synthesizer.delegate = self
+        voice.prepare()
     }
 
     /// Where speech plays. Read aloud is for the wearer; a reply is for the other person.
@@ -81,20 +95,99 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
             await AudioSessionQueue.configure(for: output)
             // Stopped, or something else started, while the session was being set up.
             guard current == generation else { return }
-            for sentence in sentences {
-                let utterance = AVSpeechUtterance(string: sentence)
-                utterance.rate = speed.rate
-                utterance.postUtteranceDelay = speed.pauseAfterSentence
-                pending.insert(ObjectIdentifier(utterance))
-                synthesizer.speak(utterance)
+            await play(sentences, speed: speed, generation: current)
+        }
+    }
+
+    /// Kokoro, one sentence at a time. If it can't say a sentence, the system voice says the rest.
+    private func play(_ sentences: [String], speed: ReadingSpeed, generation current: Int) async {
+        for (index, sentence) in sentences.enumerated() {
+            let samples = await voice.samples(for: sentence, speed: speed.voiceSpeed)
+            guard current == generation else { return }
+            guard let samples, startPlayer(), let buffer = Self.buffer(samples) else {
+                speakWithSystemVoice(Array(sentences[index...]), speed: speed)
+                return
+            }
+            await playToEnd(buffer)
+            guard current == generation else { return }
+            if index < sentences.count - 1 {
+                try? await Task.sleep(for: .seconds(speed.pauseAfterSentence))
+                guard current == generation else { return }
             }
         }
+        stopPlayer()
+        isSpeaking = false
+        speakingText = nil
+        AudioSessionQueue.deactivate()
+    }
+
+    private func speakWithSystemVoice(_ sentences: [String], speed: ReadingSpeed) {
+        for sentence in sentences {
+            let utterance = AVSpeechUtterance(string: sentence)
+            utterance.rate = speed.rate
+            utterance.postUtteranceDelay = speed.pauseAfterSentence
+            pending.insert(ObjectIdentifier(utterance))
+            synthesizer.speak(utterance)
+        }
+    }
+
+    /// One engine per speak, because the audio session may have changed since the last one.
+    private func startPlayer() -> Bool {
+        if audioEngine != nil { return true }
+        guard let format = Self.format else { return false }
+        let engine = AVAudioEngine()
+        let node = AVAudioPlayerNode()
+        engine.attach(node)
+        engine.connect(node, to: engine.mainMixerNode, format: format)
+        do {
+            try engine.start()
+        } catch {
+            Self.log.error("audio engine failed: \(String(describing: error), privacy: .public)")
+            return false
+        }
+        node.play()
+        audioEngine = engine
+        player = node
+        return true
+    }
+
+    private func stopPlayer() {
+        player?.stop()
+        audioEngine?.stop()
+        player = nil
+        audioEngine = nil
+    }
+
+    /// Returns when the audio has played, or straight away once stopped.
+    private func playToEnd(_ buffer: AVAudioPCMBuffer) async {
+        guard let player else { return }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { _ in
+                done.resume()
+            }
+        }
+    }
+
+    private static let format = AVAudioFormat(standardFormatWithSampleRate: KokoroVoice.sampleRate, channels: 1)
+
+    private static func buffer(_ samples: [Float]) -> AVAudioPCMBuffer? {
+        guard
+            let format,
+            let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
+            let channel = buffer.floatChannelData?[0]
+        else { return nil }
+        buffer.frameLength = buffer.frameCapacity
+        samples.withUnsafeBufferPointer { source in
+            if let base = source.baseAddress { channel.update(from: base, count: source.count) }
+        }
+        return buffer
     }
 
     func stop() {
         generation += 1
         pending = []
         synthesizer.stopSpeaking(at: .immediate)
+        stopPlayer()
         isSpeaking = false
         speakingText = nil
     }

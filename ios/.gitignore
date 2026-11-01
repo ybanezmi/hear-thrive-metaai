@@ -8,3 +8,6 @@ DerivedData/
 # Per-user Xcode state
 xcuserdata/
 *.xcuserstate
+
+# Kokoro model files: too large for git (Apache 2.0, from Hugging Face).
+HearThrive/Resources/Kokoro/

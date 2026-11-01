@@ -12,6 +12,13 @@ struct ReadingSpeedTests {
         #expect(ReadingSpeed.normal.rate == AVSpeechUtteranceDefaultSpeechRate)
     }
 
+    @Test func slowerSpeedsSlowTheVoiceDown() {
+        let speeds = ReadingSpeed.allCases.map(\.voiceSpeed)
+        #expect(speeds == speeds.sorted())
+        #expect(speeds.allSatisfy { $0 > 0 && $0 <= 1 })
+        #expect(ReadingSpeed.normal.voiceSpeed == 1)
+    }
+
     @Test func storedValuesStayStable() {
         // Saved in AppStorage; renaming a case would reset the user's choice.
         #expect(ReadingSpeed.allCases.map(\.rawValue) == ["slower", "slow", "normal"])

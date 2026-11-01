@@ -45,7 +45,7 @@ Hackathon prototype. Not a medical device and not a clinical product.
 | SAM 3.1 | — | Skip. No real need |
 | Muse Glimmer | Open-weight 30B local multimodal LLM, distilled from Muse Spark. Not TTS. | Skip. Too large for iPhone; not needed |
 
-- **TTS:** No Meta TTS model. Use `AVSpeechSynthesizer` on the device.
+- **TTS:** No Meta TTS model. Use Kokoro-82M on the device, falling back to `AVSpeechSynthesizer`.
 - **Reasoning tokens:** Muse Spark always reasons, and those tokens bill as output. Set `reasoning_effort` low and leave a generous `max_tokens`.
 - **Before coding:** Confirm model IDs, pricing and rate limits at dev.meta.ai/docs/models. The pages disagree on versions 1.1, 1.2 and 1.3.
 
