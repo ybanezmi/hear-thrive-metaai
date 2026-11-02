@@ -10,6 +10,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.helpLevelKey) private var helpLevel: HelpLevel = .simple
     @AppStorage(AppSettings.readingSpeedKey) private var readingSpeed: ReadingSpeed = .slow
     @AppStorage(AppSettings.appearanceKey) private var appearance: AppAppearance = .system
+    @AppStorage(AppSettings.speechVoiceKey) private var speechVoice: SpeechVoice = .female
     #if DEBUG
     @State private var budget: BudgetStatus?
     #endif
@@ -19,6 +20,7 @@ struct SettingsView: View {
             Form {
                 helpSection
                 speedSection
+                voiceSection
                 appearanceSection
                 offlineSection
                 glassesSection
@@ -69,6 +71,22 @@ struct SettingsView: View {
             Text("Reading speed")
         } footer: {
             Text("How fast Read aloud speaks.")
+        }
+    }
+
+    private var voiceSection: some View {
+        Section {
+            Picker("Voice", selection: $speechVoice) {
+                ForEach(SpeechVoice.allCases) { voice in
+                    Text(voice.title).tag(voice)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } header: {
+            Text("Voice")
+        } footer: {
+            Text("Who reads aloud and says your responses.")
         }
     }
 

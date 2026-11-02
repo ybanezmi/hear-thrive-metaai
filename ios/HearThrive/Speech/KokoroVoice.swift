@@ -17,9 +17,9 @@ final class KokoroVoice: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.ginjikoibito.hearthrive.kokoro", qos: .userInitiated)
     private static let log = Logger(subsystem: "com.ginjikoibito.hearthrive", category: "KokoroVoice")
     #if !targetEnvironment(simulator)
-    private static let voiceName = "af_heart.npy"
     private var engine: KokoroTTS?
-    private var voice: MLXArray?
+    /// Every voice style in `voices.npz`, keyed like "af_heart.npy". Small, so all are kept.
+    private var styles: [String: MLXArray] = [:]
     private var didLoad = false
     /// iOS ends an app that uses the GPU in the background, so no work starts while it's there.
     private var isInBackground = false
@@ -50,13 +50,13 @@ final class KokoroVoice: @unchecked Sendable {
     }
 
     /// The sentence as mono audio at `sampleRate`, or nil if Kokoro can't say it.
-    func samples(for sentence: String, speed: Float) async -> [Float]? {
+    func samples(for sentence: String, speed: Float, voice: SpeechVoice) async -> [Float]? {
         #if targetEnvironment(simulator)
         return nil
         #else
         await withCheckedContinuation { done in
             queue.async {
-                done.resume(returning: self.generate(sentence, speed: speed))
+                done.resume(returning: self.generate(sentence, speed: speed, voice: voice))
             }
         }
         #endif
@@ -79,21 +79,21 @@ final class KokoroVoice: @unchecked Sendable {
             Self.log.error("model file unreadable")
             return
         }
-        guard let style = NpyzReader.read(fileFromPath: voices)?[Self.voiceName] else {
+        guard let all = NpyzReader.read(fileFromPath: voices), SpeechVoice.allCases.allSatisfy({ all["\($0.kokoroName).npy"] != nil }) else {
             Self.log.error("voice missing")
             return
         }
         GPU.set(cacheLimit: Self.gpuCacheBytes)
-        voice = style
+        styles = all
         engine = KokoroTTS(modelPath: model)
     }
 
-    private func generate(_ sentence: String, speed: Float) -> [Float]? {
+    private func generate(_ sentence: String, speed: Float, voice: SpeechVoice) -> [Float]? {
         guard !isInBackground else { return nil }
         loadIfNeeded()
-        guard let engine, let voice else { return nil }
+        guard let engine, let style = styles["\(voice.kokoroName).npy"] else { return nil }
         do {
-            return try engine.generateAudio(voice: voice, language: .enUS, text: sentence, speed: speed).0
+            return try engine.generateAudio(voice: style, language: .enUS, text: sentence, speed: speed).0
         } catch {
             Self.log.error("generation failed: \(String(describing: type(of: error)), privacy: .public)")
             return nil

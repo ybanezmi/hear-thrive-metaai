@@ -45,6 +45,45 @@ enum ReadingSpeed: String, CaseIterable, Identifiable {
     }
 }
 
+/// Whose voice reads aloud. Some people follow one voice more easily than another.
+enum SpeechVoice: String, CaseIterable, Identifiable {
+    case female, male
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .female: "Female"
+        case .male: "Male"
+        }
+    }
+
+    /// The Kokoro voice style in `voices.npz`, American English.
+    var kokoroName: String {
+        switch self {
+        case .female: "af_heart"
+        case .male: "am_michael"
+        }
+    }
+
+    var systemGender: AVSpeechSynthesisVoiceGender {
+        switch self {
+        case .female: .female
+        case .male: .male
+        }
+    }
+
+    /// The best installed English system voice of this gender, for when Kokoro can't speak.
+    /// nil leaves the choice to iOS.
+    var systemVoice: AVSpeechSynthesisVoice? {
+        let english = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") && $0.gender == systemGender }
+        let ranked = english.sorted {
+            ($0.language == "en-US" ? 1 : 0, $0.quality.rawValue) > ($1.language == "en-US" ? 1 : 0, $1.quality.rawValue)
+        }
+        return ranked.first
+    }
+}
+
 /// On-device text-to-speech that reports when it's speaking, so the UI can offer Stop. Speaks with Kokoro,
 /// or the system voice when Kokoro can't, so speech never goes silent.
 @MainActor
@@ -89,23 +128,24 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         let sentences = ParaphrasePresentation.sentences(text)
         guard !sentences.isEmpty else { return }
         let current = generation
+        let chosen = AppSettings.speechVoice
         isSpeaking = true
         speakingText = text
         Task {
             await AudioSessionQueue.configure(for: output)
             // Stopped, or something else started, while the session was being set up.
             guard current == generation else { return }
-            await play(sentences, speed: speed, generation: current)
+            await play(sentences, speed: speed, voice: chosen, generation: current)
         }
     }
 
     /// Kokoro, one sentence at a time. If it can't say a sentence, the system voice says the rest.
-    private func play(_ sentences: [String], speed: ReadingSpeed, generation current: Int) async {
+    private func play(_ sentences: [String], speed: ReadingSpeed, voice chosen: SpeechVoice, generation current: Int) async {
         for (index, sentence) in sentences.enumerated() {
-            let samples = await voice.samples(for: sentence, speed: speed.voiceSpeed)
+            let samples = await voice.samples(for: sentence, speed: speed.voiceSpeed, voice: chosen)
             guard current == generation else { return }
             guard let samples, startPlayer(), let buffer = Self.buffer(samples) else {
-                speakWithSystemVoice(Array(sentences[index...]), speed: speed)
+                speakWithSystemVoice(Array(sentences[index...]), speed: speed, voice: chosen)
                 return
             }
             await playToEnd(buffer)
@@ -121,9 +161,11 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         AudioSessionQueue.deactivate()
     }
 
-    private func speakWithSystemVoice(_ sentences: [String], speed: ReadingSpeed) {
+    private func speakWithSystemVoice(_ sentences: [String], speed: ReadingSpeed, voice chosen: SpeechVoice) {
+        let systemVoice = chosen.systemVoice
         for sentence in sentences {
             let utterance = AVSpeechUtterance(string: sentence)
+            utterance.voice = systemVoice
             utterance.rate = speed.rate
             utterance.postUtteranceDelay = speed.pauseAfterSentence
             pending.insert(ObjectIdentifier(utterance))

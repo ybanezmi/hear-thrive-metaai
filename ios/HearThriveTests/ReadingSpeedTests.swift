@@ -24,3 +24,16 @@ struct ReadingSpeedTests {
         #expect(ReadingSpeed.allCases.map(\.rawValue) == ["slower", "slow", "normal"])
     }
 }
+
+struct SpeechVoiceTests {
+    @Test func eachVoiceHasItsOwnKokoroStyleAndGender() {
+        #expect(SpeechVoice.allCases.map(\.kokoroName) == ["af_heart", "am_michael"])
+        #expect(SpeechVoice.male.systemGender == .male)
+        #expect(SpeechVoice.female.systemGender == .female)
+    }
+
+    @Test func storedValuesStayStable() {
+        // Saved in AppStorage; renaming a case would reset the user's choice.
+        #expect(SpeechVoice.allCases.map(\.rawValue) == ["female", "male"])
+    }
+}

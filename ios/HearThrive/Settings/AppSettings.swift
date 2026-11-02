@@ -29,6 +29,13 @@ enum AppSettings {
     /// Light or dark look (`AppAppearance`).
     static let appearanceKey = "appearance"
 
+    /// Whose voice reads aloud (`SpeechVoice`).
+    static let speechVoiceKey = "speechVoice"
+
+    static var speechVoice: SpeechVoice {
+        UserDefaults.standard.string(forKey: speechVoiceKey).flatMap(SpeechVoice.init) ?? .female
+    }
+
     /// Offline mode: speech to text and simpler words run only on this iPhone, with no Meta models.
     static let offlineModeKey = "offlineMode"
 
