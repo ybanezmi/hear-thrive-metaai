@@ -69,6 +69,14 @@ workflows:
                         # MLX compiles Metal shaders, which needs the Metal Toolchain.
                         xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
                 title: Download the Kokoro model
+            - script@1:
+                inputs:
+                    - content: |-
+                        #!/usr/bin/env bash
+                        set -euo pipefail
+                        # Xcode Archive 6.1.3 only reads project.pbxproj, so convert the JSON project.xcproj back for this build.
+                        cd ios && xcodebuild -project HearThrive.xcodeproj -convert-project "Xcode 27.0"
+                title: Convert the project for Xcode Archive
             - xcode-archive@6:
                 inputs:
                     - project_path: $BITRISE_PROJECT_PATH
@@ -178,6 +186,14 @@ workflows:
                         # MLX compiles Metal shaders, which needs the Metal Toolchain.
                         xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
                 title: Download the Kokoro model
+            - script@1:
+                inputs:
+                    - content: |-
+                        #!/usr/bin/env bash
+                        set -euo pipefail
+                        # Xcode Archive 6.1.3 only reads project.pbxproj, so convert the JSON project.xcproj back for this build.
+                        cd ios && xcodebuild -project HearThrive.xcodeproj -convert-project "Xcode 27.0"
+                title: Convert the project for Xcode Archive
             - xcode-archive@6:
                 inputs:
                     - project_path: $BITRISE_PROJECT_PATH
