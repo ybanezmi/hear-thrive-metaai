@@ -49,6 +49,26 @@ workflows:
                           printf 'DEVELOPMENT_TEAM = %s\n' "$HT_DEVELOPMENT_TEAM"
                         } > ios/Config/Secrets.xcconfig
                 title: Write Secrets.xcconfig from Bitrise secrets
+            - script@1:
+                inputs:
+                    - content: |-
+                        #!/usr/bin/env bash
+                        set -euo pipefail
+                        # The Kokoro files are gitignored (too large), so fetch them and check they're the ones we test with.
+                        dir=ios/HearThrive/Resources/Kokoro
+                        mkdir -p "$dir"
+                        curl -fsSL --retry 3 -o "$dir/kokoro-v1_0.safetensors" \
+                          https://huggingface.co/mlx-community/Kokoro-82M-bf16/resolve/main/kokoro-v1_0.safetensors
+                        curl -fsSL --retry 3 -o "$dir/voices.npz" \
+                          https://github.com/mlalma/KokoroTestApp/raw/729e56de3b069953b58ac2389b9a27fbc52289cc/Resources/voices.npz
+                        (cd "$dir" && shasum -a 256 -c - <<'SUMS'
+                        4e9ecdf03b8b6cf906070390237feda473dc13327cb8d56a43deaa374c02acd8  kokoro-v1_0.safetensors
+                        56dbfa2f2970af2e395397020393d368c5f441d09b3de4e9b77f6222e790f10f  voices.npz
+                        SUMS
+                        )
+                        # MLX compiles Metal shaders, which needs the Metal Toolchain.
+                        xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+                title: Download the Kokoro model
             - xcode-archive@6:
                 inputs:
                     - project_path: $BITRISE_PROJECT_PATH
@@ -138,6 +158,26 @@ workflows:
                           printf 'DEVELOPMENT_TEAM = %s\n' "$HT_DEVELOPMENT_TEAM"
                         } > ios/Config/Secrets.xcconfig
                 title: Write Secrets.xcconfig from Bitrise secrets
+            - script@1:
+                inputs:
+                    - content: |-
+                        #!/usr/bin/env bash
+                        set -euo pipefail
+                        # The Kokoro files are gitignored (too large), so fetch them and check they're the ones we test with.
+                        dir=ios/HearThrive/Resources/Kokoro
+                        mkdir -p "$dir"
+                        curl -fsSL --retry 3 -o "$dir/kokoro-v1_0.safetensors" \
+                          https://huggingface.co/mlx-community/Kokoro-82M-bf16/resolve/main/kokoro-v1_0.safetensors
+                        curl -fsSL --retry 3 -o "$dir/voices.npz" \
+                          https://github.com/mlalma/KokoroTestApp/raw/729e56de3b069953b58ac2389b9a27fbc52289cc/Resources/voices.npz
+                        (cd "$dir" && shasum -a 256 -c - <<'SUMS'
+                        4e9ecdf03b8b6cf906070390237feda473dc13327cb8d56a43deaa374c02acd8  kokoro-v1_0.safetensors
+                        56dbfa2f2970af2e395397020393d368c5f441d09b3de4e9b77f6222e790f10f  voices.npz
+                        SUMS
+                        )
+                        # MLX compiles Metal shaders, which needs the Metal Toolchain.
+                        xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+                title: Download the Kokoro model
             - xcode-archive@6:
                 inputs:
                     - project_path: $BITRISE_PROJECT_PATH
