@@ -47,4 +47,4 @@ Everything in this repository was written during the event; the commit history s
 ## Run it
 
 - **Backend:** see [`backend/CLAUDE.md`](backend/CLAUDE.md) (`npm install`, `.dev.vars`, `npm run dev`).
-- **iOS app:** see [`ios/CLAUDE.md`](ios/CLAUDE.md) (XcodeGen, `Config/Secrets.xcconfig`).
+- **iOS app:** see [`ios/CLAUDE.md`](ios/CLAUDE.md) (Xcode 27.2 or later, `Config/Secrets.xcconfig`).
