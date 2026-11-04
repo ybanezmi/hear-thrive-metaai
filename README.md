@@ -2,13 +2,13 @@
 
 A communication aid for people with aphasia after a stroke. When someone talks to them, HearThrive shows the exact words live, then a shorter, simpler version with the same meaning, reads it aloud slowly, and helps them answer.
 
-Built during the Meta Global AI Developer Hackathon (Oct 26 – Nov 4, 2026) for **Build for Your World**. It's a prototype, not a medical device, and it gives no medical or health advice: it only restates what the other person said.
+Built during the Meta Global AI Developer Hackathon (Oct 26 – Nov 4, 2026): Indie Developer track, **Build for Your World**. A solo entry. It's a prototype, not a medical device, and it gives no medical or health advice: it only restates what the other person said.
 
 ## What it does
 
 1. **Listen.** The other person's speech appears as text while they talk. Muse Voice Transcribe handles code-switching, and we test with the everyday Cebuano–English mix we speak at home.
 2. **Make it simpler.** Short sentences, or just the key words. Names, numbers, times, places and negations are checked in code. If a check fails, the app keeps the exact words instead.
-3. **Read aloud, slowly.** Kokoro-82M speaks on the iPhone, in a female or male voice, one sentence at a time with a pause after each.
+3. **Read aloud, slowly.** Kokoro-82M, an open-source voice model, speaks on the iPhone in a female or male voice, one sentence at a time with a pause after each. If it sounds like static on an iPhone, turning off Natural voice in Settings switches to the iPhone's own voice.
 4. **Respond.** Large buttons say a response out loud for the other person: quick responses that never move (Yes, No, I don't know, Please say it again), up to 3 responses Muse Spark suggests for what was said, or a typed response. Suggestions are checked in code too: they can't bring in a number or time that wasn't said.
 5. **Read text aloud.** A photo of a sign, menu or letter, from the iPhone camera or Meta AI glasses, becomes exact words and simpler words, read aloud. Photos are never saved.
 
@@ -37,9 +37,9 @@ Both run on Meta's servers through the Meta Model API, called from our Cloudflar
 
 ## Built during the hackathon
 
-Everything in this repository was written during the event; the commit history starts on Oct 26, 2026.
+Everything in this repository was written during the event; the commit history starts on Oct 26, 2026. Everything below was built by us, and the next section lists what wasn't.
 
-- **iOS app** (SwiftUI): live listening, the simplified view, read-aloud, responses, Read text aloud with the iPhone camera or Meta AI glasses (DAT SDK), text size controls, and Settings for help level, reading speed, voice, light or dark appearance, and Offline mode.
+- **iOS app** (SwiftUI): live listening, the simplified view, read-aloud, responses, Read text aloud with the iPhone camera or Meta AI glasses (DAT SDK), text size controls, and Settings for help level, reading speed, voice (female or male, Natural voice on or off), light or dark appearance, and Offline mode.
 - **Glasses view**: a clearly labelled, simulated concept of what a glasses display could show, drawn on the phone over the live camera. We don't have display glasses, so it doesn't claim to run on them.
 - **Cloudflare Worker** (TypeScript): keeps the Meta API key off the phone, calls Muse Spark, and relays live audio to Muse Voice Transcribe.
 - **Meaning checks**, run twice (in the Worker and in the app): kept terms must appear in both the source and the simpler version, and numbers and negations (English, Cebuano and Tagalog) can't be dropped.
