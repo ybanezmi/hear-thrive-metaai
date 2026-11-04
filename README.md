@@ -63,6 +63,12 @@ Everything in this repository was written during the event; the commit history s
 - Model output is shape- and meaning-checked before it's shown. If anything fails, the user sees the exact words.
 - All test data is synthetic.
 
+## Known issues
+
+- **Static instead of speech on some iPhones.** Kokoro sounded like static on two of our three test iPhones, all with Apple Intelligence. The cause isn't known yet. Workaround: turn off Settings → Voice → Natural voice to use the iPhone's own voice.
+- **No simulator build.** MLX, which runs Kokoro, needs Metal features the iOS Simulator doesn't have, so the app and its tests build only for a real iPhone.
+- **VoiceOver isn't tested yet.**
+
 ## Run it
 
 - **Backend:** see [`backend/CLAUDE.md`](backend/CLAUDE.md) (`npm install`, `.dev.vars`, `npm run dev`).
