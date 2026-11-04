@@ -67,16 +67,17 @@ final class LiveTranscriber {
             self.analyzer = analyzer
 
             try await AudioSessionQueue.activateForListening()
-            Self.logInput(engine.inputNode.outputFormat(forBus: 0), log: Self.log)
+            let micFormat = try Self.micFormat(of: engine.inputNode)
+            Self.logInput(micFormat, log: Self.log)
             let pipe = try AudioPipe(
-                from: engine.inputNode.outputFormat(forBus: 0),
+                from: micFormat,
                 to: analyzerFormat,
                 continuation: continuation,
                 onLevel: { @Sendable [weak self] level in
                     Task { @MainActor in self?.level = level }
                 }
             )
-            Self.installTap(on: engine.inputNode, pipe: pipe)
+            Self.installTap(on: engine.inputNode, format: micFormat, pipe: pipe)
             engine.prepare()
             try engine.start()
             try await analyzer.start(inputSequence: stream)
@@ -132,8 +133,9 @@ final class LiveTranscriber {
 
     // MARK: - Nonisolated helpers (their closures run on audio and system threads)
 
-    private nonisolated static func installTap(on input: AVAudioInputNode, pipe: AudioPipe) {
-        input.installTap(onBus: 0, bufferSize: 4096, format: input.outputFormat(forBus: 0)) { buffer, _ in
+    private nonisolated static func installTap(on input: AVAudioInputNode, format: AVAudioFormat, pipe: AudioPipe) {
+        input.removeTap(onBus: 0)
+        input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
             pipe.process(buffer)
         }
     }
@@ -144,6 +146,15 @@ final class LiveTranscriber {
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
         }
         guard status == .authorized else { throw TranscriberError.speechDenied }
+    }
+
+    /// The mic's current hardware format. After speech playback changes the audio session, the input node's
+    /// output format can be out of date, and a tap in that format makes AVAudioEngine abort the app.
+    /// Shared with RemoteTranscriber.
+    nonisolated static func micFormat(of input: AVAudioInputNode) throws -> AVAudioFormat {
+        let format = input.inputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else { throw TranscriberError.micNotReady }
+        return format
     }
 
     /// Logs the mic format and route (no audio), e.g. to spot an 8 kHz Bluetooth mic. Shared with RemoteTranscriber.
@@ -157,6 +168,7 @@ final class LiveTranscriber {
         case .microphoneDenied: "The microphone is turned off. You can turn it on in Settings."
         case .speechDenied: "Speech to text is turned off. You can turn it on in Settings."
         case .unavailable, .transcriberUnavailable: "Listening doesn't work on this device. You can type instead."
+        case .micNotReady: "The microphone isn't ready. Try again."
         case nil: "Listening didn't start."
         }
     }
@@ -166,6 +178,8 @@ enum TranscriberError: Error {
     case microphoneDenied, speechDenied, unavailable
     /// SpeechTranscriber reports no on-device support (e.g. some simulators).
     case transcriberUnavailable
+    /// The mic reports no usable format, for example during a route change.
+    case micNotReady
 }
 
 /// Converts microphone buffers to the analyzer's format and reports the input level.

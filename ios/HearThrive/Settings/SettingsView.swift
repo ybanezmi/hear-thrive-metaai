@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.readingSpeedKey) private var readingSpeed: ReadingSpeed = .slow
     @AppStorage(AppSettings.appearanceKey) private var appearance: AppAppearance = .system
     @AppStorage(AppSettings.speechVoiceKey) private var speechVoice: SpeechVoice = .female
+    @AppStorage(AppSettings.naturalVoiceKey) private var naturalVoice = true
     #if DEBUG
     @State private var budget: BudgetStatus?
     #endif
@@ -83,10 +84,11 @@ struct SettingsView: View {
             }
             .pickerStyle(.inline)
             .labelsHidden()
+            Toggle("Natural voice", isOn: $naturalVoice)
         } header: {
             Text("Voice")
         } footer: {
-            Text("Who reads aloud and says your responses.")
+            Text("Who reads aloud and says your responses. If the voice sounds like static, turn off Natural voice to use the iPhone's own voice.")
         }
     }
 

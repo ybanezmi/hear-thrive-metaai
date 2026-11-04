@@ -129,12 +129,17 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         guard !sentences.isEmpty else { return }
         let current = generation
         let chosen = AppSettings.speechVoice
+        let natural = AppSettings.naturalVoice
         isSpeaking = true
         speakingText = text
         Task {
             await AudioSessionQueue.configure(for: output)
             // Stopped, or something else started, while the session was being set up.
             guard current == generation else { return }
+            guard natural else {
+                speakWithSystemVoice(sentences, speed: speed, voice: chosen)
+                return
+            }
             await play(sentences, speed: speed, voice: chosen, generation: current)
         }
     }

@@ -36,4 +36,14 @@ struct SpeechVoiceTests {
         // Saved in AppStorage; renaming a case would reset the user's choice.
         #expect(SpeechVoice.allCases.map(\.rawValue) == ["female", "male"])
     }
+
+    @Test func naturalVoiceIsOnUntilTurnedOff() {
+        let defaults = UserDefaults.standard
+        let saved = defaults.object(forKey: AppSettings.naturalVoiceKey)
+        defer { defaults.set(saved, forKey: AppSettings.naturalVoiceKey) }
+        defaults.removeObject(forKey: AppSettings.naturalVoiceKey)
+        #expect(AppSettings.naturalVoice)
+        defaults.set(false, forKey: AppSettings.naturalVoiceKey)
+        #expect(!AppSettings.naturalVoice)
+    }
 }

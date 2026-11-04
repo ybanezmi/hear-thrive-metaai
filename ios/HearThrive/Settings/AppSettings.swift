@@ -36,6 +36,13 @@ enum AppSettings {
         UserDefaults.standard.string(forKey: speechVoiceKey).flatMap(SpeechVoice.init) ?? .female
     }
 
+    /// Kokoro reads aloud when on (the default); off uses the iPhone's own voice. Kokoro sounds like static on some iPhones.
+    static let naturalVoiceKey = "naturalVoice"
+
+    static var naturalVoice: Bool {
+        UserDefaults.standard.object(forKey: naturalVoiceKey) as? Bool ?? true
+    }
+
     /// Offline mode: speech to text and simpler words run only on this iPhone, with no Meta models.
     static let offlineModeKey = "offlineMode"
 

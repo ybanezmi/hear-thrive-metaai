@@ -71,15 +71,16 @@ final class RemoteTranscriber {
         do {
             try await AudioSessionQueue.activateForListening()
             let input = engine.inputNode
-            LiveTranscriber.logInput(input.outputFormat(forBus: 0), log: Self.log)
+            let micFormat = try LiveTranscriber.micFormat(of: input)
+            LiveTranscriber.logInput(micFormat, log: Self.log)
             let sender = try PCMSender(
-                from: input.outputFormat(forBus: 0),
+                from: micFormat,
                 socket: socket,
                 onLevel: { @Sendable [weak self] level in
                     Task { @MainActor in self?.level = level }
                 }
             )
-            Self.installTap(on: input, sender: sender)
+            Self.installTap(on: input, format: micFormat, sender: sender)
             engine.prepare()
             try engine.start()
             state = .listening
@@ -173,8 +174,9 @@ final class RemoteTranscriber {
         }
     }
 
-    private nonisolated static func installTap(on input: AVAudioInputNode, sender: PCMSender) {
-        input.installTap(onBus: 0, bufferSize: 4096, format: input.outputFormat(forBus: 0)) { buffer, _ in
+    private nonisolated static func installTap(on input: AVAudioInputNode, format: AVAudioFormat, sender: PCMSender) {
+        input.removeTap(onBus: 0)
+        input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
             sender.process(buffer)
         }
     }
